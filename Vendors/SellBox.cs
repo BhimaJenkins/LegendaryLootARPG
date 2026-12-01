@@ -51,7 +51,8 @@ namespace LegendaryLoot.Vendors
 			if (p == null || p != Player.m_localPlayer || p.IsDead()) yield break;
 			Container box = GetBox(p);
 			string who = _trader != null ? Localization.instance.Localize(_trader.m_name) : "the vendor";
-			box.m_inventory.m_name = "Sell to " + who;
+			int bal = Silver.Balance(p);
+			box.m_inventory.m_name = "Sell to " + who + (bal > 0 ? $"  (silver: {bal})" : "");
 			InventoryGui.instance.Show(box, 1);
 		}
 
@@ -76,17 +77,23 @@ namespace LegendaryLoot.Vendors
 
 		// ---------- selling ----------
 
-		private static int Total(out bool needsConfirm, out int count)
+		private static int Total(out bool needsConfirm, out int count) => Total(out needsConfirm, out count, out _);
+
+		/// <summary>Gold for the gear in the box; silver for everything else.</summary>
+		private static int Total(out bool needsConfirm, out int count, out int silver)
 		{
 			needsConfirm = false;
 			count = 0;
+			silver = 0;
 			int total = 0;
 			if (_box == null) return 0;
 			foreach (ItemDrop.ItemData item in _box.m_inventory.GetAllItems())
 			{
 				int price = SellPrice.Of(item);
-				if (price <= 0) continue;
+				int s = price > 0 ? 0 : SellPrice.Silver(item);
+				if (price <= 0 && s <= 0) continue;
 				total += price;
+				silver += s;
 				count++;
 				MagicItem m = item.GetMagic();
 				if (m != null && DataStore.Vendors.NeedsConfirm(m.Tier)) needsConfirm = true;
@@ -94,14 +101,20 @@ namespace LegendaryLoot.Vendors
 			return total;
 		}
 
+		private static string Price(int gold, int silver)
+		{
+			if (silver <= 0) return Coins.Exact(gold);
+			return gold > 0 ? $"{Coins.Exact(gold)} + {Coins.Exact(silver)} silver" : $"{Coins.Exact(silver)} silver";
+		}
+
 		private static void Sell()
 		{
 			Player p = Player.m_localPlayer;
 			if (p == null || _box == null) return;
-			int total = Total(out bool needsConfirm, out int count);
+			int total = Total(out bool needsConfirm, out int count, out int silver);
 			if (count == 0)
 			{
-				p.Message(MessageHud.MessageType.Center, "Put gear in the box to sell it.");
+				p.Message(MessageHud.MessageType.Center, "Put items in the box to sell them.");
 				return;
 			}
 			if (needsConfirm && (!_armed || _armedTotal != total))
@@ -114,15 +127,18 @@ namespace LegendaryLoot.Vendors
 
 			Inventory inv = _box.m_inventory;
 			foreach (ItemDrop.ItemData item in new List<ItemDrop.ItemData>(inv.GetAllItems()))
-				if (SellPrice.Of(item) > 0) inv.RemoveItem(item);
+				if (SellPrice.Of(item) > 0 || SellPrice.Silver(item) > 0) inv.RemoveItem(item);
 
-			Coins.Give(p, total);
+			int fromSilver = Silver.Add(p, silver);   // every 10 silver is a gold coin; the rest is kept
+			Coins.Give(p, total + fromSilver);
 			_armed = false;
 			if (StoreGui.instance != null && StoreGui.instance.m_sellEffects != null)
 				StoreGui.instance.m_sellEffects.Create(p.transform.position, Quaternion.identity);
 			if (_trader != null) _trader.OnSold();
-			p.Message(MessageHud.MessageType.Center, $"Sold {count} item{(count == 1 ? "" : "s")} for {Coins.Exact(total)} coins.");
-			Plugin.Debug($"Sold {count} items for {total} coins.");
+			int left = Silver.Balance(p);
+			p.Message(MessageHud.MessageType.Center, $"Sold {count} item{(count == 1 ? "" : "s")} for {Price(total, silver)}." +
+				(silver > 0 ? $" You get {Coins.Exact(total + fromSilver)} coins" + (left > 0 ? $" ({left} silver kept)." : ".") : ""));
+			Plugin.Debug($"Sold {count} items for {total} coins and {silver} silver ({fromSilver} coins from silver, {left} silver kept).");
 		}
 
 		/// <summary>Everything left in the box goes back to the player's bags, or drops at their feet.</summary>
@@ -155,7 +171,9 @@ namespace LegendaryLoot.Vendors
 			if (p == null || item == null) return;
 			string why = item.m_equipped ? "Unequip it first to sell it."
 				: item.IsMagic() ? "This can't be sold here."
-				: "Vendors only buy enchanted gear here. Sell treasure in the shop.";
+				: Coins.IsCoin(item) ? "Coins can't be sold."
+				: SellPrice.IsTreasure(item) ? "Sell treasure in the shop: it's worth gold there."
+				: "This can't be sold here.";
 			p.Message(MessageHud.MessageType.Center, why);
 		}
 
@@ -170,12 +188,12 @@ namespace LegendaryLoot.Vendors
 			if (open)
 			{
 				if (label != null && _takeAllText == null) _takeAllText = label.text;
-				int total = Total(out bool needsConfirm, out int count);
+				int total = Total(out bool needsConfirm, out int count, out int silver);
 				if (_armed && _armedTotal != total) _armed = false;
 				if (label != null)
 					label.text = count == 0 ? "Sell"
-						: _armed ? $"Confirm: {Coins.Exact(total)}"
-						: $"Sell: {Coins.Exact(total)}";
+						: _armed ? $"Confirm: {Price(total, silver)}"
+						: $"Sell: {Price(total, silver)}";
 				if (gui.m_stackAllButton != null && gui.m_stackAllButton.gameObject.activeSelf)
 				{
 					_stackAllWasActive = true;

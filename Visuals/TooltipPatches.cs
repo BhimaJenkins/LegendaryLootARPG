@@ -91,7 +91,13 @@ namespace LegendaryLoot
 			private static void Postfix(ItemDrop.ItemData item, UITooltip tooltip)
 			{
 				if (item == null || tooltip == null || !item.IsMagic()) return;
-				string name = GetDisplayName(item, Localization.instance.Localize(item.m_shared.m_name));
+				string vanilla = Localization.instance.Localize(item.m_shared.m_name);
+				string name = GetDisplayName(item, vanilla);
+				// A Unique's own name, with the item it is underneath: same font, smaller.
+				MagicItem magic = item.GetMagic();
+				if (magic != null && magic.IsUnique && DataStore.UniqueById.TryGetValue(magic.UniqueId, out UniqueDef u) &&
+				    !string.IsNullOrEmpty(u.Name) && u.Name != vanilla)
+					name += "\n<size=65%><alpha=#CC>" + Tiers.Colorize(vanilla, Tier.Unique) + "</size>";
 				tooltip.Set(name, tooltip.m_text, tooltip.m_anchor, tooltip.m_fixedPosition);
 			}
 		}

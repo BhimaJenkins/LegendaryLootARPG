@@ -136,6 +136,41 @@ namespace LegendaryLoot.Vendors
 			return Mathf.Max(1, Mathf.RoundToInt(price)) * Mathf.Max(1, item.m_stack);
 		}
 
-		public static bool CanSell(ItemDrop.ItemData item) => item != null && !item.m_equipped && Of(item) > 0;
+		public static bool CanSell(ItemDrop.ItemData item) => item != null && !item.m_equipped && (Of(item) > 0 || Silver(item) > 0);
+
+		/// <summary>Silver for something that isn't magic: vendors.yml silverPerItem for each one in the stack.</summary>
+		public static int Silver(ItemDrop.ItemData item)
+		{
+			VendorTables v = DataStore.Vendors;
+			if (item == null || !v.SellResources || item.m_equipped || item.IsMagic() || Coins.IsCoin(item)) return 0;
+			if (IsTreasure(item)) return 0;
+			return Mathf.Max(0, v.SilverPerItem) * Mathf.Max(1, item.m_stack);
+		}
+
+		/// <summary>Valuables the vendors already pay gold for in the shop (amber, rubies, silver necklaces...).</summary>
+		public static bool IsTreasure(ItemDrop.ItemData item) => item != null && item.m_shared.m_value > 0;
+	}
+
+	/// <summary>Each player's silver, kept with the character: every vendors.yml silverPerGold becomes a gold coin.</summary>
+	public static class Silver
+	{
+		private const string Key = "LLA.silver";
+
+		public static int Balance(Player p)
+		{
+			if (p == null || p.m_customData == null || !p.m_customData.TryGetValue(Key, out string s)) return 0;
+			return int.TryParse(s, NumberStyles.Integer, CultureInfo.InvariantCulture, out int n) ? Mathf.Max(0, n) : 0;
+		}
+
+		/// <summary>Adds silver; returns how many gold coins it made (the rest stays as silver).</summary>
+		public static int Add(Player p, int silver)
+		{
+			if (p == null || silver <= 0) return 0;
+			int per = Mathf.Max(1, DataStore.Vendors.SilverPerGold);
+			long total = (long)Balance(p) + silver;
+			int gold = (int)Mathf.Min(int.MaxValue, total / per);
+			p.m_customData[Key] = (total % per).ToString(CultureInfo.InvariantCulture);
+			return gold;
+		}
 	}
 }

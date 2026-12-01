@@ -340,6 +340,18 @@
   minBiome: "Meadows"
   weight: 1
 
+- id: "HraesvelgrsWings"
+  name: "Hraesvelgr's Wings"
+  description: "Press jump in the air to jump again. Hold it to glide; let go to dive. No fall damage. Landing from 8 m or higher blasts enemies around you for 50% to 150% of your weapon's damage, more the higher you fell."
+  allowedOn: ["Shoulder"]
+  values: { jump: 100, stamina: 100, glideFall: 2.5, glideSpeed: 8, diveSpeed: 20, chance: 100, minDamage: 50, maxDamage: 150, fullHeight: 15, minHeight: 8, radius: 5 }
+  # jump / stamina: the second jump's height and stamina, % of a normal jump. glideFall: fall speed while gliding (m/s).
+  # glideSpeed: forward speed while gliding (m/s). chance: % chance a landing blasts. minDamage / maxDamage: blast damage,
+  # % of your weapon's, from minHeight to fullHeight (m) or more. minHeight: only a landing from this high or more
+  # blasts (dives too), so on flat ground it can't be spammed: use the terrain. radius: blast radius (m), up to 1.5x from fullHeight.
+  minBiome: "Meadows"
+  weight: 1
+
 - id: "Mistcloak"
   name: "Mistcloak"
   description: "When hit below 30% health, enemies lose sight of you for 4 seconds. Once every 90 seconds."

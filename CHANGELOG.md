@@ -3,6 +3,12 @@
 (Numbering restarted at 0.0.1 after 0.9.9. The history before the restart is in OLD_CHANGELOG.md on GitHub:
 https://github.com/BhimaJenkins/LegendaryLootARPG/blob/main/OLD_CHANGELOG.md)
 
+## 0.0.63
+- Vendors buy everything: the sell box also takes items and resources that aren't magic, for 1 silver each (a stack of 50 = 50 silver). Every 10 silver becomes a gold coin; leftover silver is kept with your character and shown on the sell box. Coins, equipped items and treasure (sold for gold in the shop) aren't taken. vendors.yml sellResources, silverPerItem, silverPerGold.
+- Delves: the item is now carried by a glowing creature close to the dungeon's entrance (quests.yml keeper); kill it to finish the delve. No more chests stuck where they can't be reached. Delves already started keep their chest.
+- Creatures killed by other creatures (mobs fighting each other, wild NPCs) no longer drop magic gear. Kills by players, tames and summons do, and so do deaths from falls, drowning, lava, traps and turrets.
+- Megingjord (BeltStrength) now drops and rolls affixes, with trinket affixes and trinket Uniques (loot.yml categoryOverrides, itemBiomes).
+
 ## 0.0.62
 - Quest boards are set for the day: Haldor 3 bounties (plus the Serpent), Hildir 3 delves, the Bog Witch 5 trophy turn-ins. Taking one takes it off the board; turning it in or abandoning it no longer brings a new one, and you can't take it again until the next day (quests.yml offersPerDay, maxActive).
 - Haldor always offers a Sea Serpent bounty once the Elder is down, as an extra on top of his usual three (quests.yml hunts: always).

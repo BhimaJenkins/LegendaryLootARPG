@@ -97,6 +97,7 @@ namespace LegendaryLoot.Data
 		public List<string> ExcludedSkills = new List<string> { "Pickaxes", "Fishing" };
 		public List<string> ExcludedCategories = new List<string> { "Torch" };
 		public List<string> ExcludedItems = new List<string>();
+		public Dictionary<string, string> CategoryOverrides = new Dictionary<string, string>(); // item prefab -> category for affixes
 
 		// Which biome a creature belongs to (prefab name). Unlisted creatures use the biome they died in.
 		public Dictionary<string, string> CreatureBiomes = new Dictionary<string, string>();
@@ -120,6 +121,7 @@ namespace LegendaryLoot.Data
 			_swarm = new HashSet<string>(SwarmCreatures ?? new List<string>(), StringComparer.OrdinalIgnoreCase);
 			ExcludedCategories = ExcludedCategories ?? new List<string>();
 			ExcludedItems = ExcludedItems ?? new List<string>();
+			CategoryOverrides = CategoryOverrides ?? new Dictionary<string, string>();
 		}
 
 		public bool IsMagicSkill(string skill) => _magicSkills != null && _magicSkills.Contains(skill);
@@ -165,6 +167,9 @@ namespace LegendaryLoot.Data
 		};
 		public List<float> BiomeSellMultiplier = new List<float> { 1, 1.25f, 1.5f, 1.75f, 2, 2.25f, 2.5f, 3 };
 		public float CraftedSellShare = 0.25f;
+		public bool SellResources = true;     // the sell box also takes everything that isn't magic, for silver
+		public int SilverPerItem = 1;         // silver for each one (a stack of 50 = 50)
+		public int SilverPerGold = 10;        // silver that makes one gold coin
 		public List<string> ConfirmTiers = new List<string> { "Legendary", "Unique" };
 
 		public List<float> BiomeBuyMultiplier = new List<float> { 1, 1.5f, 2.5f, 4, 6, 8, 11, 15 };
@@ -175,7 +180,8 @@ namespace LegendaryLoot.Data
 		public Dictionary<string, string> BossKeys = new Dictionary<string, string>();
 		public float ChosenTierPrice = 4f;
 		public float MysteryPrice = 40f;
-		public float MysteryUniqueChance = 1f;
+		public float MysteryUniqueChance = 10f;
+		public float LegendaryUniqueChance = 10f;   // a bought Legendary is a Unique instead (flat: no Unique Find)
 		public float MysteryNextBiomeChance = 2f;
 		public int RerollCost = 50;
 		public int RerollCostStep = 10;
@@ -271,6 +277,21 @@ namespace LegendaryLoot.Data
 	{
 		public int OffersPerVendor = 3;
 		public int MaxActivePerVendor = 3;
+		// Per vendor (haldor, hildir, bogwitch), overriding the two above: quests on the board each day, and how many
+		// you can have going at once.
+		public Dictionary<string, int> OffersPerDay = new Dictionary<string, int>();
+		public Dictionary<string, int> MaxActive = new Dictionary<string, int>();
+
+		public int OffersFor(string vendor) => Per(OffersPerDay, vendor, OffersPerVendor);
+		public int MaxActiveFor(string vendor) => Per(MaxActive, vendor, MaxActivePerVendor);
+
+		private static int Per(Dictionary<string, int> d, string vendor, int fallback)
+		{
+			if (d != null && vendor != null)
+				foreach (var kv in d)
+					if (string.Equals(kv.Key, vendor, StringComparison.OrdinalIgnoreCase)) return kv.Value;
+			return fallback;
+		}
 		public float ApproachDistance = 70f;
 		public float PinOffset = 40f;
 		public float AreaRadius = 60f;
@@ -280,6 +301,9 @@ namespace LegendaryLoot.Data
 		public float BountyCoins = 60f;
 		public float DelveCoins = 60f;
 		public float TrophyCoins = 40f;
+		// How likely each biome's quests are, newest first: your newest biome, the one before, ...; the last number
+		// is for every older biome. Higher = more likely.
+		public List<float> RecentBiomeWeights = new List<float> { 4f, 2f, 1f, 0.3f };
 		public List<HuntDef> Hunts = new List<HuntDef>();
 		public List<CampDef> Camps = new List<CampDef>();
 		public List<DelveDef> Delves = new List<DelveDef>();
@@ -318,6 +342,7 @@ namespace LegendaryLoot.Data
 		public string Title, Description = "", Creature, Biome = "Meadows";
 		public int Stars = 3;
 		public bool Water;
+		public string Always;   // a biome: once quests reach it, this bounty is always on offer, as an extra
 	}
 
 	public class CampDef
@@ -332,7 +357,9 @@ namespace LegendaryLoot.Data
 	public class DelveDef
 	{
 		public string Title, Description = "", Biome = "BlackForest", Found = "You found it!";
-		public string Chest = "TreasureChest_forestcrypt"; // the quest chest placed in the deepest room
+		public string Chest = "TreasureChest_forestcrypt"; // (older delves: the chest that was placed)
+		public string Keeper = "Skeleton";   // the creature carrying the item, near the dungeon's entrance
+		public int KeeperStars = 1;
 		public List<string> Locations = new List<string>();
 	}
 

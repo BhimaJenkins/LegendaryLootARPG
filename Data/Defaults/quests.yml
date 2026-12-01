@@ -7,6 +7,11 @@
 
 offersPerVendor: 3        # quests on offer at each vendor, new every in-game day
 maxActivePerVendor: 3     # quests you can have going at once with each vendor
+# Per vendor, overriding the two above. The day's board is fixed: taking a quest takes it off the board, and turning it
+# in or abandoning it doesn't bring a new one. You can't take one again until the next day. (Haldor's Serpent bounty is
+# an extra on top of his three.)
+offersPerDay: { haldor: 3, hildir: 3, bogwitch: 5 }
+maxActive: { haldor: 4, hildir: 3, bogwitch: 5 }
 approachDistance: 70      # metres from the target before the bounty's creatures appear
 pinOffset: 40             # the map pin is up to this far off the real spot ("somewhere around here")
 areaRadius: 60            # a bounty's circle on the map. Step inside and its creatures come for you.
@@ -19,6 +24,10 @@ bountyCoins: 60           # Haldor: a weapon (x the difficulty's coins; tier bum
 delveCoins: 60            # Hildir: armor, cape or shield
 trophyCoins: 40           # Bog Witch: staff or trinket
 
+# Which quests come up: your newest biome's most often, then the one before, and so on; the last number is for every
+# older biome. Higher = more likely (0.3 = now and then).
+recentBiomeWeights: [4, 2, 1, 0.3]
+
 # Bounty difficulty: every bounty Haldor offers comes in each of these versions. Stars are rolled in the range
 # (a camp's leader always gets the top of it). coins multiplies the coin reward; tierBump raises the reward's tier;
 # bossBump adds the boss tier bump chance (loot.yml bossTierBumpChance).
@@ -29,21 +38,56 @@ difficulties:
 
 # Haldor: kill one creature, circled on your map. Its stars come from the difficulty you pick.
 hunts:
+  # Meadows
   - { title: "Hunt the Boar", creature: Boar, biome: Meadows, description: "A huge boar is tearing up the meadows." }
   - { title: "Hunt the Neck", creature: Neck, biome: Meadows, description: "A fat neck has been raiding the shore." }
+  - { title: "Hunt the Greyling", creature: Greyling, biome: Meadows, description: "A greyling keeps stealing from travellers." }
+  # Black Forest
   - { title: "Hunt the Greydwarf Brute", creature: Greydwarf_Elite, biome: BlackForest, description: "A brute stalks the forest paths." }
+  - { title: "Hunt the Greydwarf Shaman", creature: Greydwarf_Shaman, biome: BlackForest, description: "A shaman keeps the greydwarfs fighting." }
   - { title: "Hunt the Troll", creature: Troll, biome: BlackForest, description: "A troll has been smashing the woods." }
+  - { title: "Hunt the Bear", creature: Bjorn, biome: BlackForest, description: "A great bear has claimed the forest." }
+  - { title: "Hunt the Ghost", creature: Ghost, biome: BlackForest, description: "A ghost wails among the burial stones." }
+  # Swamp
   - { title: "Hunt the Wraith", creature: Wraith, biome: Swamp, description: "A wraith drifts through the swamp at night." }
   - { title: "Hunt the Abomination", creature: Abomination, biome: Swamp, description: "Something huge rose from the mire." }
+  - { title: "Hunt the Draugr Elite", creature: Draugr_Elite, biome: Swamp, description: "A draugr captain leads the dead." }
+  - { title: "Hunt the Oozer", creature: BlobElite, biome: Swamp, description: "A bloated oozer is poisoning the bog." }
+  - { title: "Hunt the Surtling", creature: Surtling, biome: Swamp, description: "A surtling is setting the swamp alight." }
+  # Mountain
   - { title: "Hunt the Fenring", creature: Fenring, biome: Mountain, description: "A fenring howls on the peaks." }
   - { title: "Hunt the Stone Golem", creature: StoneGolem, biome: Mountain, description: "A golem guards the high silver." }
+  - { title: "Hunt the Ulv", creature: Ulv, biome: Mountain, description: "An ulv prowls the frozen caves." }
+  - { title: "Hunt the Cultist", creature: Fenring_Cultist, biome: Mountain, description: "A cultist calls fire down on the slopes." }
+  - { title: "Hunt the Drake", creature: Hatchling, biome: Mountain, description: "A drake spits frost at climbers." }
+  - { title: "Hunt the Wolf", creature: Wolf, biome: Mountain, description: "A pack leader hunts the high passes." }
+  # Plains (and the sea, which counts as the Plains)
   - { title: "Hunt the Lox", creature: Lox, biome: Plains, description: "An angry bull lox roams the plains." }
   - { title: "Hunt the Fuling Berserker", creature: GoblinBrute, biome: Plains, description: "A berserker leads the raids." }
-  - { title: "Hunt the Serpent", creature: Serpent, biome: Ocean, water: true, description: "A serpent haunts these waters." }
+  - { title: "Hunt the Fuling Shaman", creature: GoblinShaman, biome: Plains, description: "A shaman shields the fuling raiders." }
+  - { title: "Hunt the Fuling", creature: Goblin, biome: Plains, description: "A fuling raider has been burning farms." }
+  - { title: "Hunt the Deathsquito", creature: Deathsquito, biome: Plains, description: "A deathsquito stings anything that moves." }
+  - { title: "Hunt the Growth", creature: BlobTar, biome: Plains, description: "A growth crawls out of the tar pits." }
+  # always: once quests reach that biome (Swamp = after the Elder), Haldor always offers this one, on top of his usual
+  # three. Serpents are hard to find, so there's always one to go after. Its rewards follow your progress.
+  - { title: "Hunt the Serpent", creature: Serpent, biome: Ocean, water: true, always: Swamp, description: "A serpent haunts these waters." }
+  # Mistlands
   - { title: "Hunt the Seeker Soldier", creature: SeekerBrute, biome: Mistlands, description: "A soldier guards a hive in the mist." }
   - { title: "Hunt the Gjall", creature: Gjall, biome: Mistlands, description: "A gjall floats over the mist." }
+  - { title: "Hunt the Seeker", creature: Seeker, biome: Mistlands, description: "A seeker skitters through the mist." }
+  - { title: "Hunt the Tick", creature: Tick, biome: Mistlands, description: "A fat tick drains anything it lands on." }
+  # Ashlands
   - { title: "Hunt the Fallen Valkyrie", creature: FallenValkyrie, biome: AshLands, description: "A fallen valkyrie circles the ash." }
   - { title: "Hunt the Morgen", creature: Morgen, biome: AshLands, description: "A morgen lurks by the lava." }
+  - { title: "Hunt the Charred Warrior", creature: Charred_Melee, biome: AshLands, description: "A charred warrior guards the burning road." }
+  - { title: "Hunt the Asksvin", creature: Asksvin, biome: AshLands, description: "An asksvin runs wild across the ash." }
+  - { title: "Hunt the Volture", creature: Volture, biome: AshLands, description: "A volture picks over the ashen dead." }
+  - { title: "Hunt the Bonemaw", creature: BonemawSerpent, biome: AshLands, water: true, description: "A bonemaw serpent hunts the burning sea." }
+  # Deep North
+  - { title: "Hunt the Barka", creature: Barka, biome: DeepNorth, description: "A barka stalks the snowfields." }
+  - { title: "Hunt the Krigen", creature: JotunWarrior, biome: DeepNorth, description: "A krigen warrior walks the ice." }
+  - { title: "Hunt the Hexen", creature: JotunWitch, biome: DeepNorth, description: "A hexen weaves frost magic in the north." }
+  - { title: "Hunt the Fallen Warrior", creature: FallenWarrior, biome: DeepNorth, description: "A fallen warrior guards a frozen grave." }
 
 # Haldor: clear a camp. Defeat every creature at the marked spot. count = how many; the leader gets the most stars.
 camps:
@@ -52,15 +96,22 @@ camps:
   - { title: "Break the Drake Nest", biome: Mountain, locations: [DrakeNest01], creatures: [Hatchling], count: 5, description: "Drakes are nesting on the mountain." }
   - { title: "Clear the Fuling Camp", biome: Plains, locations: [GoblinCamp2], creatures: [Goblin, GoblinArcher, GoblinShaman], count: 7, description: "Fulings have fortified a camp." }
   - { title: "Clear the Seeker Swarm", biome: Mistlands, locations: [], creatures: [Seeker, SeekerBrute], count: 6, description: "Seekers are swarming in the mist." }
+  - { title: "Clear the Greyling Swarm", biome: Meadows, locations: [], creatures: [Greyling], count: 5, description: "Greylings are swarming the fields." }
+  - { title: "Clear the Skeleton Crypt", biome: BlackForest, locations: [], creatures: [Skeleton, Skeleton_Poison], count: 6, description: "The dead have risen near a burial ground." }
+  - { title: "Clear the Wolf Pack", biome: Mountain, locations: [], creatures: [Wolf], count: 5, description: "A wolf pack is hunting the slopes." }
+  - { title: "Clear the Cultist Den", biome: Mountain, locations: [], creatures: [Fenring_Cultist, Ulv], count: 5, description: "Cultists and their ulvs have gathered." }
+  - { title: "Clear the Charred Warband", biome: AshLands, locations: [], creatures: [Charred_Melee, Charred_Archer, Charred_Mage], count: 6, description: "A charred warband marches on the ash." }
+  - { title: "Clear the Krigen Warband", biome: DeepNorth, locations: [], creatures: [JotunWarrior, JotunWarriorDualWield, JotunWitch], count: 5, description: "Krigen and a hexen have made camp in the snow." }
 
 # Hildir: find a marked chest inside a dungeon. found = the message when you open it.
 # Hildir: delves. The quest chest (chest: prefab) is placed in the dungeon room deepest from where you come in.
 delves:
-  - { title: "Find the lost amulet", biome: BlackForest, locations: [Crypt2, Crypt3, Crypt4], chest: TreasureChest_forestcrypt, found: "You found the lost amulet!", description: "My amulet was taken into a burial chamber." }
-  - { title: "Search the troll cave", biome: BlackForest, locations: [TrollCave02], chest: TreasureChest_trollcave, found: "You found the stolen satchel!", description: "A troll dragged my satchel into its cave." }
-  - { title: "Find the lost pearl", biome: Swamp, locations: [SunkenCrypt4], chest: TreasureChest_sunkencrypt, found: "You found the lost pearl!", description: "A pearl of mine sank with a crypt in the swamp." }
-  - { title: "Find the frozen relic", biome: Mountain, locations: [MountainCave02], chest: TreasureChest_mountaincave, found: "You found the frozen relic!", description: "A relic is frozen deep in a mountain cave." }
-  - { title: "Recover the dvergr cache", biome: Mistlands, locations: [Mistlands_DvergrTownEntrance1, Mistlands_DvergrTownEntrance2], chest: TreasureChest_dvergrtown, found: "You found the dvergr cache!", description: "The dvergr hid supplies in their mines." }
+  # keeper: the creature carrying the item, close to the dungeon's entrance (glowing); kill it and the delve is done.
+  - { title: "Find the lost amulet", biome: BlackForest, locations: [Crypt2, Crypt3, Crypt4], keeper: Skeleton_Poison, keeperStars: 1, found: "You found the lost amulet!", description: "My amulet was taken into a burial chamber." }
+  - { title: "Search the troll cave", biome: BlackForest, locations: [TrollCave02], keeper: Troll, keeperStars: 0, found: "You found the stolen satchel!", description: "A troll dragged my satchel into its cave." }
+  - { title: "Find the lost pearl", biome: Swamp, locations: [SunkenCrypt4], keeper: Draugr_Elite, keeperStars: 1, found: "You found the lost pearl!", description: "A pearl of mine sank with a crypt in the swamp." }
+  - { title: "Find the frozen relic", biome: Mountain, locations: [MountainCave02], keeper: Fenring, keeperStars: 1, found: "You found the frozen relic!", description: "A relic is frozen deep in a mountain cave." }
+  - { title: "Recover the dvergr cache", biome: Mistlands, locations: [Mistlands_DvergrTownEntrance1, Mistlands_DvergrTownEntrance2], keeper: SeekerBrute, keeperStars: 1, found: "You found the dvergr cache!", description: "The dvergr hid supplies in their mines." }
 
 # Bog Witch: bring trophies. count = how many.
 trophies:

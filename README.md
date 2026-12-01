@@ -33,10 +33,12 @@ Enemies drop weapons, armor and trinkets with random affixes in six tiers:
 
 ![Sell your gear: sell your magic gear to any vendor, controller friendly too](https://raw.githubusercontent.com/BhimaJenkins/LegendaryLootARPG/main/assets/sellyourgear_card.png) ![Try your luck: gamble on mystery gear, or spend your coin on consumables](https://raw.githubusercontent.com/BhimaJenkins/LegendaryLootARPG/main/assets/tryyourluck_card.png)
 
-- Sell gear to Haldor, Hildir and the Bog Witch for gold. Each sells gear of its own types (from the biomes you've
+- Sell gear to Haldor, Hildir and the Bog Witch for gold, and everything else (resources, food, plain gear) for
+  silver: 1 silver each, 10 silver to a gold coin. Each sells gear of its own types (from the biomes you've
   reached and recipes you know): daily specials, a once-a-day Mystery item, a reroll, and a Unique gamble.
 - A **Quests** tab at each vendor: Haldor's bounties (hunts and camps in Normal, Hard and Very Hard), Hildir's delves
-  (find a glowing chest deep in a dungeon; cleared dungeons fill back up) and the Bog Witch's trophy turn-ins.
+  (a glowing creature near a dungeon's entrance carries what you seek; cleared dungeons fill back up) and the Bog
+  Witch's trophy turn-ins. Each vendor has a set board each day.
 - Two buildable vendor stalls: Boogie's Bar (meads and dishes) and Grillo's General Store (arrows, bolts, bombs).
 
 ![Boogie's Bar sells food and drinks once you know the recipes; Grillo's General Store sells the consumables you've discovered](https://raw.githubusercontent.com/BhimaJenkins/LegendaryLootARPG/main/assets/newnpcs.jpg)

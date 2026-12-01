@@ -15,7 +15,7 @@ namespace LegendaryLoot.Vendors
 {
 	/// <summary>
 	/// The QUESTS tab (quests.yml): Haldor's BOUNTIES (hunt a starred creature, or clear a camp), Hildir's DELVES
-	/// (find a marked chest inside a dungeon) and the Bog Witch's QUESTS (bring trophies).
+	/// (kill the marked creature carrying the item, near a dungeon's entrance) and the Bog Witch's QUESTS (bring trophies).
 	///  - Each vendor offers a few each in-game day, from your boss biome or lower. Your active quests are listed
 	///    first; the button reads Accept, Claim (done) or Abandon (press twice).
 	///  - Bounties and delves are circled on your map. A bounty's creatures appear when you get close; the kill
@@ -223,6 +223,28 @@ namespace LegendaryLoot.Vendors
 			return Mathf.Min(Shop.BossStep() + 1, Mathf.Max(0, DataStore.Loot.BiomeOrder.Count - 1));
 		}
 
+		private static readonly HashSet<string> WarnedMissing = new HashSet<string>();
+
+		/// <summary>A bounty whose creature isn't in this game (a wrong name, or a mod's creature not installed) is never offered.</summary>
+		private static bool CreaturesExist(string title, params string[] names)
+		{
+			if (ZNetScene.instance == null || names == null || names.Length == 0) return names != null && names.Length > 0;
+			foreach (string n in names)
+			{
+				if (!string.IsNullOrEmpty(n) && ZNetScene.instance.GetPrefab(n) != null) continue;
+				if (WarnedMissing.Add(title + "|" + n)) Plugin.Log.LogWarning($"quests.yml: \"{title}\" is skipped: no creature called {n}.");
+				return false;
+			}
+			return true;
+		}
+
+		private static float RecentWeight(QuestFile qf, int stepsBack)
+		{
+			List<float> w = qf.RecentBiomeWeights;
+			if (w == null || w.Count == 0) return 1f;
+			return w[Mathf.Clamp(stepsBack, 0, w.Count - 1)];
+		}
+
 		/// <summary>True when the last list built had no quests or offers (the note says so).</summary>
 		public static bool LastListEmpty;
 
@@ -231,31 +253,47 @@ namespace LegendaryLoot.Vendors
 			QuestFile qf = DataStore.Quests;
 			int boss = QuestStep();
 			var all = new List<Offer>();
-			if (Gives(vendor, Kind.Hunt)) foreach (HuntDef d in qf.Hunts) all.Add(new Offer { Kind = Kind.Hunt, Title = d.Title, Step = StepOf(d.Biome) });
-			if (Gives(vendor, Kind.Camp)) foreach (CampDef d in qf.Camps) all.Add(new Offer { Kind = Kind.Camp, Title = d.Title, Step = StepOf(d.Biome) });
+			var always = new List<Offer>();   // always on offer once unlocked (quests.yml hunts: always), as extras
+			if (Gives(vendor, Kind.Hunt))
+				foreach (HuntDef d in qf.Hunts)
+				{
+					if (!CreaturesExist(d.Title, d.Creature)) continue;
+					if (!string.IsNullOrEmpty(d.Always))
+					{
+						// Rewards follow how far you've come, not the creature's own biome.
+						if (boss >= StepOf(d.Always)) always.Add(new Offer { Kind = Kind.Hunt, Title = d.Title, Step = Mathf.Min(StepOf(d.Biome), boss) });
+						continue;
+					}
+					all.Add(new Offer { Kind = Kind.Hunt, Title = d.Title, Step = StepOf(d.Biome) });
+				}
+			if (Gives(vendor, Kind.Camp))
+				foreach (CampDef d in qf.Camps)
+					if (CreaturesExist(d.Title, d.Creatures.ToArray())) all.Add(new Offer { Kind = Kind.Camp, Title = d.Title, Step = StepOf(d.Biome) });
 			if (Gives(vendor, Kind.Delve)) foreach (DelveDef d in qf.Delves) all.Add(new Offer { Kind = Kind.Delve, Title = d.Title, Step = StepOf(d.Biome) });
 			if (Gives(vendor, Kind.Trophy)) foreach (TrophyDef d in qf.Trophies) all.Add(new Offer { Kind = Kind.Trophy, Title = d.Title, Step = StepOf(d.Biome) });
 			all.RemoveAll(o => string.IsNullOrEmpty(o.Title) || o.Step > boss);
 
-			// Today's pick: shuffled by world, day and vendor (the same for everyone).
+			// Today's pick: shuffled by world, day and vendor (the same for everyone), newer biomes first more often
+			// (quests.yml recentBiomeWeights).
 			int seed = (WorldGenerator.instance != null ? WorldGenerator.instance.GetSeed() : 0) * 13 + Day * 7907 + vendor.GetHashCode();
 			var rng = new System.Random(seed);
-			for (int i = all.Count - 1; i > 0; i--)
-			{
-				int j = rng.Next(i + 1);
-				(all[i], all[j]) = (all[j], all[i]);
-			}
-			HashSet<string> taken = TakenToday();
-			var list = new List<Offer>();
-			// Quests you're on hold their slot: a new offer shows only once one is turned in or abandoned.
-			int slots = qf.OffersPerVendor - Active.FindAll(q => q.Vendor == vendor).Count;
-			int picked = 0;
+			var keys = new Dictionary<Offer, double>();
 			foreach (Offer o in all)
 			{
-				if (picked >= slots) break;
+				double w = Math.Max(0.01, RecentWeight(qf, boss - o.Step));
+				keys[o] = Math.Pow(Math.Max(1e-9, rng.NextDouble()), 1.0 / w);   // weighted shuffle: bigger key comes first
+			}
+			all.Sort((a, b) => keys[b].CompareTo(keys[a]));
+			// The day's board is fixed: the first few of today's shuffle, rolled once a day. Taking a quest takes it
+			// off the board; turning it in or abandoning it never brings another one in. A new board comes each day.
+			HashSet<string> taken = TakenToday();
+			var list = new List<Offer>();
+			var today = new List<Offer>(always);
+			for (int i = 0; i < all.Count && i < qf.OffersFor(vendor); i++) today.Add(all[i]);
+			foreach (Offer o in today)
+			{
 				if (taken.Contains(vendor + ":" + o.Title)) continue;
 				if (Active.Exists(q => q.Vendor == vendor && q.Title == o.Title)) continue;
-				picked++;
 				// Bounties come in every difficulty; taking one takes that bounty off the board.
 				if (IsBounty(o.Kind) && qf.Difficulties.Count > 0)
 					for (int d = 0; d < qf.Difficulties.Count; d++)
@@ -336,7 +374,7 @@ namespace LegendaryLoot.Vendors
 			{
 				case Kind.Hunt: { HuntDef d = Hunt(o.Title); return d != null ? $"Slay a {StarRange(Diff(o.Difficulty))}{Name(d.Creature)}." : ""; }
 				case Kind.Camp: { CampDef d = Camp(o.Title); return d != null ? $"Defeat {d.Count} {StarRange(Diff(o.Difficulty))}foes at a marked camp." : ""; }
-				case Kind.Delve: return "Find the marked chest in a dungeon.";
+				case Kind.Delve: return "Find what you seek in a dungeon: a marked creature near the entrance carries it.";
 				default: { TrophyDef d = Trophy(o.Title); return d != null ? $"Bring {d.Count} {Name(d.Trophy)}." : ""; }
 			}
 		}
@@ -402,7 +440,7 @@ namespace LegendaryLoot.Vendors
 		{
 			string d = Desc(o.Kind, o.Title);
 			return (d.Length > 0 ? d + "\n\n" : "") + Short(o) + "\n\n" + Reward(o.Kind, o.Step, o.Difficulty) +
-			       (ActiveCount(vendor) >= DataStore.Quests.MaxActivePerVendor ? "\n\n<color=#E06060>You have too many quests here. Finish or abandon one first.</color>" : "");
+			       (ActiveCount(vendor) >= DataStore.Quests.MaxActiveFor(vendor) ? "\n\n<color=#E06060>You have too many quests here. Finish or abandon one first.</color>" : "");
 		}
 
 		private static string Tooltip(Quest q)
@@ -480,7 +518,7 @@ namespace LegendaryLoot.Vendors
 			{
 				if (item == null || !Rows.TryGetValue(item, out Row row)) return;
 				__result = row.Quest != null || (StoreGui.instance != null && Shop.ShopOf(StoreGui.instance.m_trader, out string v) != null &&
-				                                 ActiveCount(v) < DataStore.Quests.MaxActivePerVendor);
+				                                 ActiveCount(v) < DataStore.Quests.MaxActiveFor(v));
 			}
 		}
 
@@ -488,7 +526,7 @@ namespace LegendaryLoot.Vendors
 		{
 			Player p = Player.m_localPlayer;
 			if (p == null) return;
-			if (ActiveCount(vendor) >= DataStore.Quests.MaxActivePerVendor)
+			if (ActiveCount(vendor) >= DataStore.Quests.MaxActiveFor(vendor))
 			{
 				p.Message(MessageHud.MessageType.Center, "Finish or abandon a quest here first.");
 				return;
@@ -1011,6 +1049,15 @@ namespace LegendaryLoot.Vendors
 			EnsureLoaded();
 			Quest q = Active.Find(x => x.Id == id);
 			if (q == null || q.Done) return;
+			if (q.Kind == Kind.Delve)
+			{
+				q.Done = true;
+				RemovePin(q);
+				Save();
+				if (Beams.TryGetValue(q.Id, out LightShaft beam) && beam != null) UnityEngine.Object.Destroy(beam);
+				Player.m_localPlayer?.Message(MessageHud.MessageType.Center, (Delve(q.Title)?.Found ?? "You found it!") + $" Return to {VendorName(q.Vendor)}.");
+				return;
+			}
 			q.Progress++;
 			if (q.Progress >= q.Needed) { q.Done = true; RemovePin(q); } // done: nothing left to find on the map
 			Save();
@@ -1025,51 +1072,108 @@ namespace LegendaryLoot.Vendors
 
 		private static readonly Dictionary<string, LightShaft> Beams = new Dictionary<string, LightShaft>();
 
+		private static readonly Dictionary<string, float> InsideSince = new Dictionary<string, float>();   // when you came in
+		private static readonly Dictionary<string, float> InsideLast = new Dictionary<string, float>();    // last check inside
+
+		/// <summary>
+		/// Inside the delve's dungeon: the item is carried by a marked creature (quests.yml keeper) close to the
+		/// entrance, so it can't end up somewhere unreachable. Kill it and the delve is done. (A delve started before
+		/// this, with a chest already placed, still uses its chest.)
+		/// </summary>
 		private static void DelveInside(Player p, Quest q)
 		{
-			ZDOID chestId = new ZDOID(q.ChestUser, (uint)q.ChestId);
-			GameObject chest = q.ChestId != 0 && ZNetScene.instance != null ? ZNetScene.instance.FindInstance(chestId) : null;
-			if (q.ChestId == 0 && PlaceChest(p, q, out GameObject placed))
+			// A fresh visit (first time, or back after being away a few seconds) restarts the clock.
+			if (!InsideLast.TryGetValue(q.Id, out float last) || Time.time - last > 3f) InsideSince[q.Id] = Time.time;
+			InsideLast[q.Id] = Time.time;
+			float since = InsideSince[q.Id];
+			ZDOID id = new ZDOID(q.ChestUser, (uint)q.ChestId);
+			GameObject marked = q.ChestId != 0 && ZNetScene.instance != null ? ZNetScene.instance.FindInstance(id) : null;
+
+			// An older delve: its chest is already in here.
+			if (marked != null && marked.GetComponent<Container>() != null)
 			{
-				ZDOID pid = placed.GetComponent<ZNetView>().GetZDO().m_uid;
-				q.ChestUser = pid.UserID;
-				q.ChestId = pid.ID;
-				Save();
-				chest = placed;
-				int back = DataStore.Quests.RefillDelves ? Refill(p.transform.position) : 0;
-				p.Message(MessageHud.MessageType.Center, back >= 3 ? "Somewhere in here, a chest glows... and the dead stir." : "Somewhere in here, a chest glows...");
+				if (!Beams.TryGetValue(q.Id, out LightShaft b) || b == null) Beams[q.Id] = LightShaft.Mark(marked, Tier.Legendary);
+				return;
 			}
-			if (q.ChestId == 0)
+
+			// The keeper went missing (not killed by anyone): once the area has had time to load, bring a new one.
+			if (q.ChestId != 0 && marked == null && Time.time - since > 5f && ZNetScene.instance.IsAreaReady(p.transform.position) &&
+			    ZDOMan.instance != null && ZDOMan.instance.GetZDO(id) == null)
 			{
-				Plugin.Log.LogInfo($"Delve '{q.Title}': couldn't place a chest; marking one of the dungeon's own.");
-				// Fallback: the dungeon's own chest farthest from where you came in.
-				Container best = null;
-				float far = -1f;
-				foreach (Container c in UnityEngine.Object.FindObjectsOfType<Container>())
+				Plugin.Log.LogInfo($"Delve '{q.Title}': the keeper is gone; a new one appears.");
+				q.ChestUser = 0;
+				q.ChestId = 0;
+				Save();
+			}
+
+			if (q.ChestId == 0 && Time.time - since > 1f)
+			{
+				Character keeper = SpawnKeeper(p, q);
+				if (keeper == null)
 				{
-					if (c.m_nview == null || !c.m_nview.IsValid() || SellBox.Is(c)) continue;
-					if (c.GetComponent<Piece>() != null && c.GetComponent<Piece>().IsPlacedByPlayer()) continue;
-					float d = Vector3.Distance(c.transform.position, p.transform.position);
-					if (d > 150f) continue;
-					if (d > far) { far = d; best = c; }
-				}
-				if (best == null)
-				{
+					// Nothing could be spawned: don't leave the delve stuck.
 					q.Done = true;
 					RemovePin(q);
 					Save();
 					p.Message(MessageHud.MessageType.Center, (Delve(q.Title)?.Found ?? "You found it!") + $" Return to {VendorName(q.Vendor)}.");
 					return;
 				}
-				ZDOID id = best.m_nview.GetZDO().m_uid;
-				q.ChestUser = id.UserID;
-				q.ChestId = id.ID;
+				ZDOID kid = keeper.m_nview.GetZDO().m_uid;
+				q.ChestUser = kid.UserID;
+				q.ChestId = kid.ID;
 				Save();
-				chest = best.gameObject;
-				p.Message(MessageHud.MessageType.Center, "Somewhere in here, a chest glows...");
+				marked = keeper.gameObject;
+				int back = DataStore.Quests.RefillDelves ? Refill(p.transform.position) : 0;
+				p.Message(MessageHud.MessageType.Center, back >= 3 ? "Something nearby carries what you seek... and the dead stir." : "Something nearby carries what you seek...");
 			}
-			if (chest != null && (!Beams.TryGetValue(q.Id, out LightShaft beam) || beam == null))
-				Beams[q.Id] = LightShaft.Mark(chest, Tier.Legendary);
+			if (marked != null && (!Beams.TryGetValue(q.Id, out LightShaft beam) || beam == null))
+				Beams[q.Id] = LightShaft.Mark(marked, Tier.Legendary);
+		}
+
+		/// <summary>The delve's keeper, on the floor of a spot 10-30 m in from the entrance (or right ahead of you).</summary>
+		private static Character SpawnKeeper(Player p, Quest q)
+		{
+			DelveDef d = Delve(q.Title);
+			GameObject prefab = null;
+			foreach (string n in new[] { d?.Keeper, "Skeleton", "Draugr" })
+				if (!string.IsNullOrEmpty(n) && (prefab = ZNetScene.instance.GetPrefab(n)) != null) break;
+			if (prefab == null) { Plugin.Log.LogWarning($"Delve '{q.Title}': no keeper creature to spawn."); return null; }
+			if (_floorMask == 0) _floorMask = LayerMask.GetMask("Default", "static_solid", "Default_small", "piece", "terrain");
+
+			Dungeon dungeon = Dungeon.At(p.transform.position);
+			Vector3 start = dungeon.Entrance != null ? dungeon.Entrance.transform.position : p.transform.position;
+			var spots = new List<Vector3>();
+			foreach (Room r in dungeon.Rooms) if (r != null && !r.m_endCap) spots.Add(r.transform.position);
+			foreach (CreatureSpawner sp in CreatureSpawner.m_creatureSpawners)
+				if (sp != null && dungeon.Contains(sp.transform.position)) spots.Add(sp.transform.position);
+
+			Vector3 at = Vector3.zero;
+			float best = float.MaxValue;
+			foreach (Vector3 pos in spots)
+			{
+				if (!Character.InInterior(pos)) continue;
+				float dist = Vector3.Distance(pos, start);
+				if (dist < 10f || dist > 30f) continue;
+				float score = Mathf.Abs(dist - 18f);
+				if (score >= best || !Floor(pos, out Vector3 floor)) continue;
+				best = score;
+				at = floor;
+			}
+			string where = "near the entrance";
+			if (best == float.MaxValue)
+			{
+				// No room in range had floor: put it a few steps ahead of you.
+				where = "ahead of you";
+				at = p.transform.position + p.transform.forward * 4f;
+				if (Floor(at + Vector3.up * 1f, out Vector3 floor)) at = floor; else at = p.transform.position + p.transform.forward * 1.5f;
+			}
+			GameObject go = UnityEngine.Object.Instantiate(prefab, at + Vector3.up * 0.1f, Quaternion.Euler(0f, Random.Range(0f, 360f), 0f));
+			Character c = go.GetComponent<Character>();
+			if (c == null || c.m_nview == null || !c.m_nview.IsValid()) { UnityEngine.Object.Destroy(go); return null; }
+			c.SetLevel(Mathf.Clamp((d?.KeeperStars ?? 1) + 1, 1, 6));
+			c.m_nview.GetZDO().Set(ZdoKey, q.Id);   // its death completes the delve (same as a bounty kill)
+			Plugin.Log.LogInfo($"Delve '{q.Title}': {prefab.name} ({(d?.KeeperStars ?? 1)} stars) carries the item, {where} ({Vector3.Distance(at, start):0} m from the entrance).");
+			return c;
 		}
 
 		private static int _floorMask;

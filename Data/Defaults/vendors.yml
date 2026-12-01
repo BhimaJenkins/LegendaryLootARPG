@@ -17,6 +17,12 @@ tierSellPrice:
   Unique: 400
 biomeSellMultiplier: [1, 1.25, 1.5, 1.75, 2, 2.25, 2.5, 3]
 craftedSellShare: 0.25
+# The sell box also buys everything that isn't magic (resources, food, plain gear...) for silver: silverPerItem each
+# (a stack of 50 wood = 50 silver). Every silverPerGold silver becomes a gold coin; the rest is kept for next time.
+# Coins, equipped items and treasure (amber, rubies... sell those in the shop) aren't taken.
+sellResources: true
+silverPerItem: 1
+silverPerGold: 10
 # Tiers that need a second press of the Sell button before they're sold.
 confirmTiers: [Legendary, Unique]
 
@@ -73,7 +79,9 @@ bossKeys:
 # Prices (all x the buy multiplier). Tier prices use tierSellPrice above.
 chosenTierPrice: 4          # random item of a tier, of today's item type: 4 x tier price
 mysteryPrice: 40            # mystery item (once a day): any type, tier odds from the boss biome (loot.yml tierOdds)
-mysteryUniqueChance: 1      # percent
+mysteryUniqueChance: 10     # percent (the mystery item is once a day)
+legendaryUniqueChance: 10   # percent chance a bought Legendary (random, of today's type) is a Unique instead. Flat: Unique
+                            # Find on gear doesn't raise it. Daily specials are shown as they are, so they never change.
 mysteryNextBiomeChance: 2   # percent chance the mystery item comes from the next biome up
 specialsPerVendor: 2        # pre-rolled items you can inspect, new every in-game day
 specialPrice: 10            # 10 x tier price

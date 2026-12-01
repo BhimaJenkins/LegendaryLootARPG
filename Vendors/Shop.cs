@@ -237,7 +237,10 @@ namespace LegendaryLoot.Vendors
 				int typeStep = typePool.Count > 0 ? typePool[0].BiomeStep : step; // a type missing here comes from the nearest biome
 				for (Tier t = Tier.Uncommon; t <= Tier.Legendary; t++)
 					Add(new Offer { Kind = Kind.Tier, Tier = t }, $"{Tiers.Colorize(Tiers.GetLabel(t), t)} {what}", icon,
-						$"A random {Tiers.GetLabel(t)} {what.ToLowerInvariant()} from {Biome(typeStep)}. Same price however well it rolls.\n\n" +
+						$"A random {Tiers.GetLabel(t)} {what.ToLowerInvariant()} from {Biome(typeStep)}. Same price however well it rolls." +
+						(t == Tier.Legendary && DataStore.Vendors.LegendaryUniqueChance > 0f
+							? $" {DataStore.Vendors.LegendaryUniqueChance.ToString("0.#", CultureInfo.InvariantCulture)}% chance it's a {Tiers.Colorize("Unique", Tier.Unique)} instead."
+							: "") + "\n\n" +
 						"<color=#A8A8A8>Reroll to see another item type.</color>");
 
 				if (GambleUnlocked())
@@ -473,6 +476,12 @@ namespace LegendaryLoot.Vendors
 				case Kind.Special:
 					return o.Special;
 				case Kind.Tier:
+					// A bought Legendary: a flat chance (no Unique Find) of a Unique of the same type instead.
+					if (o.Tier == Tier.Legendary && Random.value * 100f < DataStore.Vendors.LegendaryUniqueChance)
+					{
+						LootRoller.Result u = RollUnique(pool, step);
+						if (u != null) { Plugin.Debug("[Shop] Bought Legendary rolled a Unique."); return u; }
+					}
 					return RollTier(pool, o.Tier);
 				case Kind.Gamble:
 					return RollUnique(pool, step);

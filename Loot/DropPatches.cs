@@ -84,6 +84,14 @@ namespace LegendaryLoot.Loot
 			Character character = characterDrop.m_character;
 			if (character == null || character.IsPlayer() || character.IsTamed()) return null; // no drops from tamed or summoned creatures
 			if (Enemies.EnemyScaling.NoLoot(character)) return null; // a Splitting enemy's copies
+			// Killed by another creature (mobs fighting each other, wild NPCs): no gear. Players and tamed creatures
+			// (tames and summons) count; deaths with no attacker (falls, drowning, lava, traps, turrets) do too.
+			Character attacker = character.m_lastHit?.GetAttacker();
+			if (attacker != null && !attacker.IsPlayer() && !attacker.IsTamed() && !Powers.Summons.IsSummon(attacker) && !character.IsBoss())
+			{
+				Plugin.Debug($"[Loot] {Utils.GetPrefabName(character.gameObject)} killed by {Utils.GetPrefabName(attacker.gameObject)}: no gear.");
+				return null;
+			}
 
 			string prefabName = Utils.GetPrefabName(character.gameObject);
 			int biomeStep = GetCreatureBiomeStep(prefabName, character.transform.position);

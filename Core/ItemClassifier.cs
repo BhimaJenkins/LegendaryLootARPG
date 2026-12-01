@@ -43,6 +43,39 @@ namespace LegendaryLoot.Core
 		public static ItemCategory Classify(ItemDrop.ItemData.SharedData shared)
 		{
 			if (shared == null) return ItemCategory.None;
+			ItemCategory forced = Override(shared);
+			if (forced != ItemCategory.None) return forced;
+			return Natural(shared);
+		}
+
+		// loot.yml categoryOverrides: an item that rolls like another category (Megingjord rolls like a trinket).
+		private static Dictionary<string, string> _prefabByName;
+		private static int _prefabCount = -1;
+
+		private static ItemCategory Override(ItemDrop.ItemData.SharedData shared)
+		{
+			Dictionary<string, string> o = DataStore.Loot?.CategoryOverrides;
+			if (o == null || o.Count == 0 || ObjectDB.instance == null || string.IsNullOrEmpty(shared.m_name)) return ItemCategory.None;
+			if (_prefabByName == null || _prefabCount != ObjectDB.instance.m_items.Count)
+			{
+				_prefabByName = new Dictionary<string, string>();
+				_prefabCount = ObjectDB.instance.m_items.Count;
+				foreach (GameObject go in ObjectDB.instance.m_items)
+				{
+					ItemDrop d = go != null ? go.GetComponent<ItemDrop>() : null;
+					string n = d?.m_itemData?.m_shared?.m_name;
+					if (!string.IsNullOrEmpty(n) && !_prefabByName.ContainsKey(n)) _prefabByName[n] = go.name;
+				}
+			}
+			if (!_prefabByName.TryGetValue(shared.m_name, out string prefab)) return ItemCategory.None;
+			foreach (var kv in o)
+				if (string.Equals(kv.Key, prefab, StringComparison.OrdinalIgnoreCase) &&
+				    Enum.TryParse(kv.Value, true, out ItemCategory c)) return c;
+			return ItemCategory.None;
+		}
+
+		private static ItemCategory Natural(ItemDrop.ItemData.SharedData shared)
+		{
 			Skills.SkillType skill = shared.m_skillType;
 			string skillName = SkillName(skill);
 

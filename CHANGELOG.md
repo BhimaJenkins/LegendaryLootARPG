@@ -3,6 +3,10 @@
 (Numbering restarted at 0.0.1 after 0.9.9. The history before the restart is in OLD_CHANGELOG.md on GitHub:
 https://github.com/BhimaJenkins/LegendaryLootARPG/blob/main/OLD_CHANGELOG.md)
 
+## 0.0.64
+- Uniques now unlock by biome: Black Forest (Logbreaker, Bear's Rage), Swamp (Chain Lightning, Blobber Lobber, Seidr Ring), Mountains (Icy Protection, Stormstomp, Pack Guardian), Plains (Storm Wall), Mistlands (Hel's Harvest, Twin Embers, One-Eyed King). Uniques you already have are unchanged.
+- Frozen Fjord now rolls on bows as well as crossbows: arrows pierce and chill too.
+
 ## 0.0.63
 - Vendors buy everything: the sell box also takes items and resources that aren't magic, for 1 silver each (a stack of 50 = 50 silver). Every 10 silver becomes a gold coin; leftover silver is kept with your character and shown on the sell box. Coins, equipped items and treasure (sold for gold in the shop) aren't taken. vendors.yml sellResources, silverPerItem, silverPerGold.
 - Delves: the item is now carried by a glowing creature close to the dungeon's entrance (quests.yml keeper); kill it to finish the delve. No more chests stuck where they can't be reached. Delves already started keep their chest.

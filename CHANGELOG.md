@@ -6,6 +6,8 @@ https://github.com/BhimaJenkins/LegendaryLootARPG/blob/main/OLD_CHANGELOG.md)
 ## 0.0.64
 - Uniques now unlock by biome: Black Forest (Logbreaker, Bear's Rage), Swamp (Chain Lightning, Blobber Lobber, Seidr Ring), Mountains (Icy Protection, Stormstomp, Pack Guardian), Plains (Storm Wall), Mistlands (Hel's Harvest, Twin Embers, One-Eyed King). Uniques you already have are unchanged.
 - Frozen Fjord now rolls on bows as well as crossbows: arrows pierce and chill too.
+- World chests can hold magic gear: the first time you open a dungeon or treasure chest, it rolls like two standard (0-star) enemies from the chest's biome, with your Unique Find. Each chest rolls once; player-built chests, carts and event reward chests don't (loot.yml chestRolls).
+- Dropped gear's upgrade level is capped at 3 (loot.yml maxDropQuality). Other mods could raise a drop's level, up to 10 on Black Forest gear. Gear you upgrade yourself isn't affected.
 
 ## 0.0.63
 - Vendors buy everything: the sell box also takes items and resources that aren't magic, for 1 silver each (a stack of 50 = 50 silver). Every 10 silver becomes a gold coin; leftover silver is kept with your character and shown on the sell box. Coins, equipped items and treasure (sold for gold in the shop) aren't taken. vendors.yml sellResources, silverPerItem, silverPerGold.

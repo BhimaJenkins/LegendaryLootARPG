@@ -55,6 +55,12 @@ bossDropsPerPlayer: 2
 bossUniqueMultiplier: 3
 bossTierBumpChance: 0.55
 
+# World chests (dungeon and treasure chests, not player-built or event reward chests): the first time a chest is
+# opened it rolls like this many standard (0-star) enemies from the chest's biome, with the opener's Unique Find.
+chestRolls: 2
+# Highest upgrade level our dropped gear can have (other mods sometimes raise a drop's level).
+maxDropQuality: 3
+
 # Weapons whose skill is listed here count as staffs. Add modded magic schools here.
 magicSkills: [ElementalMagic, BloodMagic]
 # Items with these skills never drop or roll affixes (tools).

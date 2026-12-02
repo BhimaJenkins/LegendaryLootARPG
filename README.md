@@ -26,6 +26,7 @@ Enemies drop weapons, armor and trinkets with random affixes in six tiers:
 - Over 50 Uniques with named powers (Windforce, Thunderstroke, the One-Eyed King and more), each limited to the items
   it suits.
 - Tier odds rise with the biome and with the stars of what you kill.
+- Dungeon and treasure chests can hold gear too: the first time you open one, it rolls like two enemies from its biome.
 
 ![Three Unique tooltips: Mistcloak, Thunderstroke and Galdr Focus](https://raw.githubusercontent.com/BhimaJenkins/LegendaryLootARPG/main/assets/uniques.jpg)
 

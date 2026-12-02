@@ -220,6 +220,7 @@ namespace LegendaryLoot.Loot
 			if (drop == null) return null;
 
 			drop.m_itemData.SetMagic(result.Magic);
+			DropQuality.Clamp(drop.m_itemData);
 			if (ownerId != 0) PersonalLoot.Reserve(drop.m_itemData, ownerId, ownerName);
 			DropSound.MarkFresh(drop.m_itemData); // every nearby player hears magicdrop.ogg once
 			drop.Save();
@@ -239,7 +240,7 @@ namespace LegendaryLoot.Loot
 			Spawn(result, pos, owner != null ? owner.GetPlayerID() : 0, owner?.GetPlayerName());
 
 		/// <summary>Unique Find comes from the owner's gear, read from their network object so it works for any player.</summary>
-		private static float GetUniqueFind(Player p)
+		internal static float GetUniqueFind(Player p)
 		{
 			if (p == null) return 0f;
 			if (p == Player.m_localPlayer) return PlayerStats.Get(p, "Luck") + Powers.Buffs.Get("uniqueFind");

@@ -92,6 +92,11 @@ namespace LegendaryLoot.Data
 		public float BossUniqueMultiplier = 3f;
 		public float BossTierBumpChance = 0.55f;
 
+		// World chests (dungeon and treasure chests, not player-built): rolled on first open like this many 0-star kills.
+		public int ChestRolls = 2;
+		// Gear we drop can't be above this upgrade level (other mods sometimes raise it).
+		public int MaxDropQuality = 3;
+
 		// Item rules
 		public List<string> MagicSkills = new List<string> { "ElementalMagic", "BloodMagic" };
 		public List<string> ExcludedSkills = new List<string> { "Pickaxes", "Fishing" };

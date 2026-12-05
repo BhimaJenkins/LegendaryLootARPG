@@ -140,31 +140,35 @@ namespace LegendaryLoot
 					Say(t, $"{def.Id} can't roll at {tier}.");
 					return;
 				}
+				// Every item in the loot pool that can carry it; one is picked at random, so repeated spawns vary.
+				var fits = new List<ItemPool.Entry>();
 				for (int step = DataStore.Loot.BiomeOrder.Count - 1; step >= 0; step--)
-				{
 					foreach (bool weapons in new[] { true, false })
 					{
 						var pool = ItemPool.Get(step, weapons);
 						if (pool == null) continue;
 						foreach (ItemPool.Entry e in pool)
-						{
-							if (!AffixRoller.Fits(def.AllowedOn, def.AllowedSkills, def.RequiredSkills, e.Category, ItemClassifier.SkillName(e.Shared.m_skillType))) continue;
-							var temp = new ItemDrop.ItemData { m_shared = e.Shared };
-							MagicItem magic = AffixRoller.Roll(temp, tier) ?? new MagicItem { Tier = tier };
-							// Make sure the asked-for affix is on it: replace the last rolled affix if it wasn't picked.
-							bool has = magic.Affixes.Exists(a => string.Equals(a.Id, def.Id, StringComparison.OrdinalIgnoreCase));
-							if (!has)
-							{
-								var forced = new RolledAffix(def.Id, AffixRoller.RollValue(def, tier));
-								if (magic.Affixes.Count > 0) magic.Affixes[magic.Affixes.Count - 1] = forced;
-								else magic.Affixes.Add(forced);
-							}
-							SpawnOne(new LootRoller.Result { Prefab = e.Prefab, Magic = magic }, p);
-							bool works = Effects.AffixEffects.IsImplemented(def.Id);
-							Say(t, $"Spawned {Tiers.GetLabel(tier)} {e.Prefab.name} with {def.Id}." + (works ? "" : " That affix isn't coded yet, so it does nothing."));
-							return;
-						}
+							if (AffixRoller.Fits(def.AllowedOn, def.AllowedSkills, def.RequiredSkills, e.Category, ItemClassifier.SkillName(e.Shared.m_skillType))
+							    && !fits.Exists(f => f.Prefab == e.Prefab))
+								fits.Add(e);
 					}
+				if (fits.Count > 0)
+				{
+					ItemPool.Entry e = fits[UnityEngine.Random.Range(0, fits.Count)];
+					var temp = new ItemDrop.ItemData { m_shared = e.Shared };
+					MagicItem magic = AffixRoller.Roll(temp, tier) ?? new MagicItem { Tier = tier };
+					// Make sure the asked-for affix is on it: replace the last rolled affix if it wasn't picked.
+					bool has = magic.Affixes.Exists(x => string.Equals(x.Id, def.Id, StringComparison.OrdinalIgnoreCase));
+					if (!has)
+					{
+						var forced = new RolledAffix(def.Id, AffixRoller.RollValue(def, tier));
+						if (magic.Affixes.Count > 0) magic.Affixes[magic.Affixes.Count - 1] = forced;
+						else magic.Affixes.Add(forced);
+					}
+					SpawnOne(new LootRoller.Result { Prefab = e.Prefab, Magic = magic }, p);
+					bool works = Effects.AffixEffects.IsImplemented(def.Id);
+					Say(t, $"Spawned {Tiers.GetLabel(tier)} {e.Prefab.name} with {def.Id}." + (works ? "" : " That affix isn't coded yet, so it does nothing."));
+					return;
 				}
 				Say(t, $"No item in the loot pool can carry {def.Id}.");
 			});

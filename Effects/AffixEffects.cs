@@ -34,6 +34,7 @@ namespace LegendaryLoot.Effects
 			"ModifyMovementSpeed", "RemoveSpeedPenalty",
 			"ModifyJumpStaminaUse", "ModifySprintStaminaUse", "ModifyDodgeStaminaUse",
 			"ModifyAttackStaminaUse", "ModifyBlockStaminaUse",
+			"FeatherFall", "DoubleJump", // Effects/FeatherFall.cs, Effects/DoubleJump.cs
 
 			// Skills
 			"AddSwordsSkill", "AddKnivesSkill", "AddClubsSkill", "AddPolearmsSkill", "AddSpearsSkill",

@@ -3,6 +3,11 @@
 (Numbering restarted at 0.0.1 after 0.9.9. The history before the restart is in OLD_CHANGELOG.md on GitHub:
 https://github.com/BhimaJenkins/LegendaryLootARPG/blob/main/OLD_CHANGELOG.md)
 
+## 0.0.67
+- Feather Fall now drops. It was never coded, so it was left out of the loot rolls. It rolls on leggings and capes: you fall slowly (like the Feather Cape) and take no fall damage. Hraesvelgr's Wings still dives at full speed.
+- Double Jump now drops too (it also had no code yet). It rolls on leggings and capes: press jump in the air to jump once more, for a normal jump's stamina. With Hraesvelgr's Wings on, the Wings' own double jump is used.
+- lla-affix spawns a random item that can carry the affix instead of always the same one.
+
 ## 0.0.66
 - On-hit Uniques and affixes (Chain Lightning, Skystrike, Raven's Wing, Blobber Lobber and the rest) now proc only from your weapon's own hits: a swing, or an arrow, bolt, throw or staff shot landing. Damage that other mods deal on their own, like Keen Combat's dual-knife poison field, no longer procs them on every tick.
 

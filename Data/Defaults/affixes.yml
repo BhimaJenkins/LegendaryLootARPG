@@ -669,9 +669,9 @@
 
 - id: "DoubleJump"
   name: "Double Jump"
-  tooltip: "Double Jump"
+  tooltip: "Jump again in the air"
   group: "Mobility & stamina"
-  allowedOn: ["Legs", "Shoulder", "Trinket", "Helmet"]
+  allowedOn: ["Legs", "Shoulder"]
   toggle: true
   values:
     Uncommon: [1, 1]
@@ -695,7 +695,7 @@
   name: "Feather Fall"
   tooltip: "Fall slowly and take no fall damage"
   group: "Mobility & stamina"
-  allowedOn: ["Legs", "Shoulder", "Trinket", "Helmet", "Chest"]
+  allowedOn: ["Legs", "Shoulder"]
   toggle: true
   values:
     Uncommon: [1, 1]

@@ -204,6 +204,9 @@ namespace LegendaryLoot.Powers
 		private static int _wornFrame = -1;
 		private static bool _worn;
 
+		/// <summary>True while this player wears the Wings (checked once a frame).</summary>
+		public static bool IsWorn(Player p) => p != null && p == Player.m_localPlayer && WornNow(p);
+
 		private static bool WornNow(Player p)
 		{
 			if (Time.frameCount == _wornFrame) return _worn;

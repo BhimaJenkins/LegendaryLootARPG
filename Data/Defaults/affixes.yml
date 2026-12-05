@@ -1120,10 +1120,9 @@
 
 - id: "RecallWeapon"
   name: "Recalling"
-  tooltip: "Thrown weapon returns to your hand"
+  tooltip: "Thrown weapons return to your hand"
   group: "Weapon handling (speed/stamina/leech)"
-  allowedOn: ["OneHanded", "TwoHanded"]
-  requiredSkills: ["Axes", "Clubs", "Knives", "Polearms", "Spears", "Swords"]
+  allowedOn: ["OneHanded", "TwoHanded", "TwoHandedLeft", "Shield", "Helmet", "Chest", "Legs", "Shoulder", "Utility", "Trinket"]
   toggle: true
   values:
     Uncommon: [1, 1]
@@ -1149,8 +1148,8 @@
   name: "Throwable"
   tooltip: "Secondary attack throws the weapon"
   group: "Weapon handling (speed/stamina/leech)"
-  allowedOn: ["OneHanded", "TwoHanded"]
-  requiredSkills: ["Axes", "Clubs", "Knives", "Polearms", "Spears", "Swords"]
+  allowedOn: ["OneHanded", "TwoHanded", "TwoHandedLeft"]
+  requiredSkills: ["Axes", "Clubs", "Knives", "Polearms", "Swords", "Pickaxes"]
   toggle: true
   values:
     Uncommon: [1, 1]

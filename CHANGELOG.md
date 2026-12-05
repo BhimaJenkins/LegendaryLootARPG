@@ -6,6 +6,8 @@ https://github.com/BhimaJenkins/LegendaryLootARPG/blob/main/OLD_CHANGELOG.md)
 ## 0.0.67
 - Feather Fall now drops. It was never coded, so it was left out of the loot rolls. It rolls on leggings and capes: you fall slowly (like the Feather Cape) and take no fall damage. Hraesvelgr's Wings still dives at full speed.
 - Double Jump now drops too (it also had no code yet). It rolls on leggings and capes: press jump in the air to jump once more, for a normal jump's stamina. With Hraesvelgr's Wings on, the Wings' own double jump is used.
+- New affix Throwable (now coded): the weapon's secondary attack throws it like a spear, with the weapon's own damage. Rolls on axes, clubs, knives, polearms, swords and pickaxes (spears already throw; not on bows, crossbows, staffs or fists).
+- New affix Recalling (now coded): thrown weapons fly back to your hand. Rolls on any melee weapon, shield, armor piece, cape, belt or trinket; on armor it recalls every weapon you throw, spears included.
 - lla-affix spawns a random item that can carry the affix instead of always the same one.
 
 ## 0.0.66

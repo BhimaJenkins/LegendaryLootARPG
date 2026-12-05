@@ -303,7 +303,11 @@ namespace LegendaryLoot.Powers
 				ItemDrop.ItemData item = __instance.m_spawnItem;
 				if (item == null || !(__instance.m_owner is Player owner) || owner != Player.m_localPlayer) return;
 				Projectiles.Tag tag = __instance.GetComponent<Projectiles.Tag>();
-				if (tag == null || !tag.Recall) return;
+				// Thunderstroke's recall, or the Recalling affix on the thrown weapon or on anything you wear.
+				bool recall = (tag != null && tag.Recall)
+				              || Effects.ThrowWeapon.HasAffix(item, "RecallWeapon")
+				              || Effects.PlayerStats.Has(owner, "RecallWeapon");
+				if (!recall) return;
 				if (!owner.GetInventory().AddItem(item)) return; // bag full: let it drop as usual
 				__instance.m_spawnItem = null;
 				// The game refuses to equip while you're mid-attack or mid-action, so keep trying for a moment.

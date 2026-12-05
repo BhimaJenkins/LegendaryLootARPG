@@ -121,7 +121,7 @@ namespace LegendaryLoot.Classes
 			return All.Count > 0;
 		}
 
-		public static int MaxLevel => Mathf.Clamp(Math.Min(DataStore.Classes.MaxLevel, Plugin.LevelCap?.Value ?? 40), 1, 40);
+		public static int MaxLevel => Mathf.Clamp(Math.Min(DataStore.Classes.MaxLevel, Plugin.LevelCap?.Value ?? 60), 1, 60);
 
 		/// <summary>XP needed to reach the level after this one (0 at the cap).</summary>
 		public static float XpToNext(int level)
@@ -278,8 +278,31 @@ namespace LegendaryLoot.Classes
 
 		public static int PointsLeft => Mine == null ? 0 : Mathf.Max(0, TalentPoints(Mine.Level) - SpentPoints());
 
-		/// <summary>Points a major needs spent on its side before it opens (10, 20, 30, 40).</summary>
-		public static int SidePointsFor(TalentNode n) => n != null && n.Kind == TalentKind.Major ? 10 * n.Segment : 0;
+		/// <summary>Where a class bonus or major sits in its side's chain: class, class, major, four times (0 .. 11).</summary>
+		public static int ChainIndex(TalentNode n)
+		{
+			if (n == null) return -1;
+			if (n.Kind == TalentKind.Major) return 3 * (n.Segment - 1) + 2;
+			if (n.Kind == TalentKind.ClassBonus) return 3 * (n.Segment - 1) + n.Pair;
+			return -1;
+		}
+
+		/// <summary>Points a class bonus or major needs spent on its side before it opens: 5 per step down the chain (0, 5, 10 ... 55).</summary>
+		public static int SidePointsFor(TalentNode n) => Math.Max(0, 5 * ChainIndex(n));
+
+		/// <summary>The node above this one in its side's chain (null for the first class bonus, which hangs from the root).</summary>
+		public static string ChainParent(TalentNode n)
+		{
+			if (n == null) return null;
+			if (n.Kind == TalentKind.Minor) return n.ClassBonusId(n.Segment, n.Pair);
+			if (n.Kind == TalentKind.Major) return n.ClassBonusId(n.Segment, 1);
+			if (n.Kind == TalentKind.ClassBonus)
+			{
+				if (n.Pair == 1) return n.ClassBonusId(n.Segment, 0);
+				if (n.Segment > 1) return n.MajorId(n.Segment - 1);
+			}
+			return null;
+		}
 
 		/// <summary>Can one more point go into this talent? If not, why not.</summary>
 		public static bool CanSpend(string id, out string why)
@@ -291,22 +314,14 @@ namespace LegendaryLoot.Classes
 			if (n.Kind == TalentKind.Root) { why = "Your class gives you this one."; return false; }
 			int rank = Rank(id);
 			if (rank >= n.MaxRank) { why = "Fully learned."; return false; }
-			switch (n.Kind)
+			string parent = ChainParent(n);
+			if (parent != null && Rank(parent) <= 0)
+			{ why = $"Needs {tree.Get(parent)?.Title ?? "the talent above it"} first."; return false; }
+			int need = SidePointsFor(n);
+			if (need > 0)
 			{
-				case TalentKind.ClassBonus:
-					if (n.Segment > 1 && Rank(n.MajorId(n.Segment - 1)) <= 0)
-					{ why = $"Needs {tree.Get(n.MajorId(n.Segment - 1))?.Title ?? "the major above"} first."; return false; }
-					break;
-				case TalentKind.Minor:
-					if (Rank(n.ClassBonusId(n.Segment, n.Pair)) <= 0)
-					{ why = $"Needs {tree.Get(n.ClassBonusId(n.Segment, n.Pair))?.Title ?? "its class bonus"} first."; return false; }
-					break;
-				case TalentKind.Major:
-					if (Rank(n.ClassBonusId(n.Segment, 0)) <= 0 || Rank(n.ClassBonusId(n.Segment, 1)) <= 0)
-					{ why = "Needs both class bonuses above it first."; return false; }
-					int need = SidePointsFor(n), have = SpentOnSide(n.Side);
-					if (have < need) { why = $"Needs {need} points spent on {tree.SideName(n.Side)} (you have {have})."; return false; }
-					break;
+				int have = SpentOnSide(n.Side);
+				if (have < need) { why = $"Needs {need} points spent on {tree.SideName(n.Side)} (you have {have})."; return false; }
 			}
 			if (PointsLeft <= 0) { why = "No talent points left. Train a level at your trainer for more."; return false; }
 			return true;

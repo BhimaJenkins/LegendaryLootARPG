@@ -12,7 +12,7 @@ namespace LegendaryLoot
 	{
 		public const string ModGuid = "BhimaJenkins.LegendaryLootARPG";
 		public const string ModName = "Legendary Loot and ARPG";
-		public const string ModVersion = "0.0.70";
+		public const string ModVersion = "0.0.71";
 
 		public static Plugin Instance;
 		public static ManualLogSource Log;
@@ -147,8 +147,8 @@ namespace LegendaryLoot
 				"Your class, level and XP are kept when it's off.");
 			XpMultiplier = config("6 - Classes", "XP multiplier", 1f,
 				new ConfigDescription("Multiplies all class XP. 1 = normal.", new AcceptableValueRange<float>(0.1f, 5f)));
-			LevelCap = config("6 - Classes", "Level cap", 40,
-				new ConfigDescription("Highest class level.", new AcceptableValueRange<int>(1, 40)));
+			LevelCap = config("6 - Classes", "Level cap", 60,
+				new ConfigDescription("Highest class level.", new AcceptableValueRange<int>(1, 60)));
 			GroupXpRange = config("6 - Classes", "Group XP range", 30f,
 				new ConfigDescription("Players this many metres or closer to a kill also get its full XP. 0 = only the killer.",
 					new AcceptableValueRange<float>(0f, 100f)));

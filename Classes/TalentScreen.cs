@@ -10,8 +10,8 @@ using UnityEngine.UI;
 namespace LegendaryLoot.Classes
 {
 	/// <summary>
-	/// The talent tree screen: your class's two sides, root at the top, each side's four segments below it
-	/// (two class bonuses with their minors, then the major). Opens anywhere with the Talent tree key (K), or the
+	/// The talent tree screen: the root at the top, your class's two sides side by side below it. Each side is one
+	/// chain running down: class bonus, its two minors on a bar below it, class bonus, its minors, major, four times. Opens anywhere with the Talent tree key (K), or the
 	/// controller button with the inventory open, or from your trainer. Respec is only at the trainer.
 	/// Controller: left stick / D-pad move, A spends a point, B closes. Mouse: click a node to spend a point.
 	/// </summary>
@@ -91,6 +91,16 @@ namespace LegendaryLoot.Classes
 			private static void Postfix(ref bool __result)
 			{
 				if (IsOpen) __result = false;
+			}
+		}
+
+		/// <summary>The movement and camera controls (read here, not through Player.TakeInput) stop too.</summary>
+		[HarmonyPatch(typeof(PlayerController), "InInventoryEtc")]
+		private static class Patch_Controller
+		{
+			private static void Postfix(ref bool __result)
+			{
+				if (IsOpen) __result = true;
 			}
 		}
 
@@ -183,19 +193,20 @@ namespace LegendaryLoot.Classes
 		private static readonly Color LineOff = new Color(0.3f, 0.28f, 0.25f, 0.8f);
 		private static readonly Color LineOn = new Color(0.85f, 0.65f, 0.25f, 0.9f);
 
-		// Layout (reference 1920x1080).
-		private const float SideX = 255f, MinorX = 95f, RootY = 330f, TopY = 255f, Row = 46f, SegGap = 16f;
+		// Layout (reference 1920x1080). Each side's column, top to bottom per segment: class a, its minors, class b,
+		// its minors, major (5 rows), then a small gap before the next segment.
+		private const float SideX = 240f, MinorX = 55f, RootY = 455f, TopY = 370f, Row = 35f, SegGap = 16f;
 
 		private static Vector2 PosOf(TalentNode n)
 		{
 			if (n.Kind == TalentKind.Root) return new Vector2(0f, RootY);
 			float x = n.Side == 0 ? -SideX : SideX;
-			float segTop = TopY - (n.Segment - 1) * (3f * Row + SegGap);
+			float segTop = TopY - (n.Segment - 1) * (5f * Row + SegGap);
 			switch (n.Kind)
 			{
-				case TalentKind.ClassBonus: return new Vector2(x, segTop - n.Pair * Row);
-				case TalentKind.Minor: return new Vector2(x + (n.Slot == 1 ? -MinorX : MinorX), segTop - n.Pair * Row);
-				default: return new Vector2(x, segTop - 2f * Row);
+				case TalentKind.ClassBonus: return new Vector2(x, segTop - 2f * n.Pair * Row);
+				case TalentKind.Minor: return new Vector2(x + (n.Slot == 1 ? -MinorX : MinorX), segTop - (2f * n.Pair + 1f) * Row);
+				default: return new Vector2(x, segTop - 4f * Row);
 			}
 		}
 
@@ -222,15 +233,13 @@ namespace LegendaryLoot.Classes
 			if (_font == null && Hud.instance != null)
 				_font = Hud.instance.m_rootObject.GetComponentInChildren<TMP_Text>(true)?.font;
 
-			_panel = NewRect("Panel", _canvas.transform, new Vector2(1000f, 900f), Vector2.zero);
+			_panel = NewRect("Panel", _canvas.transform, new Vector2(1000f, 1050f), Vector2.zero);
 			_panel.gameObject.AddComponent<Image>().color = Bg;
 
-			_title = Text("Title", _panel, new Vector2(960f, 40f), new Vector2(0f, 420f), 26f, TextAlignmentOptions.Center);
-			_sideA = Text("SideA", _panel, new Vector2(400f, 30f), new Vector2(-SideX, 290f), 19f, TextAlignmentOptions.Center);
-			_sideB = Text("SideB", _panel, new Vector2(400f, 30f), new Vector2(SideX, 290f), 19f, TextAlignmentOptions.Center);
-			_info = Text("Info", _panel, new Vector2(920f, 120f), new Vector2(0f, -370f), 17f, TextAlignmentOptions.Top);
+			_title = Text("Title", _panel, new Vector2(960f, 40f), new Vector2(0f, 500f), 26f, TextAlignmentOptions.Center);
+			_info = Text("Info", _panel, new Vector2(920f, 100f), new Vector2(0f, -440f), 17f, TextAlignmentOptions.Top);
 			_info.enableWordWrapping = true;
-			var hint = Text("Hint", _panel, new Vector2(920f, 24f), new Vector2(0f, -437f), 14f, TextAlignmentOptions.Center);
+			var hint = Text("Hint", _panel, new Vector2(920f, 24f), new Vector2(0f, -507f), 14f, TextAlignmentOptions.Center);
 			hint.color = new Color(0.6f, 0.58f, 0.55f);
 			hint.text = "Left stick / arrows: move     A / Enter / click: spend a point     B / Esc / K: close     Reset at your trainer";
 
@@ -241,23 +250,17 @@ namespace LegendaryLoot.Classes
 					TalentNode p = tree.Get(parent);
 					if (p != null) Lines.Add(Line(PosOf(p), PosOf(n), n.Id));
 				}
+			// Side names over their columns, drawn over the root's lines.
+			_sideA = Text("SideA", _panel, new Vector2(300f, 30f), new Vector2(-SideX - 60f, 408f), 19f, TextAlignmentOptions.Center);
+			_sideB = Text("SideB", _panel, new Vector2(300f, 30f), new Vector2(SideX + 60f, 408f), 19f, TextAlignmentOptions.Center);
 			foreach (TalentNode n in tree.Nodes) Views[n.Id] = NodeFor(n);
 		}
 
 		private static IEnumerable<string> Parents(TalentNode n)
 		{
-			switch (n.Kind)
-			{
-				case TalentKind.ClassBonus:
-					yield return n.Segment == 1 ? n.Prefix + "-R" : n.MajorId(n.Segment - 1);
-					break;
-				case TalentKind.Minor:
-					yield return n.ClassBonusId(n.Segment, n.Pair);
-					break;
-				case TalentKind.Major:
-					yield return n.ClassBonusId(n.Segment, 1);
-					break;
-			}
+			// The chain: root -> class a -> class b -> major -> next class a ...; minors hang from their class bonus.
+			if (n.Kind == TalentKind.Root) yield break;
+			yield return ClassSystem.ChainParent(n) ?? n.Prefix + "-R";
 		}
 
 		private static NodeView NodeFor(TalentNode n)
@@ -270,7 +273,10 @@ namespace LegendaryLoot.Classes
 			var fill = inner.gameObject.AddComponent<Image>();
 			fill.raycastTarget = false;
 			if (n.Kind == TalentKind.ClassBonus) inner.localRotation = Quaternion.Euler(0f, 0f, 45f); // diamonds: class bonuses
-			var count = Text("Count", frame, new Vector2(60f, 20f), new Vector2(0f, -size / 2f - 10f), 13f, TextAlignmentOptions.Center);
+			// Points (minors only): beside the node, on the outer side so it stays clear of the chain line.
+			bool left = n.Kind == TalentKind.Minor && n.Slot == 1;
+			var count = Text("Count", frame, new Vector2(40f, 20f), new Vector2(left ? -size / 2f - 20f : size / 2f + 20f, 0f), 13f,
+				left ? TextAlignmentOptions.Right : TextAlignmentOptions.Left);
 
 			var trigger = frame.gameObject.AddComponent<EventTrigger>();
 			string id = n.Id;

@@ -1,27 +1,27 @@
 # Legendary Loot and ARPG: the class system.
 # It's off until you turn it on in the configuration manager (6 - Classes / Enabled).
 
-maxLevel: 40
+maxLevel: 60
 
-# XP needed to reach each level, from level 2 to 40 (in order). From the Class System Design sheet's Levels tab.
-levelXp: [170, 220, 270, 340,
-          800, 900, 1000, 1100, 1200,
-          1530, 1710, 1890, 2070, 2250,
-          2700, 3000, 3300, 3600, 3900,
-          4560, 5040, 5520, 6000, 6480,
-          7200, 7920, 8640, 9360, 10080,
-          11340, 12420, 13500, 14580, 15660,
-          17600, 19200, 20800, 22400, 24000]
+# XP needed to reach each level, from level 2 to 60 (in order). From the Class System Design sheet's Levels tab.
+levelXp: [130, 140, 160, 170, 190, 210,
+          450, 500, 550, 600, 650, 700, 750, 800,
+          990, 1125, 1215, 1350, 1485, 1575, 1710,
+          1425, 1650, 1800, 1950, 2175, 2325, 2475, 2700,
+          2880, 3240, 3600, 3960, 4320, 4680, 5040,
+          3780, 4320, 4680, 5220, 5580, 6120, 6480, 7020,
+          7020, 7830, 8910, 9720, 10530, 11340, 12150,
+          9200, 10400, 11200, 12400, 13600, 14800, 15600, 16800]
 
-# Gold to train each level, from level 2 to 40 (the class trainers charge this).
-trainCost: [28, 30, 33, 35,
-            100, 110, 120, 130, 140,
-            200, 220, 240, 260, 280,
-            300, 330, 360, 390, 420,
-            600, 660, 720, 780, 840,
-            900, 990, 1080, 1170, 1260,
-            1750, 1925, 2100, 2275, 2450,
-            2500, 2750, 3000, 3250, 3500]
+# Gold to train each level, from level 2 to 60 (the class trainers charge this).
+trainCost: [28, 30, 32, 35, 38, 40,
+            100, 110, 120, 130, 140, 150, 160, 170,
+            200, 220, 240, 260, 280, 300, 320,
+            300, 330, 360, 390, 420, 450, 480, 510,
+            600, 660, 720, 780, 840, 900, 960,
+            900, 990, 1080, 1170, 1260, 1350, 1440, 1530,
+            1750, 1925, 2100, 2275, 2450, 2625, 2800,
+            2500, 2750, 3000, 3250, 3500, 3750, 4000, 4250]
 
 # XP from a kill, by the creature's home biome (the same list loot uses, loot.yml creatureBiomes):
 # base + perStar x stars. Bosses give boss. One entry per biome, in loot.yml's biomeOrder.

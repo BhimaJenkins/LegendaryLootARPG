@@ -1,245 +1,246 @@
 # Legendary Loot and ARPG: the class talent trees (from the Class System Design sheet's Talents tab).
 # Node IDs say where a node sits: H-A1a = Hunter, side A, segment 1, class bonus a; H-A1a1 = its first minor;
-# H-AM1 = side A's first major; H-R = the root. ranks: the effect at 1, 2 and 3 points (minors take up to 3).
-# Majors need both class bonuses above them and 10/20/30/40 points spent on their side.
+# H-AM1 = side A's first major; H-R = the root. ranks: the effect at 1 to 5 points (minors take up to 5).
+# Each side is one chain: class bonus a, class bonus b, major, four times. Each next class bonus or major needs the one
+# above it and 5 more points spent on its side (0, 5, 10 ... 55). Minors need their class bonus.
 trees:
   Hunter:
     sides: ["Marksman", "Tamer & Survivalist"]
     nodes:
       - { id: H-R, name: "Hunter's Bond", ranks: ["A summoned pet always fights beside you. Choose it at your Hunter trainer from the pets you've unlocked (one per boss beaten); every pet grows stronger with each boss you beat. If it dies, it returns next to you after 10 minutes."] }
       - { id: H-A1a, name: "Steady Draw", ranks: ["+10% bow draw speed and crossbow reload speed"] }
-      - { id: H-A1a1, ranks: ["+2 Bows", "+3 Bows", "+5 Bows"] }
-      - { id: H-A1a2, ranks: ["+2 Crossbows", "+3 Crossbows", "+5 Crossbows"] }
+      - { id: H-A1a1, ranks: ["+1 Bows", "+2 Bows", "+3 Bows", "+4 Bows", "+5 Bows"] }
+      - { id: H-A1a2, ranks: ["+1 Crossbows", "+2 Crossbows", "+3 Crossbows", "+4 Crossbows", "+5 Crossbows"] }
       - { id: H-A1b, name: "Fletcher's Eye", ranks: ["+15% arrow and bolt speed (flatter shots)"] }
-      - { id: H-A1b1, ranks: ["+2% ranged damage", "+3% ranged damage", "+5% ranged damage"] }
-      - { id: H-A1b2, ranks: ["+2 Spears", "+3 Spears", "+5 Spears"] }
+      - { id: H-A1b1, ranks: ["+1% ranged damage", "+2% ranged damage", "+3% ranged damage", "+4% ranged damage", "+5% ranged damage"] }
+      - { id: H-A1b2, ranks: ["+1 Spears", "+2 Spears", "+3 Spears", "+4 Spears", "+5 Spears"] }
       - { id: H-AM1, name: "Marked Prey", ranks: ["Your arrows mark enemies for 8 s: you and your pet deal +15% damage to them"] }
       - { id: H-A2a, name: "Spearman's Reach", ranks: ["+15% spear damage; thrown spears cost 30% less stamina and Recall back to you."] }
-      - { id: H-A2a1, ranks: ["+3 Bows", "+5 Bows", "+8 Bows"] }
-      - { id: H-A2a2, ranks: ["+3 Crossbows", "+5 Crossbows", "+8 Crossbows"] }
+      - { id: H-A2a1, ranks: ["+2 Bows", "+3 Bows", "+5 Bows", "+6 Bows", "+8 Bows"] }
+      - { id: H-A2a2, ranks: ["+2 Crossbows", "+3 Crossbows", "+5 Crossbows", "+6 Crossbows", "+8 Crossbows"] }
       - { id: H-A2b, name: "Light Quiver", ranks: ["Bows and crossbows cost 20% less stamina"] }
-      - { id: H-A2b1, ranks: ["+1% Critical Strike Chance", "+2% Critical Strike Chance", "+3% Critical Strike Chance"] }
-      - { id: H-A2b2, ranks: ["+2 Spears", "+3 Spears", "+5 Spears"] }
+      - { id: H-A2b1, ranks: ["+0.6% Critical Strike Chance", "+1.2% Critical Strike Chance", "+1.8% Critical Strike Chance", "+2.4% Critical Strike Chance", "+3% Critical Strike Chance"] }
+      - { id: H-A2b2, ranks: ["+1 Spears", "+2 Spears", "+3 Spears", "+4 Spears", "+5 Spears"] }
       - { id: H-AM2, name: "Volley", ranks: ["Every 5th arrow fires 3 arrows in a spread"] }
       - { id: H-A3a, name: "Piercing Shots", ranks: ["Arrows and bolts pierce 1 enemy"] }
-      - { id: H-A3a1, ranks: ["+2 Bows", "+3 Bows", "+5 Bows"] }
-      - { id: H-A3a2, ranks: ["+2 Crossbows", "+3 Crossbows", "+5 Crossbows"] }
+      - { id: H-A3a1, ranks: ["+1 Bows", "+2 Bows", "+3 Bows", "+4 Bows", "+5 Bows"] }
+      - { id: H-A3a2, ranks: ["+1 Crossbows", "+2 Crossbows", "+3 Crossbows", "+4 Crossbows", "+5 Crossbows"] }
       - { id: H-A3b, name: "Weak Spot", ranks: ["+10% crit chance against staggered enemies"] }
-      - { id: H-A3b1, ranks: ["+2% ranged damage", "+3% ranged damage", "+5% ranged damage"] }
-      - { id: H-A3b2, ranks: ["+2 Spears", "+3 Spears", "+5 Spears"] }
+      - { id: H-A3b1, ranks: ["+1% ranged damage", "+2% ranged damage", "+3% ranged damage", "+4% ranged damage", "+5% ranged damage"] }
+      - { id: H-A3b2, ranks: ["+1 Spears", "+2 Spears", "+3 Spears", "+4 Spears", "+5 Spears"] }
       - { id: H-AM3, name: "Deadeye", ranks: ["Aim for 1 s while standing still: your next shot has a 100% Critical Strike Chance"] }
       - { id: H-A4a, name: "Long Shot", ranks: ["+1% damage for every 2 m to the target, up to +30%"] }
-      - { id: H-A4a1, ranks: ["+4 Bows and Crossbows", "+6 Bows and Crossbows", "+10 Bows and Crossbows"] }
-      - { id: H-A4a2, ranks: ["+1% Critical Strike Chance", "+2% Critical Strike Chance", "+3% Critical Strike Chance"] }
+      - { id: H-A4a1, ranks: ["+2 Bows and Crossbows", "+4 Bows and Crossbows", "+6 Bows and Crossbows", "+8 Bows and Crossbows", "+10 Bows and Crossbows"] }
+      - { id: H-A4a2, ranks: ["+0.6% Critical Strike Chance", "+1.2% Critical Strike Chance", "+1.8% Critical Strike Chance", "+2.4% Critical Strike Chance", "+3% Critical Strike Chance"] }
       - { id: H-A4b, name: "Kill Rhythm", ranks: ["Projectile kills refund 20 stamina and give +15% draw speed for 5 s"] }
-      - { id: H-A4b1, ranks: ["+2% ranged damage", "+3% ranged damage", "+5% ranged damage"] }
-      - { id: H-A4b2, ranks: ["+4 Spears", "+6 Spears", "+10 Spears"] }
+      - { id: H-A4b1, ranks: ["+1% ranged damage", "+2% ranged damage", "+3% ranged damage", "+4% ranged damage", "+5% ranged damage"] }
+      - { id: H-A4b2, ranks: ["+2 Spears", "+4 Spears", "+6 Spears", "+8 Spears", "+10 Spears"] }
       - { id: H-AM4, name: "Rain of Arrows", ranks: ["Every 30 s, your next full-draw shot rains arrows on a 6 m area for 3 s (150% weapon damage)"] }
       - { id: H-B1a, name: "Pack Bond", ranks: ["Your pet has +20% health"] }
-      - { id: H-B1a1, ranks: ["+5% pet health", "+8% pet health", "+13% pet health"] }
-      - { id: H-B1a2, ranks: ["+5% pet damage", "+8% pet damage", "+13% pet damage"] }
+      - { id: H-B1a1, ranks: ["+3% pet health", "+5% pet health", "+8% pet health", "+10% pet health", "+13% pet health"] }
+      - { id: H-B1a2, ranks: ["+3% pet damage", "+5% pet damage", "+8% pet damage", "+10% pet damage", "+13% pet damage"] }
       - { id: H-B1b, name: "Forager", ranks: ["+50% from berries, mushrooms and thistle"] }
-      - { id: H-B1b1, ranks: ["+5 health", "+8 health", "+13 health"] }
-      - { id: H-B1b2, ranks: ["+2 Sneak", "+3 Sneak", "+5 Sneak"] }
+      - { id: H-B1b1, ranks: ["+3 health", "+5 health", "+8 health", "+10 health", "+13 health"] }
+      - { id: H-B1b2, ranks: ["+1 Sneak", "+2 Sneak", "+3 Sneak", "+4 Sneak", "+5 Sneak"] }
       - { id: H-BM1, name: "Alpha's Call", ranks: ["Your pet attacks what you attack and returns after 5 minutes instead of 10"] }
       - { id: H-B2a, name: "Hardy", ranks: ["+15 health; Armor increased by 10%"] }
-      - { id: H-B2a1, ranks: ["+5% pet health", "+8% pet health", "+13% pet health"] }
-      - { id: H-B2a2, ranks: ["+5% pet damage", "+8% pet damage", "+13% pet damage"] }
+      - { id: H-B2a1, ranks: ["+3% pet health", "+5% pet health", "+8% pet health", "+10% pet health", "+13% pet health"] }
+      - { id: H-B2a2, ranks: ["+3% pet damage", "+5% pet damage", "+8% pet damage", "+10% pet damage", "+13% pet damage"] }
       - { id: H-B2b, name: "Trail Rations", ranks: ["Food lasts 15% longer"] }
-      - { id: H-B2b1, ranks: ["+5 health", "+8 health", "+13 health"] }
-      - { id: H-B2b2, ranks: ["+2 Sneak", "+3 Sneak", "+5 Sneak"] }
+      - { id: H-B2b1, ranks: ["+3 health", "+5 health", "+8 health", "+10 health", "+13 health"] }
+      - { id: H-B2b2, ranks: ["+1 Sneak", "+2 Sneak", "+3 Sneak", "+4 Sneak", "+5 Sneak"] }
       - { id: H-BM2, name: "Alpha", ranks: ["Your pet becomes an alpha: 25% bigger, +50% health, and its attacks stagger"] }
       - { id: H-B3a, name: "Feral Instinct", ranks: ["+10% movement speed while your pet is within 15 m"] }
-      - { id: H-B3a1, ranks: ["+5% pet health and +5% pet damage", "+8% pet health and +8% pet damage", "+13% pet health and +13% pet damage"] }
-      - { id: H-B3a2, ranks: ["+5 Axes, Dual Axes, Dual Knives, and Fist Weapons", "+8 Axes, Dual Axes, Dual Knives, and Fist Weapons", "+13 Axes, Dual Axes, Dual Knives, and Fist Weapons"] }
+      - { id: H-B3a1, ranks: ["+3% pet health and +3% pet damage", "+5% pet health and +5% pet damage", "+8% pet health and +8% pet damage", "+10% pet health and +10% pet damage", "+13% pet health and +13% pet damage"] }
+      - { id: H-B3a2, ranks: ["+3 Axes, Dual Axes, Dual Knives, and Fist Weapons", "+5 Axes, Dual Axes, Dual Knives, and Fist Weapons", "+8 Axes, Dual Axes, Dual Knives, and Fist Weapons", "+10 Axes, Dual Axes, Dual Knives, and Fist Weapons", "+13 Axes, Dual Axes, Dual Knives, and Fist Weapons"] }
       - { id: H-B3b, name: "Savage Claws", ranks: ["+10% Critical Strike Chance and 25% Critical Damage when using Dual Knives, Axes, Dual Axes or Fist Weapons"] }
-      - { id: H-B3b1, ranks: ["+5 health and +2 Sneak", "+8 health and +3 Sneak", "+13 health and +5 Sneak"] }
-      - { id: H-B3b2, ranks: ["+1% Critical Strike Chance for you and your Summons", "+2% Critical Strike Chance for you and your Summons", "+3% Critical Strike Chance for you and your Summons"] }
+      - { id: H-B3b1, ranks: ["+3 health and +1 Sneak", "+5 health and +2 Sneak", "+8 health and +3 Sneak", "+10 health and +4 Sneak", "+13 health and +5 Sneak"] }
+      - { id: H-B3b2, ranks: ["+0.6% Critical Strike Chance for you and your Summons", "+1.2% Critical Strike Chance for you and your Summons", "+1.8% Critical Strike Chance for you and your Summons", "+2.4% Critical Strike Chance for you and your Summons", "+3% Critical Strike Chance for you and your Summons"] }
       - { id: H-BM3, name: "Pack Tactics", ranks: ["You and your pet deal +20% damage to the enemy you're both fighting"] }
       - { id: H-B4a, name: "Lick Your Wounds", ranks: ["Out of combat your pet heals 2% health per second"] }
-      - { id: H-B4a1, ranks: ["+5% pet health and +5% pet damage", "+8% pet health and +8% pet damage", "+13% pet health and +13% pet damage"] }
-      - { id: H-B4a2, ranks: ["+5% Maximum Stamina and Stamina Regeneration", "+8% Maximum Stamina and Stamina Regeneration", "+13% Maximum Stamina and Stamina Regeneration"] }
+      - { id: H-B4a1, ranks: ["+3% pet health and +3% pet damage", "+5% pet health and +5% pet damage", "+8% pet health and +8% pet damage", "+10% pet health and +10% pet damage", "+13% pet health and +13% pet damage"] }
+      - { id: H-B4a2, ranks: ["+3% Maximum Stamina and Stamina Regeneration", "+5% Maximum Stamina and Stamina Regeneration", "+8% Maximum Stamina and Stamina Regeneration", "+10% Maximum Stamina and Stamina Regeneration", "+13% Maximum Stamina and Stamina Regeneration"] }
       - { id: H-B4b, name: "Weathered", ranks: ["Immune to Cold and Wet (not Freezing)"] }
-      - { id: H-B4b1, ranks: ["+5 health and +2 Sneak", "+8 health and +3 Sneak", "+13 health and +5 Sneak"] }
-      - { id: H-B4b2, ranks: ["Reduce stamina while running by 5%", "Reduce stamina while running by 8%", "Reduce stamina while running by 13%"] }
+      - { id: H-B4b1, ranks: ["+3 health and +1 Sneak", "+5 health and +2 Sneak", "+8 health and +3 Sneak", "+10 health and +4 Sneak", "+13 health and +5 Sneak"] }
+      - { id: H-B4b2, ranks: ["Reduce stamina while running by 3%", "Reduce stamina while running by 5%", "Reduce stamina while running by 8%", "Reduce stamina while running by 10%", "Reduce stamina while running by 13%"] }
       - { id: H-BM4, name: "Two of a Kind", ranks: ["A second pet fights beside you; choose it at your trainer from the pets you've unlocked (it can be the same kind as your first)"] }
   Warrior:
     sides: ["Weapon Master", "Shieldwall"]
     nodes:
       - { id: W-R, name: "Battle-Hardened", ranks: ["+10% melee damage and +10% stamina regeneration"] }
       - { id: W-A1a, name: "Heavy Swings", ranks: ["Two-handed weapons deal +10% damage"] }
-      - { id: W-A1a1, ranks: ["+2 Swords and Axes", "+3 Swords and Axes", "+5 Swords and Axes"] }
-      - { id: W-A1a2, ranks: ["+2 Clubs and Polearms", "+3 Clubs and Polearms", "+5 Clubs and Polearms"] }
+      - { id: W-A1a1, ranks: ["+1 Swords and Axes", "+2 Swords and Axes", "+3 Swords and Axes", "+4 Swords and Axes", "+5 Swords and Axes"] }
+      - { id: W-A1a2, ranks: ["+1 Clubs and Polearms", "+2 Clubs and Polearms", "+3 Clubs and Polearms", "+4 Clubs and Polearms", "+5 Clubs and Polearms"] }
       - { id: W-A1b, name: "Iron Lungs", ranks: ["Melee attacks cost 10% less stamina"] }
-      - { id: W-A1b1, ranks: ["+5 stamina", "+8 stamina", "+13 stamina"] }
-      - { id: W-A1b2, ranks: ["+1% Critical Strike Chance", "+2% Critical Strike Chance", "+3% Critical Strike Chance"] }
+      - { id: W-A1b1, ranks: ["+3 stamina", "+5 stamina", "+8 stamina", "+10 stamina", "+13 stamina"] }
+      - { id: W-A1b2, ranks: ["+0.6% Critical Strike Chance", "+1.2% Critical Strike Chance", "+1.8% Critical Strike Chance", "+2.4% Critical Strike Chance", "+3% Critical Strike Chance"] }
       - { id: W-AM1, name: "Rampage", ranks: ["Each kill gives +5% damage for 10 s, stacking up to 5 times"] }
       - { id: W-A2a, name: "Adrenal Impact", ranks: ["Two-handed weapons attack 10% faster"] }
-      - { id: W-A2a1, ranks: ["+3 Melee weapons", "+5 Melee weapons", "+8 Melee weapons"] }
-      - { id: W-A2a2, ranks: ["Reduce stamina usage while attacking with melee weapons by 2%", "Reduce stamina usage while attacking with melee weapons by 3%", "Reduce stamina usage while attacking with melee weapons by 5%"] }
+      - { id: W-A2a1, ranks: ["+2 Melee weapons", "+3 Melee weapons", "+5 Melee weapons", "+6 Melee weapons", "+8 Melee weapons"] }
+      - { id: W-A2a2, ranks: ["Reduce stamina usage while attacking with melee weapons by 1%", "Reduce stamina usage while attacking with melee weapons by 2%", "Reduce stamina usage while attacking with melee weapons by 3%", "Reduce stamina usage while attacking with melee weapons by 4%", "Reduce stamina usage while attacking with melee weapons by 5%"] }
       - { id: W-A2b, name: "Bloodlust", ranks: ["Melee hits heal you 3 health / two-handed melee hits heal you 5 health"] }
-      - { id: W-A2b1, ranks: ["+5 stamina", "+8 stamina", "+13 stamina"] }
-      - { id: W-A2b2, ranks: ["+2% melee damage", "+3% melee damage", "+5% melee damage"] }
+      - { id: W-A2b1, ranks: ["+3 stamina", "+5 stamina", "+8 stamina", "+10 stamina", "+13 stamina"] }
+      - { id: W-A2b2, ranks: ["+1% melee damage", "+2% melee damage", "+3% melee damage", "+4% melee damage", "+5% melee damage"] }
       - { id: W-AM2, name: "Executioner", ranks: ["+20% damage to enemies below 30% health"] }
       - { id: W-A3a, name: "Sunder", ranks: ["Hits make the enemy take +5% damage for 5 s, stacking 3 times"] }
-      - { id: W-A3a1, ranks: ["+4 Melee Weapons", "+6 Melee Weapons", "+10 Melee Weapons"] }
-      - { id: W-A3a2, ranks: ["Reduce stamina usage while attacking with melee weapons by 2%", "Reduce stamina usage while attacking with melee weapons by 3%", "Reduce stamina usage while attacking with melee weapons by 5%"] }
+      - { id: W-A3a1, ranks: ["+2 Melee Weapons", "+4 Melee Weapons", "+6 Melee Weapons", "+8 Melee Weapons", "+10 Melee Weapons"] }
+      - { id: W-A3a2, ranks: ["Reduce stamina usage while attacking with melee weapons by 1%", "Reduce stamina usage while attacking with melee weapons by 2%", "Reduce stamina usage while attacking with melee weapons by 3%", "Reduce stamina usage while attacking with melee weapons by 4%", "Reduce stamina usage while attacking with melee weapons by 5%"] }
       - { id: W-A3b, name: "Momentum", ranks: ["Each hit in a combo deals +5% more damage than the last"] }
-      - { id: W-A3b1, ranks: ["+5 stamina", "+8 stamina", "+13 stamina"] }
-      - { id: W-A3b2, ranks: ["+2% melee damage", "+3% melee damage", "+5% melee damage"] }
+      - { id: W-A3b1, ranks: ["+3 stamina", "+5 stamina", "+8 stamina", "+10 stamina", "+13 stamina"] }
+      - { id: W-A3b2, ranks: ["+1% melee damage", "+2% melee damage", "+3% melee damage", "+4% melee damage", "+5% melee damage"] }
       - { id: W-AM3, name: "Battle Cry", ranks: ["Power attacks let out a roar: nearby enemies stagger and you deal +15% damage for 8 s (45 s cooldown)"] }
       - { id: W-A4a, name: "Relentless", ranks: ["+25% stamina regeneration in combat"] }
-      - { id: W-A4a1, ranks: ["+15% Wrath Generation", "+25% Wrath Generation", "+40% Wrath Generation"] }
-      - { id: W-A4a2, ranks: ["+5% Critical Strike Damage", "+8% Critical Strike Damage", "+13% Critical Strike Damage"] }
+      - { id: W-A4a1, ranks: ["+8% Wrath Generation", "+16% Wrath Generation", "+24% Wrath Generation", "+32% Wrath Generation", "+40% Wrath Generation"] }
+      - { id: W-A4a2, ranks: ["+2.6% Critical Strike Damage", "+5.2% Critical Strike Damage", "+7.8% Critical Strike Damage", "+10.4% Critical Strike Damage", "+13% Critical Strike Damage"] }
       - { id: W-A4b, name: "Giant's Grip", ranks: ["Two-handed weapons attack 15% faster"] }
-      - { id: W-A4b1, ranks: ["+5 stamina", "+8 stamina", "+13 stamina"] }
-      - { id: W-A4b2, ranks: ["+2% melee damage", "+3% melee damage", "+5% melee damage"] }
+      - { id: W-A4b1, ranks: ["+3 stamina", "+5 stamina", "+8 stamina", "+10 stamina", "+13 stamina"] }
+      - { id: W-A4b2, ranks: ["+1% melee damage", "+2% melee damage", "+3% melee damage", "+4% melee damage", "+5% melee damage"] }
       - { id: W-AM4, name: "Warlord", ranks: ["Every 4th hit sends out a shockwave: 100% weapon damage within 4 m"] }
       - { id: W-B1a, name: "Shield Training", ranks: ["+15% block power"] }
-      - { id: W-B1a1, ranks: ["+2 Blocking", "+3 Blocking", "+5 Blocking"] }
-      - { id: W-B1a2, ranks: ["+5 health", "+8 health", "+13 health"] }
+      - { id: W-B1a1, ranks: ["+1 Blocking", "+2 Blocking", "+3 Blocking", "+4 Blocking", "+5 Blocking"] }
+      - { id: W-B1a2, ranks: ["+3 health", "+5 health", "+8 health", "+10 health", "+13 health"] }
       - { id: W-B1b, name: "Thick Skin", ranks: ["+5 armor"] }
-      - { id: W-B1b1, ranks: ["+2 armor", "+3 armor", "+5 armor"] }
-      - { id: W-B1b2, ranks: ["+3% block power", "+5% block power", "+8% block power"] }
+      - { id: W-B1b1, ranks: ["+1 armor", "+2 armor", "+3 armor", "+4 armor", "+5 armor"] }
+      - { id: W-B1b2, ranks: ["+2% block power", "+3% block power", "+5% block power", "+6% block power", "+8% block power"] }
       - { id: W-BM1, name: "Counterblow", ranks: ["After a parry, your next hit deals +30% damage"] }
       - { id: W-B2a, name: "Steady Guard", ranks: ["Blocking costs 20% less stamina"] }
-      - { id: W-B2a1, ranks: ["+2 Blocking", "+3 Blocking", "+5 Blocking"] }
-      - { id: W-B2a2, ranks: ["+5 health", "+8 health", "+13 health"] }
+      - { id: W-B2a1, ranks: ["+1 Blocking", "+2 Blocking", "+3 Blocking", "+4 Blocking", "+5 Blocking"] }
+      - { id: W-B2a2, ranks: ["+3 health", "+5 health", "+8 health", "+10 health", "+13 health"] }
       - { id: W-B2b, name: "Stoneheart", ranks: ["+20 health"] }
-      - { id: W-B2b1, ranks: ["+2 armor", "+3 armor", "+5 armor"] }
-      - { id: W-B2b2, ranks: ["+3% block power", "+5% block power", "+8% block power"] }
+      - { id: W-B2b1, ranks: ["+1 armor", "+2 armor", "+3 armor", "+4 armor", "+5 armor"] }
+      - { id: W-B2b2, ranks: ["+2% block power", "+3% block power", "+5% block power", "+6% block power", "+8% block power"] }
       - { id: W-BM2, name: "Immovable", ranks: ["No knockback while blocking; parry window +30%"] }
       - { id: W-B3a, name: "Retaliation", ranks: ["Blocking reflects 10% of the blocked damage to the attacker"] }
-      - { id: W-B3a1, ranks: ["+2 Blocking", "+3 Blocking", "+5 Blocking"] }
-      - { id: W-B3a2, ranks: ["+5 health", "+8 health", "+13 health"] }
+      - { id: W-B3a1, ranks: ["+1 Blocking", "+2 Blocking", "+3 Blocking", "+4 Blocking", "+5 Blocking"] }
+      - { id: W-B3a2, ranks: ["+3 health", "+5 health", "+8 health", "+10 health", "+13 health"] }
       - { id: W-B3b, name: "Endurance", ranks: ["+15 stamina"] }
-      - { id: W-B3b1, ranks: ["+2 armor", "+3 armor", "+5 armor"] }
-      - { id: W-B3b2, ranks: ["+3% block power", "+5% block power", "+8% block power"] }
+      - { id: W-B3b1, ranks: ["+1 armor", "+2 armor", "+3 armor", "+4 armor", "+5 armor"] }
+      - { id: W-B3b2, ranks: ["+2% block power", "+3% block power", "+5% block power", "+6% block power", "+8% block power"] }
       - { id: W-BM3, name: "Rally", ranks: ["Power attacks with a shield taunt enemies within 10 m; you take -20% damage for 8 s (60 s cooldown)"] }
       - { id: W-B4a, name: "Iron Will", ranks: ["-10% damage taken while above 50% health"] }
-      - { id: W-B4a1, ranks: ["+2 Blocking", "+3 Blocking", "+5 Blocking"] }
-      - { id: W-B4a2, ranks: ["+5 health", "+8 health", "+13 health"] }
+      - { id: W-B4a1, ranks: ["+1 Blocking", "+2 Blocking", "+3 Blocking", "+4 Blocking", "+5 Blocking"] }
+      - { id: W-B4a2, ranks: ["+3 health", "+5 health", "+8 health", "+10 health", "+13 health"] }
       - { id: W-B4b, name: "Guardian", ranks: ["Allies within 10 m take -10% damage"] }
-      - { id: W-B4b1, ranks: ["+2 armor", "+3 armor", "+5 armor"] }
-      - { id: W-B4b2, ranks: ["+3% block power", "+5% block power", "+8% block power"] }
+      - { id: W-B4b1, ranks: ["+1 armor", "+2 armor", "+3 armor", "+4 armor", "+5 armor"] }
+      - { id: W-B4b2, ranks: ["+2% block power", "+3% block power", "+5% block power", "+6% block power", "+8% block power"] }
       - { id: W-BM4, name: "Last Stand", ranks: ["Below 30% health: blocking is free and each block heals 5% health for 10 s (3 min cooldown)"] }
   Mage:
     sides: ["Elementalist", "Seidr"]
     nodes:
       - { id: M-R, name: "Galdr-Touched", ranks: ["+25 base Eitr and +20% Eitr regeneration"] }
       - { id: M-A1a, name: "Kindling", ranks: ["Elemental magic skills deal +10% damage"] }
-      - { id: M-A1a1, ranks: ["+2 Elemental Magic", "+3 Elemental Magic", "+5 Elemental Magic"] }
-      - { id: M-A1a2, ranks: ["+5 Eitr", "+8 Eitr", "+13 Eitr"] }
+      - { id: M-A1a1, ranks: ["+1 Elemental Magic", "+2 Elemental Magic", "+3 Elemental Magic", "+4 Elemental Magic", "+5 Elemental Magic"] }
+      - { id: M-A1a2, ranks: ["+3 Eitr", "+5 Eitr", "+8 Eitr", "+10 Eitr", "+13 Eitr"] }
       - { id: M-A1b, name: "Rimefrost", ranks: ["Frost spells slow enemies 20% more"] }
-      - { id: M-A1b1, ranks: ["+2% elemental damage", "+3% elemental damage", "+5% elemental damage"] }
-      - { id: M-A1b2, ranks: ["+3% Eitr regeneration", "+5% Eitr regeneration", "+8% Eitr regeneration"] }
+      - { id: M-A1b1, ranks: ["+1% elemental damage", "+2% elemental damage", "+3% elemental damage", "+4% elemental damage", "+5% elemental damage"] }
+      - { id: M-A1b2, ranks: ["+2% Eitr regeneration", "+3% Eitr regeneration", "+5% Eitr regeneration", "+6% Eitr regeneration", "+8% Eitr regeneration"] }
       - { id: M-AM1, name: "Arcane Surge", ranks: ["Every 4th elemental spell costs no Eitr"] }
       - { id: M-A2a, name: "Static", ranks: ["Lightning spells jump to 1 more enemy"] }
-      - { id: M-A2a1, ranks: ["+2 Elemental Magic", "+3 Elemental Magic", "+5 Elemental Magic"] }
-      - { id: M-A2a2, ranks: ["+5 Eitr", "+8 Eitr", "+13 Eitr"] }
+      - { id: M-A2a1, ranks: ["+1 Elemental Magic", "+2 Elemental Magic", "+3 Elemental Magic", "+4 Elemental Magic", "+5 Elemental Magic"] }
+      - { id: M-A2a2, ranks: ["+3 Eitr", "+5 Eitr", "+8 Eitr", "+10 Eitr", "+13 Eitr"] }
       - { id: M-A2b, name: "Focus", ranks: ["+10% elemental damage while above 50% Eitr"] }
-      - { id: M-A2b1, ranks: ["+2% elemental damage", "+3% elemental damage", "+5% elemental damage"] }
-      - { id: M-A2b2, ranks: ["+3% Eitr regeneration", "+5% Eitr regeneration", "+8% Eitr regeneration"] }
+      - { id: M-A2b1, ranks: ["+1% elemental damage", "+2% elemental damage", "+3% elemental damage", "+4% elemental damage", "+5% elemental damage"] }
+      - { id: M-A2b2, ranks: ["+2% Eitr regeneration", "+3% Eitr regeneration", "+5% Eitr regeneration", "+6% Eitr regeneration", "+8% Eitr regeneration"] }
       - { id: M-AM2, name: "Attunement", ranks: ["Hitting an enemy with fire then frost (or frost then fire) shatters it for +50% damage"] }
       - { id: M-A3a, name: "Swift Casting", ranks: ["+10% cast speed"] }
-      - { id: M-A3a1, ranks: ["+2 Elemental Magic", "+3 Elemental Magic", "+5 Elemental Magic"] }
-      - { id: M-A3a2, ranks: ["+5 Eitr", "+8 Eitr", "+13 Eitr"] }
+      - { id: M-A3a1, ranks: ["+1 Elemental Magic", "+2 Elemental Magic", "+3 Elemental Magic", "+4 Elemental Magic", "+5 Elemental Magic"] }
+      - { id: M-A3a2, ranks: ["+3 Eitr", "+5 Eitr", "+8 Eitr", "+10 Eitr", "+13 Eitr"] }
       - { id: M-A3b, name: "Wellspring", ranks: ["+20 Eitr"] }
-      - { id: M-A3b1, ranks: ["+2% elemental damage", "+3% elemental damage", "+5% elemental damage"] }
-      - { id: M-A3b2, ranks: ["+3% Eitr regeneration", "+5% Eitr regeneration", "+8% Eitr regeneration"] }
+      - { id: M-A3b1, ranks: ["+1% elemental damage", "+2% elemental damage", "+3% elemental damage", "+4% elemental damage", "+5% elemental damage"] }
+      - { id: M-A3b2, ranks: ["+2% Eitr regeneration", "+3% Eitr regeneration", "+5% Eitr regeneration", "+6% Eitr regeneration", "+8% Eitr regeneration"] }
       - { id: M-AM3, name: "Overload", ranks: ["Casting at full Eitr deals +40% damage and knocks enemies back"] }
       - { id: M-A4a, name: "Spell Echo", ranks: ["10% chance a spell casts again for free"] }
-      - { id: M-A4a1, ranks: ["+2 Elemental Magic", "+3 Elemental Magic", "+5 Elemental Magic"] }
-      - { id: M-A4a2, ranks: ["+5 Eitr", "+8 Eitr", "+13 Eitr"] }
+      - { id: M-A4a1, ranks: ["+1 Elemental Magic", "+2 Elemental Magic", "+3 Elemental Magic", "+4 Elemental Magic", "+5 Elemental Magic"] }
+      - { id: M-A4a2, ranks: ["+3 Eitr", "+5 Eitr", "+8 Eitr", "+10 Eitr", "+13 Eitr"] }
       - { id: M-A4b, name: "Eitr Ward", ranks: ["10% of damage taken drains Eitr instead of health"] }
-      - { id: M-A4b1, ranks: ["+2% elemental damage", "+3% elemental damage", "+5% elemental damage"] }
-      - { id: M-A4b2, ranks: ["+3% Eitr regeneration", "+5% Eitr regeneration", "+8% Eitr regeneration"] }
+      - { id: M-A4b1, ranks: ["+1% elemental damage", "+2% elemental damage", "+3% elemental damage", "+4% elemental damage", "+5% elemental damage"] }
+      - { id: M-A4b2, ranks: ["+2% Eitr regeneration", "+3% Eitr regeneration", "+5% Eitr regeneration", "+6% Eitr regeneration", "+8% Eitr regeneration"] }
       - { id: M-AM4, name: "Storm Caller", ranks: ["Every 30 s, lightning strikes the 3 nearest enemies for 200% spell damage"] }
       - { id: M-B1a, name: "Blood Pact", ranks: ["A summoned creature of darkness always fights beside you; choose it at your Mage trainer from the ones you've unlocked. If it dies, it returns after 10 s. Your summons have +20% health."] }
-      - { id: M-B1a1, ranks: ["+2 Blood Magic", "+3 Blood Magic", "+5 Blood Magic"] }
-      - { id: M-B1a2, ranks: ["+5 health", "+8 health", "+13 health"] }
+      - { id: M-B1a1, ranks: ["+1 Blood Magic", "+2 Blood Magic", "+3 Blood Magic", "+4 Blood Magic", "+5 Blood Magic"] }
+      - { id: M-B1a2, ranks: ["+3 health", "+5 health", "+8 health", "+10 health", "+13 health"] }
       - { id: M-B1b, name: "Sanguine", ranks: ["Blood magic costs 10% less health"] }
-      - { id: M-B1b1, ranks: ["+5% summon damage", "+8% summon damage", "+13% summon damage"] }
-      - { id: M-B1b2, ranks: ["+5% summon health", "+8% summon health", "+13% summon health"] }
+      - { id: M-B1b1, ranks: ["+3% summon damage", "+5% summon damage", "+8% summon damage", "+10% summon damage", "+13% summon damage"] }
+      - { id: M-B1b2, ranks: ["+3% summon health", "+5% summon health", "+8% summon health", "+10% summon health", "+13% summon health"] }
       - { id: M-BM1, name: "Thrall Master", ranks: ["+1 to how many summons you can have"] }
       - { id: M-B2a, name: "Dark Tithe", ranks: ["Kills heal you 5 health and restore 5 Eitr"] }
-      - { id: M-B2a1, ranks: ["+2 Blood Magic", "+3 Blood Magic", "+5 Blood Magic"] }
-      - { id: M-B2a2, ranks: ["+5 health", "+8 health", "+13 health"] }
+      - { id: M-B2a1, ranks: ["+1 Blood Magic", "+2 Blood Magic", "+3 Blood Magic", "+4 Blood Magic", "+5 Blood Magic"] }
+      - { id: M-B2a2, ranks: ["+3 health", "+5 health", "+8 health", "+10 health", "+13 health"] }
       - { id: M-B2b, name: "Necrotic Touch", ranks: ["Your summons' hits slow enemies 15%"] }
-      - { id: M-B2b1, ranks: ["+5% summon damage", "+8% summon damage", "+13% summon damage"] }
-      - { id: M-B2b2, ranks: ["+5% summon health", "+8% summon health", "+13% summon health"] }
+      - { id: M-B2b1, ranks: ["+3% summon damage", "+5% summon damage", "+8% summon damage", "+10% summon damage", "+13% summon damage"] }
+      - { id: M-B2b2, ranks: ["+3% summon health", "+5% summon health", "+8% summon health", "+10% summon health", "+13% summon health"] }
       - { id: M-BM2, name: "Death's Echo", ranks: ["When a summon dies it bursts for 100% of its damage around it"] }
       - { id: M-B3a, name: "Bone Shield", ranks: ["Blood magic shields absorb 30% more"] }
-      - { id: M-B3a1, ranks: ["+2 Blood Magic", "+3 Blood Magic", "+5 Blood Magic"] }
-      - { id: M-B3a2, ranks: ["+5 health", "+8 health", "+13 health"] }
+      - { id: M-B3a1, ranks: ["+1 Blood Magic", "+2 Blood Magic", "+3 Blood Magic", "+4 Blood Magic", "+5 Blood Magic"] }
+      - { id: M-B3a2, ranks: ["+3 health", "+5 health", "+8 health", "+10 health", "+13 health"] }
       - { id: M-B3b, name: "Lingering Dead", ranks: ["Summons last 30% longer"] }
-      - { id: M-B3b1, ranks: ["+5% summon damage", "+8% summon damage", "+13% summon damage"] }
-      - { id: M-B3b2, ranks: ["+5% summon health", "+8% summon health", "+13% summon health"] }
+      - { id: M-B3b1, ranks: ["+3% summon damage", "+5% summon damage", "+8% summon damage", "+10% summon damage", "+13% summon damage"] }
+      - { id: M-B3b2, ranks: ["+3% summon health", "+5% summon health", "+8% summon health", "+10% summon health", "+13% summon health"] }
       - { id: M-BM3, name: "Soul Harvest", ranks: ["Every 10 kills by you or your summons gives a free summon cast"] }
       - { id: M-B4a, name: "Leech", ranks: ["Spells heal you 3% of their damage"] }
-      - { id: M-B4a1, ranks: ["+2 Blood Magic", "+3 Blood Magic", "+5 Blood Magic"] }
-      - { id: M-B4a2, ranks: ["+5 health", "+8 health", "+13 health"] }
+      - { id: M-B4a1, ranks: ["+1 Blood Magic", "+2 Blood Magic", "+3 Blood Magic", "+4 Blood Magic", "+5 Blood Magic"] }
+      - { id: M-B4a2, ranks: ["+3 health", "+5 health", "+8 health", "+10 health", "+13 health"] }
       - { id: M-B4b, name: "Hex", ranks: ["Enemies near your summons take +10% damage"] }
-      - { id: M-B4b1, ranks: ["+5% summon damage", "+8% summon damage", "+13% summon damage"] }
-      - { id: M-B4b2, ranks: ["+5% summon health", "+8% summon health", "+13% summon health"] }
+      - { id: M-B4b1, ranks: ["+3% summon damage", "+5% summon damage", "+8% summon damage", "+10% summon damage", "+13% summon damage"] }
+      - { id: M-B4b2, ranks: ["+3% summon health", "+5% summon health", "+8% summon health", "+10% summon health", "+13% summon health"] }
       - { id: M-BM4, name: "Lord of Darkness", ranks: ["Double the amount of currently summoned pets and increase summon movement and attack speed by 20%. Lasts for 5 minutes. Cooldown 10 minutes."] }
   Rogue:
     sides: ["Assassin", "Swashbuckler"]
     nodes:
       - { id: R-R, name: "Light Feet", ranks: ["+10% movement speed; sneaking is 25% quieter"] }
       - { id: R-A1a, name: "Keen Edge", ranks: ["+5% crit chance with knives"] }
-      - { id: R-A1a1, ranks: ["+2 Knives", "+3 Knives", "+5 Knives"] }
-      - { id: R-A1a2, ranks: ["+2 Sneak", "+3 Sneak", "+5 Sneak"] }
+      - { id: R-A1a1, ranks: ["+1 Knives", "+2 Knives", "+3 Knives", "+4 Knives", "+5 Knives"] }
+      - { id: R-A1a2, ranks: ["+1 Sneak", "+2 Sneak", "+3 Sneak", "+4 Sneak", "+5 Sneak"] }
       - { id: R-A1b, name: "Silent Step", ranks: ["Sneaking costs 25% less stamina"] }
-      - { id: R-A1b1, ranks: ["+1% crit chance", "+2% crit chance", "+3% crit chance"] }
-      - { id: R-A1b2, ranks: ["+3% crit damage", "+5% crit damage", "+8% crit damage"] }
+      - { id: R-A1b1, ranks: ["+0.6% crit chance", "+1.2% crit chance", "+1.8% crit chance", "+2.4% crit chance", "+3% crit chance"] }
+      - { id: R-A1b2, ranks: ["+2% crit damage", "+3% crit damage", "+5% crit damage", "+6% crit damage", "+8% crit damage"] }
       - { id: R-AM1, name: "Ambush", ranks: ["Sneak attacks deal +50% damage and stagger"] }
       - { id: R-A2a, name: "Bleed Out", ranks: ["Knife hits bleed for 10% of the hit over 3 s"] }
-      - { id: R-A2a1, ranks: ["+2 Knives", "+3 Knives", "+5 Knives"] }
-      - { id: R-A2a2, ranks: ["+2 Sneak", "+3 Sneak", "+5 Sneak"] }
+      - { id: R-A2a1, ranks: ["+1 Knives", "+2 Knives", "+3 Knives", "+4 Knives", "+5 Knives"] }
+      - { id: R-A2a2, ranks: ["+1 Sneak", "+2 Sneak", "+3 Sneak", "+4 Sneak", "+5 Sneak"] }
       - { id: R-A2b, name: "Precision", ranks: ["+15% crit damage"] }
-      - { id: R-A2b1, ranks: ["+1% crit chance", "+2% crit chance", "+3% crit chance"] }
-      - { id: R-A2b2, ranks: ["+3% crit damage", "+5% crit damage", "+8% crit damage"] }
+      - { id: R-A2b1, ranks: ["+0.6% crit chance", "+1.2% crit chance", "+1.8% crit chance", "+2.4% crit chance", "+3% crit chance"] }
+      - { id: R-A2b2, ranks: ["+2% crit damage", "+3% crit damage", "+5% crit damage", "+6% crit damage", "+8% crit damage"] }
       - { id: R-AM2, name: "Shadowstep", ranks: ["Dodging hides you for 2 s: enemies not next to you lose track of you"] }
       - { id: R-A3a, name: "Twin Fangs", ranks: ["Dual knives attack 10% faster"] }
-      - { id: R-A3a1, ranks: ["+2 Knives", "+3 Knives", "+5 Knives"] }
-      - { id: R-A3a2, ranks: ["+2 Sneak", "+3 Sneak", "+5 Sneak"] }
+      - { id: R-A3a1, ranks: ["+1 Knives", "+2 Knives", "+3 Knives", "+4 Knives", "+5 Knives"] }
+      - { id: R-A3a2, ranks: ["+1 Sneak", "+2 Sneak", "+3 Sneak", "+4 Sneak", "+5 Sneak"] }
       - { id: R-A3b, name: "Opportunist", ranks: ["+20% damage to enemies that aren't targeting you"] }
-      - { id: R-A3b1, ranks: ["+1% crit chance", "+2% crit chance", "+3% crit chance"] }
-      - { id: R-A3b2, ranks: ["+3% crit damage", "+5% crit damage", "+8% crit damage"] }
+      - { id: R-A3b1, ranks: ["+0.6% crit chance", "+1.2% crit chance", "+1.8% crit chance", "+2.4% crit chance", "+3% crit chance"] }
+      - { id: R-A3b2, ranks: ["+2% crit damage", "+3% crit damage", "+5% crit damage", "+6% crit damage", "+8% crit damage"] }
       - { id: R-AM3, name: "Death Mark", ranks: ["Every 20 s, your next crit marks the target: it takes +30% damage from you for 6 s"] }
       - { id: R-A4a, name: "Vanish", ranks: ["Below 20% health, you vanish into stealth (2 min cooldown)"] }
-      - { id: R-A4a1, ranks: ["+2 Knives", "+3 Knives", "+5 Knives"] }
-      - { id: R-A4a2, ranks: ["+2 Sneak", "+3 Sneak", "+5 Sneak"] }
+      - { id: R-A4a1, ranks: ["+1 Knives", "+2 Knives", "+3 Knives", "+4 Knives", "+5 Knives"] }
+      - { id: R-A4a2, ranks: ["+1 Sneak", "+2 Sneak", "+3 Sneak", "+4 Sneak", "+5 Sneak"] }
       - { id: R-A4b, name: "Cutpurse", ranks: ["10% chance for extra coins from kills"] }
-      - { id: R-A4b1, ranks: ["+1% crit chance", "+2% crit chance", "+3% crit chance"] }
-      - { id: R-A4b2, ranks: ["+3% crit damage", "+5% crit damage", "+8% crit damage"] }
+      - { id: R-A4b1, ranks: ["+0.6% crit chance", "+1.2% crit chance", "+1.8% crit chance", "+2.4% crit chance", "+3% crit chance"] }
+      - { id: R-A4b2, ranks: ["+2% crit damage", "+3% crit damage", "+5% crit damage", "+6% crit damage", "+8% crit damage"] }
       - { id: R-AM4, name: "Assassinate", ranks: ["Sneak attacks kill non-boss enemies below 40% health outright"] }
       - { id: R-B1a, name: "Duelist's Poise", ranks: ["One-handed weapons deal +10% damage"] }
-      - { id: R-B1a1, ranks: ["+2 Axes and +2 fists", "+3 Axes and +3 fists", "+5 Axes and +5 fists"] }
-      - { id: R-B1a2, ranks: ["+2 Swords and +2 one-handed maces and clubs", "+3 Swords and +3 one-handed maces and clubs", "+5 Swords and +5 one-handed maces and clubs"] }
+      - { id: R-B1a1, ranks: ["+1 Axes and +1 fists", "+2 Axes and +2 fists", "+3 Axes and +3 fists", "+4 Axes and +4 fists", "+5 Axes and +5 fists"] }
+      - { id: R-B1a2, ranks: ["+1 Swords and +1 one-handed maces and clubs", "+2 Swords and +2 one-handed maces and clubs", "+3 Swords and +3 one-handed maces and clubs", "+4 Swords and +4 one-handed maces and clubs", "+5 Swords and +5 one-handed maces and clubs"] }
       - { id: R-B1b, name: "Nimble", ranks: ["Dodging costs 20% less stamina"] }
-      - { id: R-B1b1, ranks: ["+5 stamina and +1 armor", "+8 stamina and +2 armor", "+13 stamina and +3 armor"] }
-      - { id: R-B1b2, ranks: ["+2% movement speed", "+3% movement speed", "+5% movement speed"] }
+      - { id: R-B1b1, ranks: ["+3 stamina and +0.6 armor", "+5 stamina and +1.2 armor", "+8 stamina and +1.8 armor", "+10 stamina and +2.4 armor", "+13 stamina and +3 armor"] }
+      - { id: R-B1b2, ranks: ["+1% movement speed", "+2% movement speed", "+3% movement speed", "+4% movement speed", "+5% movement speed"] }
       - { id: R-BM1, name: "Second Wind", ranks: ["Every 3rd hit with a melee weapon gives you +5 stamina"] }
       - { id: R-B2a, name: "Twin Edges", ranks: ["All dual weapons (and fist weapons) attack 10% faster, modded dual swords included"] }
-      - { id: R-B2a1, ranks: ["+2 Axes and +2 fists", "+3 Axes and +3 fists", "+5 Axes and +5 fists"] }
-      - { id: R-B2a2, ranks: ["+2 Swords and +2 one-handed maces", "+3 Swords and +3 one-handed maces", "+5 Swords and +5 one-handed maces"] }
+      - { id: R-B2a1, ranks: ["+1 Axes and +1 fists", "+2 Axes and +2 fists", "+3 Axes and +3 fists", "+4 Axes and +4 fists", "+5 Axes and +5 fists"] }
+      - { id: R-B2a2, ranks: ["+1 Swords and +1 one-handed maces", "+2 Swords and +2 one-handed maces", "+3 Swords and +3 one-handed maces", "+4 Swords and +4 one-handed maces", "+5 Swords and +5 one-handed maces"] }
       - { id: R-B2b, name: "Fancy Footwork", ranks: ["+10% movement speed for 3 s after a dodge"] }
-      - { id: R-B2b1, ranks: ["+5 stamina and +1 armor", "+8 stamina and +2 armor", "+13 stamina and +3 armor"] }
-      - { id: R-B2b2, ranks: ["+2% movement speed", "+3% movement speed", "+5% movement speed"] }
+      - { id: R-B2b1, ranks: ["+3 stamina and +0.6 armor", "+5 stamina and +1.2 armor", "+8 stamina and +1.8 armor", "+10 stamina and +2.4 armor", "+13 stamina and +3 armor"] }
+      - { id: R-B2b2, ranks: ["+1% movement speed", "+2% movement speed", "+3% movement speed", "+4% movement speed", "+5% movement speed"] }
       - { id: R-BM2, name: "Evasion", ranks: ["10% chance to avoid a hit completely"] }
       - { id: R-B3a, name: "Daring", ranks: ["+15% damage while above 75% health"] }
-      - { id: R-B3a1, ranks: ["+2 Axes, +2 fists, +2 Swords, +2 knives, +2 one-handed maces and clubs", "+3 Axes, +3 fists, +3 Swords, +3 knives, +3 one-handed maces and clubs", "+5 Axes, +5 fists, +5 Swords, +5 knives, +5 one-handed maces and clubs"] }
-      - { id: R-B3a2, ranks: ["+1% Critical Strike Chance", "+2% Critical Strike Chance", "+3% Critical Strike Chance"] }
+      - { id: R-B3a1, ranks: ["+1 Axes, +1 fists, +1 Swords, +1 knives, +1 one-handed maces and clubs", "+2 Axes, +2 fists, +2 Swords, +2 knives, +2 one-handed maces and clubs", "+3 Axes, +3 fists, +3 Swords, +3 knives, +3 one-handed maces and clubs", "+4 Axes, +4 fists, +4 Swords, +4 knives, +4 one-handed maces and clubs", "+5 Axes, +5 fists, +5 Swords, +5 knives, +5 one-handed maces and clubs"] }
+      - { id: R-B3a2, ranks: ["+0.6% Critical Strike Chance", "+1.2% Critical Strike Chance", "+1.8% Critical Strike Chance", "+2.4% Critical Strike Chance", "+3% Critical Strike Chance"] }
       - { id: R-B3b, name: "Quick Parry", ranks: ["Parry window +30% with one-handed weapons, dual weapons and fists"] }
-      - { id: R-B3b1, ranks: ["+5 stamina and +1 armor", "+8 stamina and +2 armor", "+13 stamina and +3 armor"] }
-      - { id: R-B3b2, ranks: ["+2% movement speed", "+3% movement speed", "+5% movement speed"] }
+      - { id: R-B3b1, ranks: ["+3 stamina and +0.6 armor", "+5 stamina and +1.2 armor", "+8 stamina and +1.8 armor", "+10 stamina and +2.4 armor", "+13 stamina and +3 armor"] }
+      - { id: R-B3b2, ranks: ["+1% movement speed", "+2% movement speed", "+3% movement speed", "+4% movement speed", "+5% movement speed"] }
       - { id: R-BM3, name: "Showboat", ranks: ["Kills give +10% attack speed for 6 s, stacking 3 times"] }
       - { id: R-B4a, name: "Dirty Fighting", ranks: ["+25% damage to staggered enemies"] }
-      - { id: R-B4a1, ranks: ["+2 Axes", "+3 Axes", "+5 Axes"] }
-      - { id: R-B4a2, ranks: ["+2 Swords", "+3 Swords", "+5 Swords"] }
+      - { id: R-B4a1, ranks: ["+1 Axes", "+2 Axes", "+3 Axes", "+4 Axes", "+5 Axes"] }
+      - { id: R-B4a2, ranks: ["+1 Swords", "+2 Swords", "+3 Swords", "+4 Swords", "+5 Swords"] }
       - { id: R-B4b, name: "Second Wind", ranks: ["A perfect dodge restores 15 stamina"] }
-      - { id: R-B4b1, ranks: ["+5 stamina", "+8 stamina", "+13 stamina"] }
-      - { id: R-B4b2, ranks: ["+2% movement speed", "+3% movement speed", "+5% movement speed"] }
+      - { id: R-B4b1, ranks: ["+3 stamina", "+5 stamina", "+8 stamina", "+10 stamina", "+13 stamina"] }
+      - { id: R-B4b2, ranks: ["+1% movement speed", "+2% movement speed", "+3% movement speed", "+4% movement speed", "+5% movement speed"] }
       - { id: R-BM4, name: "Thousand Cuts", ranks: ["Each hit on the same target deals +3% more damage and increases attack speed by +2% up to 15 stacks; resets after 4 s"] }

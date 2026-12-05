@@ -3,6 +3,17 @@
 (Numbering restarted at 0.0.1 after 0.9.9. The history before the restart is in OLD_CHANGELOG.md on GitHub:
 https://github.com/BhimaJenkins/LegendaryLootARPG/blob/main/OLD_CHANGELOG.md)
 
+## 0.0.71
+- Talent trees reworked (with 6 - Classes / Enabled on):
+  - Each side is one chain running down: class bonus, class bonus, major, four times. Each class bonus has its two
+    minors on a bar below it; majors have none. The root at the top opens the first class bonus on both sides.
+  - Minors take up to 5 points; the old 3-point values are now the 5-point values (+2/+3/+5 Bows is now +1 to +5).
+  - Each next class bonus or major needs the one above it and 5 more points spent on its side (5, 10 ... 55). The
+    second class bonus no longer needs a point in the first one's minors.
+- Max class level 60 (was 40): 7 or 8 levels per biome, 72 talent points by level 60. New XP and training costs in
+  classes.yml; the Level cap setting now goes to 60.
+- The left stick no longer moves your character while the talent tree is open.
+
 ## 0.0.70
 - Talent trees (with 6 - Classes / Enabled on), from the new talents.yml: each class's two sides, the root at the top,
   then four segments per side (two class bonuses with their minors, then a major).

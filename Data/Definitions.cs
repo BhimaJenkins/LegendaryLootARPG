@@ -640,7 +640,7 @@ namespace LegendaryLoot.Data
 	/// <summary>classes.yml: the class system's classes, XP and levels.</summary>
 	public class ClassFile
 	{
-		public int MaxLevel = 40;
+		public int MaxLevel = 60;
 		/// <summary>XP needed for each level from 2 up (index 0 = level 2).</summary>
 		public List<int> LevelXp = new List<int>();
 		/// <summary>Gold to train each level from 2 up (index 0 = level 2). Used by the trainers.</summary>

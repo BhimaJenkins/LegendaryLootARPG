@@ -87,8 +87,10 @@ trainers, talent trees and class abilities. It's **off by default**; turn on `6 
 - An XP bar at the bottom of the screen.
 - Class trainers in the hammer's Misc tab (free; any class you've played, or any with no class yet): become a class,
   train your next level for gold once its XP is banked, reset your talents, and sell gear.
+- Levels 1 to 60 (7 or 8 per biome), with 72 talent points by level 60.
 - A talent tree for each class (`talents.yml`): open it with K, with the left stick while the inventory is open, or at
-  your trainer. Talent effects are still being built.
+  your trainer. Each side is a chain of class bonuses and majors; each class bonus has two minors (up to 5 points
+  each), and each next step opens after 5 more points on that side. Talent effects are still being built.
 - `classes.yml` holds the classes, XP and levels.
 
 ## Also

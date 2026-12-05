@@ -3,6 +3,18 @@
 (Numbering restarted at 0.0.1 after 0.9.9. The history before the restart is in OLD_CHANGELOG.md on GitHub:
 https://github.com/BhimaJenkins/LegendaryLootARPG/blob/main/OLD_CHANGELOG.md)
 
+## 0.0.70
+- Talent trees (with 6 - Classes / Enabled on), from the new talents.yml: each class's two sides, the root at the top,
+  then four segments per side (two class bonuses with their minors, then a major).
+  - Open it anywhere with K (Talent tree key), with a controller by pressing the left stick while the inventory is
+    open (Talent tree controller button), or from your class trainer. Left stick / D-pad move, A spends a point,
+    B closes; or click with the mouse.
+  - Minors take up to 3 points; majors need both class bonuses above them and 10/20/30/40 points on their side.
+    Points: 2 at level 2, then 1 a level, plus 1 more every 5th level.
+  - Reset talents at your class trainer for gold (the cost to train your current level x the new Respec cost
+    multiplier).
+  - Talent effects come in the next builds: for now the tree records your choices.
+
 ## 0.0.69
 - Class trainers (with 6 - Classes / Enabled on): Warrior, Mage, Hunter and Rogue Trainers in the hammer's Misc tab,
   free to place and remove. Each is a Viking in the class's gear (Flametal and a Crystal Battleaxe; the Embla set and

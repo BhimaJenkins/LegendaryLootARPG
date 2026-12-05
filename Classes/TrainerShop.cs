@@ -14,10 +14,13 @@ namespace LegendaryLoot.Classes
 	/// </summary>
 	public static class TrainerShop
 	{
-		private enum Action { Become, Train }
+		private enum Action { Become, Train, Talents, Respec }
 
 		private static readonly Dictionary<Trader.TradeItem, Action> Actions = new Dictionary<Trader.TradeItem, Action>();
 		private static readonly Dictionary<Trader.TradeItem, string> ClassFor = new Dictionary<Trader.TradeItem, string>();
+
+		public static int RespecPrice() =>
+			Mathf.Max(0, Mathf.RoundToInt(ClassSystem.TrainCost(ClassSystem.Mine?.Level ?? 1) * (Plugin.RespecCostMultiplier?.Value ?? 1f)));
 
 		public static int TrainPrice(int level) =>
 			Mathf.Max(0, Mathf.RoundToInt(ClassSystem.TrainCost(level) * (Plugin.TrainingCostMultiplier?.Value ?? 1f)));
@@ -44,7 +47,7 @@ namespace LegendaryLoot.Classes
 		private static List<Trader.TradeItem> Entries(TrainerNpc v)
 		{
 			ClassSystem.Progress mine = ClassSystem.Mine;
-			string key = $"{v.GetInstanceID()}|{ClassSystem.Current?.Id}|{mine?.Level}|{(int)(mine?.Xp ?? 0f)}|{ClassSystem.ReadyToTrain}|{TrainPrice(mine?.Level ?? 1)}|{DataStore.Classes.GetHashCode()}";
+			string key = $"{v.GetInstanceID()}|{ClassSystem.Current?.Id}|{mine?.Level}|{(int)(mine?.Xp ?? 0f)}|{ClassSystem.ReadyToTrain}|{TrainPrice(mine?.Level ?? 1)}|{mine?.Talents}|{RespecPrice()}|{DataStore.Classes.GetHashCode()}";
 			if (_entries != null && key == _builtKey) return _entries;
 			_builtKey = key;
 			_entries = Build(v);
@@ -62,7 +65,15 @@ namespace LegendaryLoot.Classes
 			ClassDef current = ClassSystem.Current;
 
 			// This trainer's own class first: train it if it's yours, else become it.
-			if (current != null && current.Id == c.Id) AddTrain(list, c, icon);
+			if (current != null && current.Id == c.Id)
+			{
+				AddTrain(list, c, icon);
+				int left = ClassSystem.PointsLeft, spent = ClassSystem.SpentPoints();
+				Add(list, Action.Talents, $"Talent tree ({left} to spend)", icon, 0,
+					$"Open your {c.Name} talent tree.\n\n<color=#A8A8A8>You can also open it anywhere with {Plugin.TalentKey.Value} (or {Plugin.TalentPadButton.Value} on a controller with the inventory open).</color>", c.Id);
+				if (spent > 0)
+					Add(list, Action.Respec, "Reset talents", icon, RespecPrice(), $"Refunds all {spent} of your {c.Name} talent points so you can spend them again.", c.Id);
+			}
 			else AddBecome(list, c, current, icon);
 			// Then every other class: you switch class at your trainer (and can then build that class's trainer).
 			foreach (ClassDef other in DataStore.Classes.Classes)
@@ -97,7 +108,7 @@ namespace LegendaryLoot.Classes
 			}
 			float need = ClassSystem.XpToNext(pr.Level);
 			string tip = ClassSystem.ReadyToTrain
-				? $"Train {c.Name} level {pr.Level + 1}.\n\nYou'll have {ClassSystem.TalentPoints(pr.Level + 1)} talent points (the talent tree comes in a later build)."
+				? $"Train {c.Name} level {pr.Level + 1}.\n\nYou'll have {ClassSystem.TalentPoints(pr.Level + 1)} talent points in all."
 				: $"Needs {need:N0} XP banked: you have {pr.Xp:N0}.\n\n<color=#A8A8A8>Kills, quests and world events give XP.</color>";
 			Add(list, Action.Train, $"Train level {pr.Level + 1}", icon, TrainPrice(pr.Level), tip, c.Id);
 		}
@@ -177,7 +188,9 @@ namespace LegendaryLoot.Classes
 				Player p = Player.m_localPlayer;
 				if (v == null || p == null) return false;
 				if (a == Action.Become) Become(v, p, ClassFor.TryGetValue(ti, out string id) ? id : v.ClassId);
-				else Train(__instance, p);
+				else if (a == Action.Train) Train(__instance, p);
+				else if (a == Action.Talents) { TalentScreen.Open(); return false; }
+				else Respec(__instance, p);
 				__instance.FillList();
 				return false;
 			}
@@ -191,6 +204,19 @@ namespace LegendaryLoot.Classes
 			p.Message(MessageHud.MessageType.Center, $"You are now a {c.Name} (level {pr.Level}).");
 			p.UpdateAvailablePiecesList(); // its trainer can now be built
 			v.GetComponent<Trader>()?.Say($"Welcome, {c.Name}.", "");
+		}
+
+		private static void Respec(StoreGui store, Player p)
+		{
+			int price = RespecPrice();
+			Inventory inv = p.GetInventory();
+			string coinName = store.m_coinPrefab.m_itemData.m_shared.m_name;
+			if (inv.CountItems(coinName) < price) { p.Message(MessageHud.MessageType.Center, "Not enough coins."); return; }
+			if (price > 0) inv.RemoveItem(coinName, price);
+			int points = ClassSystem.SpentPoints();
+			ClassSystem.Respec();
+			p.Message(MessageHud.MessageType.Center, $"{points} talent points refunded.");
+			store.m_buyEffects.Create(store.transform.position, Quaternion.identity);
 		}
 
 		private static void Train(StoreGui store, Player p)

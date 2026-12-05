@@ -86,7 +86,9 @@ trainers, talent trees and class abilities. It's **off by default**; turn on `6 
 - Each class keeps its own level and XP; only your current class counts.
 - An XP bar at the bottom of the screen.
 - Class trainers in the hammer's Misc tab (free; any class you've played, or any with no class yet): become a class,
-  train your next level for gold once its XP is banked, and sell gear.
+  train your next level for gold once its XP is banked, reset your talents, and sell gear.
+- A talent tree for each class (`talents.yml`): open it with K, with the left stick while the inventory is open, or at
+  your trainer. Talent effects are still being built.
 - `classes.yml` holds the classes, XP and levels.
 
 ## Also
@@ -112,7 +114,8 @@ Install with r2modman or Thunderstore Mod Manager, or copy `LegendaryLootARPG.dl
   - `quests.yml`: bounties, delves and trophy quests.
   - `enemies.yml`: stars, enemy affixes, unique enemies and bosses.
   - `events.yml`: world events, their creatures and rewards.
-  - `classes.yml`: the classes, their starting bonuses, XP and levels.
+  - `classes.yml`: the classes, their starting bonuses, XP, levels and trainers.
+  - `talents.yml`: the class talent trees.
 
 A data file you haven't edited updates itself when the mod updates; one you've edited is left alone, so copy new
 sections in from the defaults yourself.

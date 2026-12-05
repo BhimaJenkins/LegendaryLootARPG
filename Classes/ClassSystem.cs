@@ -213,6 +213,118 @@ namespace LegendaryLoot.Classes
 			Save();
 		}
 
+		// ---------- talents ----------
+
+		/// <summary>The current class's talent tree (talents.yml), or null.</summary>
+		public static TalentTree Tree => Current != null ? DataStore.Talents.For(Current.Id) : null;
+
+		/// <summary>Points put into each talent, for the current class (the root is free and not stored).</summary>
+		public static Dictionary<string, int> Talents()
+		{
+			var d = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+			Progress pr = Mine;
+			if (pr == null || string.IsNullOrEmpty(pr.Talents)) return d;
+			foreach (string part in pr.Talents.Split('/'))
+			{
+				int eq = part.IndexOf('=');
+				if (eq <= 0) continue;
+				if (int.TryParse(part.Substring(eq + 1), NumberStyles.Integer, CultureInfo.InvariantCulture, out int r) && r > 0)
+					d[part.Substring(0, eq)] = r;
+			}
+			return d;
+		}
+
+		private static void SetTalents(Dictionary<string, int> d)
+		{
+			Progress pr = Mine;
+			if (pr == null) return;
+			var sb = new StringBuilder();
+			foreach (KeyValuePair<string, int> kv in d)
+			{
+				if (kv.Value <= 0) continue;
+				if (sb.Length > 0) sb.Append('/');
+				sb.Append(kv.Key).Append('=').Append(kv.Value.ToString(CultureInfo.InvariantCulture));
+			}
+			pr.Talents = sb.ToString();
+			Save();
+		}
+
+		public static int Rank(string id)
+		{
+			TalentNode n = Tree?.Get(id);
+			if (n != null && n.Kind == TalentKind.Root) return Mine != null ? 1 : 0;
+			return Talents().TryGetValue(id, out int r) ? r : 0;
+		}
+
+		public static int SpentPoints()
+		{
+			int sum = 0;
+			foreach (int v in Talents().Values) sum += v;
+			return sum;
+		}
+
+		public static int SpentOnSide(int side)
+		{
+			TalentTree tree = Tree;
+			if (tree == null) return 0;
+			int sum = 0;
+			foreach (KeyValuePair<string, int> kv in Talents())
+			{
+				TalentNode n = tree.Get(kv.Key);
+				if (n != null && n.Side == side) sum += kv.Value;
+			}
+			return sum;
+		}
+
+		public static int PointsLeft => Mine == null ? 0 : Mathf.Max(0, TalentPoints(Mine.Level) - SpentPoints());
+
+		/// <summary>Points a major needs spent on its side before it opens (10, 20, 30, 40).</summary>
+		public static int SidePointsFor(TalentNode n) => n != null && n.Kind == TalentKind.Major ? 10 * n.Segment : 0;
+
+		/// <summary>Can one more point go into this talent? If not, why not.</summary>
+		public static bool CanSpend(string id, out string why)
+		{
+			why = null;
+			TalentTree tree = Tree;
+			TalentNode n = tree?.Get(id);
+			if (n == null) { why = "Unknown talent."; return false; }
+			if (n.Kind == TalentKind.Root) { why = "Your class gives you this one."; return false; }
+			int rank = Rank(id);
+			if (rank >= n.MaxRank) { why = "Fully learned."; return false; }
+			switch (n.Kind)
+			{
+				case TalentKind.ClassBonus:
+					if (n.Segment > 1 && Rank(n.MajorId(n.Segment - 1)) <= 0)
+					{ why = $"Needs {tree.Get(n.MajorId(n.Segment - 1))?.Title ?? "the major above"} first."; return false; }
+					break;
+				case TalentKind.Minor:
+					if (Rank(n.ClassBonusId(n.Segment, n.Pair)) <= 0)
+					{ why = $"Needs {tree.Get(n.ClassBonusId(n.Segment, n.Pair))?.Title ?? "its class bonus"} first."; return false; }
+					break;
+				case TalentKind.Major:
+					if (Rank(n.ClassBonusId(n.Segment, 0)) <= 0 || Rank(n.ClassBonusId(n.Segment, 1)) <= 0)
+					{ why = "Needs both class bonuses above it first."; return false; }
+					int need = SidePointsFor(n), have = SpentOnSide(n.Side);
+					if (have < need) { why = $"Needs {need} points spent on {tree.SideName(n.Side)} (you have {have})."; return false; }
+					break;
+			}
+			if (PointsLeft <= 0) { why = "No talent points left. Train a level at your trainer for more."; return false; }
+			return true;
+		}
+
+		public static bool Spend(string id)
+		{
+			if (!CanSpend(id, out _)) return false;
+			Dictionary<string, int> d = Talents();
+			d.TryGetValue(id, out int r);
+			d[id] = r + 1;
+			SetTalents(d);
+			return true;
+		}
+
+		/// <summary>Refunds every talent point of the current class.</summary>
+		public static void Respec() => SetTalents(new Dictionary<string, int>());
+
 		// ---------- bonuses ----------
 
 		/// <summary>The current class's stat bonuses, added to the player's gear totals (PlayerStats).</summary>

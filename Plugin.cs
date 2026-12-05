@@ -12,7 +12,7 @@ namespace LegendaryLoot
 	{
 		public const string ModGuid = "BhimaJenkins.LegendaryLootARPG";
 		public const string ModName = "Legendary Loot and ARPG";
-		public const string ModVersion = "0.0.69";
+		public const string ModVersion = "0.0.70";
 
 		public static Plugin Instance;
 		public static ManualLogSource Log;
@@ -56,6 +56,9 @@ namespace LegendaryLoot
 		public static ConfigEntry<float> GroupXpRange;
 		public static ConfigEntry<bool> ShowXpBar;
 		public static ConfigEntry<float> TrainingCostMultiplier;
+		public static ConfigEntry<float> RespecCostMultiplier;
+		public static ConfigEntry<KeyboardShortcut> TalentKey;
+		public static ConfigEntry<string> TalentPadButton;
 
 		// Visuals
 		public static ConfigEntry<bool> ShowLightShafts;
@@ -151,6 +154,14 @@ namespace LegendaryLoot
 					new AcceptableValueRange<float>(0f, 100f)));
 			TrainingCostMultiplier = config("6 - Classes", "Training cost multiplier", 1f,
 				new ConfigDescription("Multiplies the gold the class trainers charge to train a level. 0 = free.", new AcceptableValueRange<float>(0f, 5f)));
+			RespecCostMultiplier = config("6 - Classes", "Respec cost multiplier", 1f,
+				new ConfigDescription("Resetting your talents at your trainer costs this times the gold to train your current level. 0 = free.",
+					new AcceptableValueRange<float>(0f, 5f)));
+			TalentKey = config("6 - Classes", "Talent tree key", new KeyboardShortcut(UnityEngine.KeyCode.K),
+				"Opens your talent tree anywhere (keyboard).", synced: false);
+			TalentPadButton = config("6 - Classes", "Talent tree controller button", "JoyLStick",
+				"With the inventory open, this controller button opens your talent tree (Valheim's button names: JoyLStick, JoyRStick, JoyBack...).",
+				synced: false);
 			ShowXpBar = config("6 - Classes", "Show XP bar", true,
 				"Show your class, level and XP at the bottom of the screen.", synced: false);
 

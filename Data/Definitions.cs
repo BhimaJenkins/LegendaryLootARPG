@@ -707,3 +707,98 @@ namespace LegendaryLoot.Data
 		public List<string> Talk = new List<string>();
 	}
 }
+
+namespace LegendaryLoot.Data
+{
+	/// <summary>talents.yml: each class's talent tree.</summary>
+	public class TalentFile
+	{
+		public Dictionary<string, TalentTree> Trees = new Dictionary<string, TalentTree>(StringComparer.OrdinalIgnoreCase);
+
+		public TalentTree For(string classId)
+		{
+			if (string.IsNullOrEmpty(classId) || Trees == null) return null;
+			foreach (KeyValuePair<string, TalentTree> kv in Trees)
+				if (string.Equals(kv.Key, classId, StringComparison.OrdinalIgnoreCase)) { kv.Value.Prepare(); return kv.Value; }
+			return null;
+		}
+	}
+
+	public class TalentTree
+	{
+		public List<string> Sides = new List<string>();
+		public List<TalentNode> Nodes = new List<TalentNode>();
+
+		[YamlDotNet.Serialization.YamlIgnore] private Dictionary<string, TalentNode> _byId;
+
+		public void Prepare()
+		{
+			if (_byId != null) return;
+			_byId = new Dictionary<string, TalentNode>(StringComparer.OrdinalIgnoreCase);
+			foreach (TalentNode n in Nodes)
+			{
+				if (n == null || string.IsNullOrEmpty(n.Id)) continue;
+				n.Parse();
+				_byId[n.Id] = n;
+			}
+		}
+
+		public TalentNode Get(string id)
+		{
+			Prepare();
+			return id != null && _byId.TryGetValue(id, out TalentNode n) ? n : null;
+		}
+
+		public string SideName(int side) => side >= 0 && Sides != null && side < Sides.Count ? Sides[side] : (side == 0 ? "Side A" : "Side B");
+	}
+
+	public enum TalentKind { Root, ClassBonus, Minor, Major }
+
+	public class TalentNode
+	{
+		public string Id = "";
+		public string Name = "";
+		/// <summary>The effect at 1, 2, 3 points (one entry for single-point nodes).</summary>
+		public List<string> Ranks = new List<string>();
+
+		[YamlDotNet.Serialization.YamlIgnore] public TalentKind Kind;
+		[YamlDotNet.Serialization.YamlIgnore] public int Side = -1;     // 0 = A, 1 = B, -1 = root
+		[YamlDotNet.Serialization.YamlIgnore] public int Segment;       // 1-4
+		[YamlDotNet.Serialization.YamlIgnore] public int Pair;          // class bonus a = 0, b = 1
+		[YamlDotNet.Serialization.YamlIgnore] public int Slot;          // minor 1 or 2
+		[YamlDotNet.Serialization.YamlIgnore] public string Prefix = "";
+
+		public int MaxRank => Math.Max(1, Ranks?.Count ?? 1);
+
+		/// <summary>Reads the node's place from its ID: X-R, X-A1a, X-A1a1, X-AM1.</summary>
+		public void Parse()
+		{
+			int dash = Id.IndexOf('-');
+			Prefix = dash > 0 ? Id.Substring(0, dash) : Id;
+			string rest = dash > 0 ? Id.Substring(dash + 1) : "";
+			if (rest == "R" || rest.Length < 2) { Kind = TalentKind.Root; Side = -1; return; }
+			Side = rest[0] == 'B' ? 1 : 0;
+			if (rest[1] == 'M')
+			{
+				Kind = TalentKind.Major;
+				int.TryParse(rest.Substring(2), out Segment);
+				return;
+			}
+			Segment = rest[1] - '0';
+			Pair = rest.Length > 2 && rest[2] == 'b' ? 1 : 0;
+			if (rest.Length > 3) { Kind = TalentKind.Minor; Slot = rest[3] - '0'; }
+			else Kind = TalentKind.ClassBonus;
+		}
+
+		public string ClassBonusId(int segment, int pair) => $"{Prefix}-{(Side == 1 ? 'B' : 'A')}{segment}{(pair == 1 ? 'b' : 'a')}";
+		public string MajorId(int segment) => $"{Prefix}-{(Side == 1 ? 'B' : 'A')}M{segment}";
+
+		public string Text(int rank)
+		{
+			if (Ranks == null || Ranks.Count == 0) return "";
+			return Ranks[Math.Max(0, Math.Min(rank, Ranks.Count) - 1)];
+		}
+
+		public string Title => !string.IsNullOrEmpty(Name) ? Name : (Kind == TalentKind.Minor ? "Minor bonus" : Id);
+	}
+}

@@ -685,5 +685,25 @@ namespace LegendaryLoot.Data
 		public Dictionary<string, float> Skills = new Dictionary<string, float>();
 		/// <summary>Stats, by affix ID: IncreaseHealth, IncreaseStamina, IncreaseEitr, ModifyEitrRegen, ModifyMovementSpeed...</summary>
 		public Dictionary<string, float> Stats = new Dictionary<string, float>();
+		public TrainerDef Trainer = new TrainerDef();
+	}
+
+	/// <summary>A class trainer: a Viking in the class's gear, placed with the hammer (Misc tab).</summary>
+	public class TrainerDef
+	{
+		public string Name = "";
+		public string Description = "";
+		/// <summary>male or female.</summary>
+		public string Body = "male";
+		public string Hair = "Hair1";
+		public string Beard = "";
+		public List<float> SkinColor = new List<float> { 1f, 1f, 1f };
+		public List<float> HairColor = new List<float> { 0.3f, 0.2f, 0.1f };
+		/// <summary>Item prefab names; each goes in its own slot (weapons in hand, armor on the body).</summary>
+		public List<string> Gear = new List<string>();
+		/// <summary>Item whose icon is the hammer piece's icon (defaults to the first weapon in Gear).</summary>
+		public string Icon = "";
+		public string Greeting = "";
+		public List<string> Talk = new List<string>();
 	}
 }

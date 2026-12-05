@@ -108,6 +108,19 @@ namespace LegendaryLoot.Classes
 			return All.TryGetValue(classId, out Progress pr) ? pr : null;
 		}
 
+		/// <summary>True if this character has ever picked the class (it has a level saved).</summary>
+		public static bool HasPlayed(string classId)
+		{
+			EnsureLoaded();
+			return !string.IsNullOrEmpty(classId) && All.ContainsKey(classId);
+		}
+
+		public static bool AnyPlayed()
+		{
+			EnsureLoaded();
+			return All.Count > 0;
+		}
+
 		public static int MaxLevel => Mathf.Clamp(Math.Min(DataStore.Classes.MaxLevel, Plugin.LevelCap?.Value ?? 40), 1, 40);
 
 		/// <summary>XP needed to reach the level after this one (0 at the cap).</summary>

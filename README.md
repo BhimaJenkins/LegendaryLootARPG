@@ -84,7 +84,9 @@ trainers, talent trees and class abilities. It's **off by default**; turn on `6 
   full XP. Quests and won world events give XP too.
 - Each class adds skill levels (on top of your real skill, past 100 like +skill gear) and some health, stamina or Eitr.
 - Each class keeps its own level and XP; only your current class counts.
-- An XP bar at the bottom of the screen. Levels are trained at class trainers (coming next); for now use `lla-train`.
+- An XP bar at the bottom of the screen.
+- Class trainers in the hammer's Misc tab (free; any class you've played, or any with no class yet): become a class,
+  train your next level for gold once its XP is banked, and sell gear.
 - `classes.yml` holds the classes, XP and levels.
 
 ## Also
@@ -157,7 +159,8 @@ Classes (with `6 - Classes / Enabled` on):
 
 - `lla-class [Warrior|Mage|Hunter|Rogue|none]`: show your class, or switch class.
 - `lla-xp <amount>`: add class XP.
-- `lla-train`: train your next level once its XP is banked (free, until the trainers are in).
+- `lla-train`: train your next level once its XP is banked (free, skipping the trainer).
+- `lla-items <text>`: list item prefab names containing the text, e.g. `lla-items flametal`.
 - `lla-level <level>`: set your class level.
 
 ## Compatibility

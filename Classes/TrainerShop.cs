@@ -1,0 +1,202 @@
+using System.Collections.Generic;
+using System.Text;
+using HarmonyLib;
+using LegendaryLoot.Data;
+using UnityEngine;
+
+namespace LegendaryLoot.Classes
+{
+	/// <summary>
+	/// What a class trainer offers, in the vanilla trade window (so it works with a controller):
+	///  - Become a [class]: free. Your other classes keep their levels but stop counting.
+	///  - Train level N: the level's gold (classes.yml trainCost x the Training cost multiplier), once its XP is banked.
+	/// The Sell gear button works like at every other vendor.
+	/// </summary>
+	public static class TrainerShop
+	{
+		private enum Action { Become, Train }
+
+		private static readonly Dictionary<Trader.TradeItem, Action> Actions = new Dictionary<Trader.TradeItem, Action>();
+		private static readonly Dictionary<Trader.TradeItem, string> ClassFor = new Dictionary<Trader.TradeItem, string>();
+
+		public static int TrainPrice(int level) =>
+			Mathf.Max(0, Mathf.RoundToInt(ClassSystem.TrainCost(level) * (Plugin.TrainingCostMultiplier?.Value ?? 1f)));
+
+		[HarmonyPatch(typeof(Trader), nameof(Trader.GetAvailableItems))]
+		private static class Patch_Items
+		{
+			[HarmonyPriority(Priority.Last)]
+			private static void Postfix(Trader __instance, ref List<Trader.TradeItem> __result)
+			{
+				TrainerNpc v = TrainerNpc.Of(__instance);
+				if (v == null) return;
+				__result = Entries(v);
+			}
+		}
+
+		private static List<Trader.TradeItem> Entries(TrainerNpc v)
+		{
+			Actions.Clear();
+			ClassFor.Clear();
+			var list = new List<Trader.TradeItem>();
+			ClassDef c = v.Class;
+			if (c == null || !ClassSystem.Enabled || Player.m_localPlayer == null) return list;
+			Sprite icon = v.GetComponentInParent<Piece>()?.m_icon;
+			ClassDef current = ClassSystem.Current;
+
+			// This trainer's own class first: train it if it's yours, else become it.
+			if (current != null && current.Id == c.Id) AddTrain(list, c, icon);
+			else AddBecome(list, c, current, icon);
+			// Then every other class: you switch class at your trainer (and can then build that class's trainer).
+			foreach (ClassDef other in DataStore.Classes.Classes)
+				if (other.Id != c.Id && (current == null || other.Id != current.Id))
+					AddBecome(list, other, current, Trainers.IconOf(other) ?? icon);
+			return list;
+		}
+
+		private static void AddBecome(List<Trader.TradeItem> list, ClassDef c, ClassDef current, Sprite icon)
+		{
+			ClassSystem.Progress pr = ClassSystem.For(c.Id);
+			var tip = new StringBuilder();
+			if (!string.IsNullOrEmpty(c.Description)) tip.Append(c.Description).Append("\n\n");
+			tip.Append(Bonuses(c));
+			if (pr != null) tip.Append($"\n\nYour {c.Name} is level {pr.Level}.");
+			if (current != null)
+			{
+				ClassSystem.Progress mine = ClassSystem.Mine;
+				tip.Append($"\n\n<color=#A8A8A8>Your {current.Name} (level {mine?.Level ?? 1}) keeps its level and XP, but its bonuses stop until you switch back.</color>");
+			}
+			tip.Append($"\n\n<color=#A8A8A8>You'll be able to build the {c.Name} Trainer.</color>");
+			Add(list, Action.Become, $"Become a {c.Name}", icon, 0, tip.ToString(), c.Id);
+		}
+
+		private static void AddTrain(List<Trader.TradeItem> list, ClassDef c, Sprite icon)
+		{
+			ClassSystem.Progress pr = ClassSystem.Mine;
+			if (pr.Level >= ClassSystem.MaxLevel)
+			{
+				Add(list, Action.Train, $"{c.Name} level {pr.Level} (max)", icon, 0, "You've reached the highest level.", c.Id);
+				return;
+			}
+			float need = ClassSystem.XpToNext(pr.Level);
+			string tip = ClassSystem.ReadyToTrain
+				? $"Train {c.Name} level {pr.Level + 1}.\n\nYou'll have {ClassSystem.TalentPoints(pr.Level + 1)} talent points (the talent tree comes in a later build)."
+				: $"Needs {need:N0} XP banked: you have {pr.Xp:N0}.\n\n<color=#A8A8A8>Kills, quests and world events give XP.</color>";
+			Add(list, Action.Train, $"Train level {pr.Level + 1}", icon, TrainPrice(pr.Level), tip, c.Id);
+		}
+
+		private static string Bonuses(ClassDef c)
+		{
+			var sb = new StringBuilder();
+			foreach (KeyValuePair<string, float> kv in c.Skills)
+				sb.Append($"+{kv.Value:0} {Pretty(kv.Key)}\n");
+			foreach (KeyValuePair<string, float> kv in c.Stats)
+				sb.Append(StatText(kv.Key, kv.Value)).Append('\n');
+			return sb.ToString().TrimEnd('\n');
+		}
+
+		private static string StatText(string id, float v)
+		{
+			switch (id)
+			{
+				case "IncreaseHealth": return $"+{v:0} Health";
+				case "IncreaseStamina": return $"+{v:0} Stamina";
+				case "IncreaseEitr": return $"+{v:0} Eitr";
+				case "ModifyEitrRegen": return $"+{v:0}% Eitr regeneration";
+				case "ModifyMovementSpeed": return $"+{v:0}% movement speed";
+				default: return $"+{v:0} {Pretty(id)}";
+			}
+		}
+
+		private static string Pretty(string s)
+		{
+			var sb = new StringBuilder();
+			for (int i = 0; i < s.Length; i++)
+			{
+				if (i > 0 && char.IsUpper(s[i]) && !char.IsUpper(s[i - 1])) sb.Append(' ');
+				sb.Append(s[i]);
+			}
+			return sb.ToString();
+		}
+
+		private static Trader.TradeItem Add(List<Trader.TradeItem> list, Action a, string name, Sprite icon, int price, string tooltip, string classId)
+		{
+			var ti = new Trader.TradeItem
+			{
+				m_prefab = null,
+				m_stack = 1,
+				m_price = price,
+				m_name = name,
+				m_icon = icon,
+				m_tooltip = tooltip,
+				m_buyPlayerEffects = new EffectList(),
+			};
+			Actions[ti] = a;
+			ClassFor[ti] = classId;
+			list.Add(ti);
+			return ti;
+		}
+
+		/// <summary>Train greys out until the level's XP is banked (or at the max level).</summary>
+		[HarmonyPatch(typeof(StoreGui), nameof(StoreGui.CanAfford))]
+		private static class Patch_CanAfford
+		{
+			private static void Postfix(Trader.TradeItem item, ref bool __result)
+			{
+				if (__result && item != null && Actions.TryGetValue(item, out Action a) && a == Action.Train && !ClassSystem.ReadyToTrain)
+					__result = false;
+			}
+		}
+
+		[HarmonyPatch(typeof(StoreGui), nameof(StoreGui.BuySelectedItem))]
+		private static class Patch_Buy
+		{
+			[HarmonyPriority(Priority.First)]
+			private static bool Prefix(StoreGui __instance)
+			{
+				Trader.TradeItem ti = __instance.m_selectedItem;
+				if (ti == null || !Actions.TryGetValue(ti, out Action a)) return true;
+				TrainerNpc v = TrainerNpc.Of(__instance.m_trader);
+				Player p = Player.m_localPlayer;
+				if (v == null || p == null) return false;
+				if (a == Action.Become) Become(v, p, ClassFor.TryGetValue(ti, out string id) ? id : v.ClassId);
+				else Train(__instance, p);
+				__instance.FillList();
+				return false;
+			}
+		}
+
+		private static void Become(TrainerNpc v, Player p, string classId)
+		{
+			ClassDef c = DataStore.Classes.Find(classId);
+			if (c == null || !ClassSystem.SetClass(c.Id)) return;
+			ClassSystem.Progress pr = ClassSystem.Mine;
+			p.Message(MessageHud.MessageType.Center, $"You are now a {c.Name} (level {pr.Level}).");
+			p.UpdateAvailablePiecesList(); // its trainer can now be built
+			v.GetComponent<Trader>()?.Say($"Welcome, {c.Name}.", "");
+		}
+
+		private static void Train(StoreGui store, Player p)
+		{
+			ClassSystem.Progress pr = ClassSystem.Mine;
+			if (pr == null) return;
+			if (pr.Level >= ClassSystem.MaxLevel) { p.Message(MessageHud.MessageType.Center, "You're at the highest level."); return; }
+			if (!ClassSystem.ReadyToTrain)
+			{
+				p.Message(MessageHud.MessageType.Center, $"You need {ClassSystem.XpToNext(pr.Level):N0} XP to train the next level.");
+				return;
+			}
+			int price = TrainPrice(pr.Level);
+			Inventory inv = p.GetInventory();
+			string coinName = store.m_coinPrefab.m_itemData.m_shared.m_name;
+			if (inv.CountItems(coinName) < price)
+			{
+				p.Message(MessageHud.MessageType.Center, "Not enough coins.");
+				return;
+			}
+			if (price > 0) inv.RemoveItem(coinName, price);
+			ClassSystem.Train();
+			store.m_buyEffects.Create(store.transform.position, Quaternion.identity);
+		}
+	}
+}

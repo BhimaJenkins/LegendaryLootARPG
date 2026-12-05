@@ -43,24 +43,65 @@ eventXpKills: 20
 # Each class's starting bonuses. Skills are added on top of your real skill, like +skill gear, and can go
 # past 100. Stats use affix IDs: IncreaseHealth, IncreaseStamina, IncreaseEitr, ModifyEitrRegen (%),
 # ModifyMovementSpeed (%), and so on.
+# trainer: the class trainer (hammer, Misc tab). gear is item prefab names, each worn in its own slot; an item
+# that isn't found is skipped (the log says which). body is male or female; hair and beard are Hair1-Hair29,
+# Beard1-Beard30 (no beard: leave it out); colours are red, green, blue from 0 to 1.
 classes:
   - id: Warrior
     name: Warrior
     description: "Front-line fighter: big weapons or a shield wall."
     skills: { Swords: 10, Axes: 10, Clubs: 10, Polearms: 10, Blocking: 10 }
     stats: { IncreaseHealth: 15, IncreaseStamina: 15 }
+    trainer:
+      name: "Warrior Trainer"
+      description: "Trains Warriors: choose the class, train your levels, sell your spare gear."
+      body: male
+      hair: Hair5
+      beard: Beard5
+      hairColor: [0.35, 0.18, 0.08]
+      gear: [HelmetFlametal, ArmorFlametal, ArmorFlametalLegs, BattleaxeCrystal]
+      greeting: "Steel and nerve, that's all a Warrior needs. Well, and gold."
+      talk: ["Keep your guard up!", "Strike first, strike hard.", "A good axe never lies."]
   - id: Mage
     name: Mage
     description: "Spellcaster: elemental staffs or blood magic and summons."
     skills: { ElementalMagic: 10, BloodMagic: 10 }
     stats: { IncreaseEitr: 25, ModifyEitrRegen: 20 }
+    trainer:
+      name: "Mage Trainer"
+      description: "Trains Mages: choose the class, train your levels, sell your spare gear."
+      body: female
+      hair: Hair12
+      hairColor: [0.85, 0.8, 0.7]
+      gear: [HelmetMage_Ashlands, ArmorMageChest_Ashlands, ArmorMageLegs_Ashlands, CapeMage_Ashlands, StaffFireball]
+      greeting: "The Eitr remembers those who listen."
+      talk: ["Fire answers to will, not to strength.", "Mind the sparks.", "Every rune has a price."]
   - id: Hunter
     name: Hunter
     description: "Ranged fighter with a pet that's always at their side."
     skills: { Bows: 10, Crossbows: 10, Spears: 10 }
     stats: { IncreaseStamina: 15 }
+    trainer:
+      name: "Hunter Trainer"
+      description: "Trains Hunters: choose the class, train your levels, sell your spare gear."
+      body: male
+      hair: Hair3
+      beard: Beard2
+      hairColor: [0.2, 0.13, 0.07]
+      gear: [HelmetAshlandsMediumHood, ArmorAshlandsMediumChest, ArmorAshlandsMediumLegs, CapeAsksvin, BowDraugrFang]
+      greeting: "Quiet steps, steady hands. The rest is patience."
+      talk: ["The wind tells you where the deer went.", "Never waste an arrow.", "Your beast knows more than you think."]
   - id: Rogue
     name: Rogue
     description: "Fast and daring: knives, crits, sneak attacks, or a swashbuckling duelist."
     skills: { Knives: 10, Swords: 10, Axes: 10, Sneak: 10 }
     stats: { IncreaseStamina: 15, ModifyMovementSpeed: 5 }
+    trainer:
+      name: "Rogue Trainer"
+      description: "Trains Rogues: choose the class, train your levels, sell your spare gear."
+      body: female
+      hair: Hair8
+      hairColor: [0.1, 0.08, 0.07]
+      gear: [HelmetFenring, ArmorFenringChest, ArmorFenringLegs, KnifeSkollAndHati]
+      greeting: "You didn't see me. Good. Keep it that way."
+      talk: ["Fast hands, light feet.", "The quiet ones live longest.", "Never fight fair if you can help it."]

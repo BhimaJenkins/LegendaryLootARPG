@@ -30,6 +30,23 @@ namespace LegendaryLoot.Classes
 				t.AddString(ClassSystem.Current == null ? "No class." : Info());
 			});
 
+			new Terminal.ConsoleCommand("lla-items", "<text> - Legendary Loot: list item prefab names containing the text", args =>
+			{
+				Terminal t = args.Context;
+				if (ObjectDB.instance == null || args.Args.Length < 2) { t.AddString("Usage: lla-items <part of a name>, e.g. lla-items flametal"); return; }
+				string q = args.Args[1].ToLowerInvariant();
+				var found = new System.Collections.Generic.List<string>();
+				foreach (UnityEngine.GameObject i in ObjectDB.instance.m_items)
+				{
+					if (i == null) continue;
+					ItemDrop d = i.GetComponent<ItemDrop>();
+					string shown = d != null ? Localization.instance.Localize(d.m_itemData.m_shared.m_name) : "";
+					if (i.name.ToLowerInvariant().Contains(q) || shown.ToLowerInvariant().Contains(q)) found.Add($"{i.name} ({shown})");
+				}
+				found.Sort();
+				t.AddString(found.Count == 0 ? "None." : string.Join("\n", found));
+			});
+
 			new Terminal.ConsoleCommand("lla-xp", "<amount> - Legendary Loot: add class XP", args =>
 			{
 				Terminal t = args.Context;

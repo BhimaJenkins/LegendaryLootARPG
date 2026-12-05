@@ -3,6 +3,16 @@
 (Numbering restarted at 0.0.1 after 0.9.9. The history before the restart is in OLD_CHANGELOG.md on GitHub:
 https://github.com/BhimaJenkins/LegendaryLootARPG/blob/main/OLD_CHANGELOG.md)
 
+## 0.0.69
+- Class trainers (with 6 - Classes / Enabled on): Warrior, Mage, Hunter and Rogue Trainers in the hammer's Misc tab,
+  free to place and remove. Each is a Viking in the class's gear (Flametal and a Crystal Battleaxe; the Embla set and
+  Staff of Embers; the Asksvin set and Draugr Fang; the Fenris set and Skoll and Hati). Their stalls come later.
+  - Become any class at a trainer (free). Each class keeps its own level and XP.
+  - Train your next level once its XP is banked, for gold (classes.yml trainCost; new Training cost multiplier setting).
+  - Sell gear, like every other vendor.
+  - You can build the trainer of any class you've played; with no class yet, any trainer.
+- lla-items <text>: lists item prefab names containing the text (for classes.yml trainer gear).
+
 ## 0.0.68
 - Vendors sell gear from the biome you're in now: one past the last boss you beat (Meadows before any boss, Mountains
   once Bonemass is down, Plains once Moder is down). Before, they sold the beaten boss's biome. That biome's gear is

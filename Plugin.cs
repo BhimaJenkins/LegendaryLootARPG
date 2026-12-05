@@ -12,7 +12,7 @@ namespace LegendaryLoot
 	{
 		public const string ModGuid = "BhimaJenkins.LegendaryLootARPG";
 		public const string ModName = "Legendary Loot and ARPG";
-		public const string ModVersion = "0.0.68";
+		public const string ModVersion = "0.0.69";
 
 		public static Plugin Instance;
 		public static ManualLogSource Log;
@@ -55,6 +55,7 @@ namespace LegendaryLoot
 		public static ConfigEntry<int> LevelCap;
 		public static ConfigEntry<float> GroupXpRange;
 		public static ConfigEntry<bool> ShowXpBar;
+		public static ConfigEntry<float> TrainingCostMultiplier;
 
 		// Visuals
 		public static ConfigEntry<bool> ShowLightShafts;
@@ -148,6 +149,8 @@ namespace LegendaryLoot
 			GroupXpRange = config("6 - Classes", "Group XP range", 30f,
 				new ConfigDescription("Players this many metres or closer to a kill also get its full XP. 0 = only the killer.",
 					new AcceptableValueRange<float>(0f, 100f)));
+			TrainingCostMultiplier = config("6 - Classes", "Training cost multiplier", 1f,
+				new ConfigDescription("Multiplies the gold the class trainers charge to train a level. 0 = free.", new AcceptableValueRange<float>(0f, 5f)));
 			ShowXpBar = config("6 - Classes", "Show XP bar", true,
 				"Show your class, level and XP at the bottom of the screen.", synced: false);
 

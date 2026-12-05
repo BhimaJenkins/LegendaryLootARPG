@@ -149,8 +149,8 @@ namespace LegendaryLoot.Classes
 			}
 		}
 
-		/// <summary>Talent points a level gives in all: 2 at level 2, then 1 a level, and 1 more every 5th level.</summary>
-		public static int TalentPoints(int level) => level < 2 ? 0 : (level - 1) + 1 + level / 5;
+		/// <summary>Talent points by level: 2 at level 2, then 1 a level (60 at level 60).</summary>
+		public static int TalentPoints(int level) => level < 2 ? 0 : level;
 
 		// ---------- changing ----------
 
@@ -287,8 +287,19 @@ namespace LegendaryLoot.Classes
 			return -1;
 		}
 
-		/// <summary>Points a class bonus or major needs spent on its side before it opens: 5 per step down the chain (0, 5, 10 ... 55).</summary>
-		public static int SidePointsFor(TalentNode n) => Math.Max(0, 5 * ChainIndex(n));
+		/// <summary>
+		/// Points a class bonus or major needs spent on its side before it opens. Inside a segment each step needs 5 more
+		/// (the class bonus and its minors): class a, then class b at +5, then the major at +5. The next segment's class a
+		/// only needs the major (its one point). So: 0, 5, 10, 11, 16, 21, 22 ... the last major at 43 (the 44th point).
+		/// </summary>
+		public static int SidePointsFor(TalentNode n)
+		{
+			if (n == null) return 0;
+			int segBase = 11 * (n.Segment - 1);
+			if (n.Kind == TalentKind.Major) return segBase + 10;
+			if (n.Kind == TalentKind.ClassBonus) return segBase + 5 * n.Pair;
+			return 0;
+		}
 
 		/// <summary>The node above this one in its side's chain (null for the first class bonus, which hangs from the root).</summary>
 		public static string ChainParent(TalentNode n)

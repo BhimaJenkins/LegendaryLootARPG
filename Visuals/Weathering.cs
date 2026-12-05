@@ -257,7 +257,7 @@ namespace LegendaryLoot
 		public const int FrameBorder = 24;
 
 		/// <summary>Loads a PNG from the mod's textures folder, or null if there isn't one.</summary>
-		internal static Sprite LoadOverride(string file, int border)
+		internal static Sprite LoadOverride(string file, int border, bool quiet = false)
 		{
 			string dir = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location) ?? "";
 			string[] candidates =
@@ -271,7 +271,7 @@ namespace LegendaryLoot
 				if (!File.Exists(path)) continue;
 				var tex = new Texture2D(2, 2, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
 				if (!LoadImage(tex, File.ReadAllBytes(path))) continue;
-				Plugin.Log.LogInfo($"Using custom {file} ({tex.width}x{tex.height}).");
+				if (!quiet) Plugin.Log.LogInfo($"Using custom {file} ({tex.width}x{tex.height}).");
 				return Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f), 100f, 0,
 					SpriteMeshType.FullRect, new Vector4(border, border, border, border));
 			}

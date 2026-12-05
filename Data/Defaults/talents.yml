@@ -1,8 +1,9 @@
 # Legendary Loot and ARPG: the class talent trees (from the Class System Design sheet's Talents tab).
 # Node IDs say where a node sits: H-A1a = Hunter, side A, segment 1, class bonus a; H-A1a1 = its first minor;
 # H-AM1 = side A's first major; H-R = the root. ranks: the effect at 1 to 5 points (minors take up to 5).
-# Each side is one chain: class bonus a, class bonus b, major, four times. Each next class bonus or major needs the one
-# above it and 5 more points spent on its side (0, 5, 10 ... 55). Minors need their class bonus.
+# Each side is one chain: class bonus a, class bonus b, major, four times. Class bonus b and the major each need the one
+# before them and 5 more points spent on the side (the class bonus and its minors); the next segment's class bonus a only
+# needs the major. Side points: 0, 5, 10, 11, 16, 21, 22 ... the last major at 43 (the 44th point). Minors need their class bonus.
 trees:
   Hunter:
     sides: ["Marksman", "Tamer & Survivalist"]

@@ -3,6 +3,21 @@
 (Numbering restarted at 0.0.1 after 0.9.9. The history before the restart is in OLD_CHANGELOG.md on GitHub:
 https://github.com/BhimaJenkins/LegendaryLootARPG/blob/main/OLD_CHANGELOG.md)
 
+## 0.0.72
+- Talent screen redesign (with 6 - Classes / Enabled on):
+  - Horizontal: the root on the left, each side a row running left to right, with each class bonus's two minors
+    straight above and below it.
+  - Icons: each side's class bonuses share an icon (a bullseye for Marksman, a dog bone for Tamer & Survivalist...),
+    and every root and major has its own. Minors are small circles. Everything has a weathered look.
+  - Grey until learned; learned talents take the class colors: Hunter green, Warrior orange, Mage blue, Rogue red.
+  - The icons are PNGs in the mod's textures/talents folder (white on transparent, named by talent: H-A.png,
+    H-AM2.png...): replace any of them with your own.
+- Controller in the talent screen: left and right walk along a row (the chain, or a row of minors), up and down walk
+  a column, so any talent is a few presses away. The stick and D-pad no longer move your character.
+- Talent unlocks: after a major, the next class bonus opens right away. Inside a segment, the second class bonus and
+  the major each still need 5 more points on that side. The last major is now the 44th point on a side.
+- Talent points: 2 at level 2, then 1 a level (60 at level 60; no more extra point every 5th level).
+
 ## 0.0.71
 - Talent trees reworked (with 6 - Classes / Enabled on):
   - Each side is one chain running down: class bonus, class bonus, major, four times. Each class bonus has its two

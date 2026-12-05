@@ -10,8 +10,9 @@ using UnityEngine.UI;
 namespace LegendaryLoot.Classes
 {
 	/// <summary>
-	/// The talent tree screen: the root at the top, your class's two sides side by side below it. Each side is one
-	/// chain running down: class bonus, its two minors on a bar below it, class bonus, its minors, major, four times. Opens anywhere with the Talent tree key (K), or the
+	/// The talent tree screen: the root on the left, your class's two sides as rows to its right (side A on top). Each
+	/// side is one chain running left to right: class bonus (its two minors above and below it), class bonus, major,
+	/// four times. Opens anywhere with the Talent tree key (K), or the
 	/// controller button with the inventory open, or from your trainer. Respec is only at the trainer.
 	/// Controller: left stick / D-pad move, A spends a point, B closes. Mouse: click a node to spend a point.
 	/// </summary>
@@ -34,8 +35,9 @@ namespace LegendaryLoot.Classes
 		{
 			public TalentNode Node;
 			public RectTransform Rect;
-			public Image Fill, Frame;
+			public Image Ring, Fill, Frame, Glyph;
 			public TextMeshProUGUI Count;
+			public int Col, Row; // grid for the controller: Col = chain step (root -1), Row 0-2 side A, 3-5 side B
 		}
 
 		// ---------- opening ----------
@@ -94,7 +96,20 @@ namespace LegendaryLoot.Classes
 			}
 		}
 
-		/// <summary>The movement and camera controls (read here, not through Player.TakeInput) stop too.</summary>
+		/// <summary>
+		/// Movement is read in PlayerController.FixedUpdate, which zeroes the controls when its own TakeInput says no:
+		/// so while the tree is open the stick and D-pad only move the selection.
+		/// </summary>
+		[HarmonyPatch(typeof(PlayerController), "TakeInput")]
+		private static class Patch_ControllerInput
+		{
+			private static void Postfix(ref bool __result)
+			{
+				if (IsOpen) __result = false;
+			}
+		}
+
+		/// <summary>The camera and the rest of the controls stop too.</summary>
 		[HarmonyPatch(typeof(PlayerController), "InInventoryEtc")]
 		private static class Patch_Controller
 		{
@@ -142,29 +157,48 @@ namespace LegendaryLoot.Classes
 			if (dir != Vector2.zero) Move(dir);
 		}
 
-		/// <summary>Moves to the nearest node in that direction (within a 60-degree cone, closest first).</summary>
+		/// <summary>
+		/// Controller / arrow moves on the grid: left and right walk along a row (the chain, or a row of minors), up and
+		/// down walk a column (minor, class bonus, minor, then the other side). Left from a side's first node goes to the
+		/// root; from the root, right or up goes to side A, down to side B.
+		/// </summary>
 		private static void Move(Vector2 dir)
 		{
 			if (!Views.TryGetValue(_selected ?? "", out NodeView from)) return;
-			Vector2 at = from.Rect.anchoredPosition;
 			NodeView best = null;
-			float bestScore = float.MaxValue;
-			foreach (NodeView v in Views.Values)
+			if (from.Node.Kind == TalentKind.Root)
+				best = Find(0, dir.y < 0f ? 4 : 1);
+			else if (dir.x != 0f)
 			{
-				if (v == from) continue;
-				Vector2 d = v.Rect.anchoredPosition - at;
-				if (d.sqrMagnitude < 1f) continue;
-				float along = Vector2.Dot(d, dir);
-				if (along <= 0f) continue;
-				float across = Mathf.Abs(Vector2.Dot(d, new Vector2(-dir.y, dir.x)));
-				if (across > along * 1.8f) continue;
-				float score = along + across * 2.5f;
-				if (score < bestScore) { bestScore = score; best = v; }
+				int step = dir.x > 0f ? 1 : -1;
+				foreach (NodeView v in Views.Values)
+					if (v.Row == from.Row && v.Node.Kind != TalentKind.Root && (v.Col - from.Col) * step > 0
+					    && (best == null || Mathf.Abs(v.Col - from.Col) < Mathf.Abs(best.Col - from.Col))) best = v;
+				if (best == null && step < 0 && (from.Row == 1 || from.Row == 4)) best = RootView();
+			}
+			else
+			{
+				int step = dir.y > 0f ? -1 : 1; // up is a lower row number
+				foreach (NodeView v in Views.Values)
+					if (v.Col == from.Col && v.Node.Kind != TalentKind.Root && (v.Row - from.Row) * step > 0
+					    && (best == null || Mathf.Abs(v.Row - from.Row) < Mathf.Abs(best.Row - from.Row))) best = v;
 			}
 			if (best == null) return;
 			_selected = best.Node.Id;
 			_message = null;
 			Refresh();
+		}
+
+		private static NodeView Find(int col, int row)
+		{
+			foreach (NodeView v in Views.Values) if (v.Col == col && v.Row == row && v.Node.Kind != TalentKind.Root) return v;
+			return null;
+		}
+
+		private static NodeView RootView()
+		{
+			foreach (NodeView v in Views.Values) if (v.Node.Kind == TalentKind.Root) return v;
+			return null;
 		}
 
 		private static void SpendSelected()
@@ -186,28 +220,142 @@ namespace LegendaryLoot.Classes
 		// ---------- building ----------
 
 		private static readonly Color Bg = new Color(0.06f, 0.05f, 0.04f, 0.94f);
-		private static readonly Color Locked = new Color(0.22f, 0.21f, 0.2f, 1f);
-		private static readonly Color Open_ = new Color(0.55f, 0.52f, 0.45f, 1f);
-		private static readonly Color Taken = new Color(0.95f, 0.72f, 0.25f, 1f);
-		private static readonly Color Partial = new Color(0.78f, 0.6f, 0.3f, 1f);
+		// Not yet learned: greys (darker when it can't be learned yet).
+		private static readonly Color LockedRing = new Color(0.24f, 0.23f, 0.22f), LockedFill = new Color(0.10f, 0.10f, 0.095f), LockedGlyph = new Color(0.31f, 0.3f, 0.29f);
+		private static readonly Color OpenRing = new Color(0.47f, 0.455f, 0.43f), OpenFill = new Color(0.135f, 0.125f, 0.12f), OpenGlyph = new Color(0.59f, 0.57f, 0.55f);
 		private static readonly Color LineOff = new Color(0.3f, 0.28f, 0.25f, 0.8f);
-		private static readonly Color LineOn = new Color(0.85f, 0.65f, 0.25f, 0.9f);
 
-		// Layout (reference 1920x1080). Each side's column, top to bottom per segment: class a, its minors, class b,
-		// its minors, major (5 rows), then a small gap before the next segment.
-		private const float SideX = 240f, MinorX = 55f, RootY = 455f, TopY = 370f, Row = 35f, SegGap = 16f;
+		/// <summary>Each class's colors once learned: dark (fill), mid (ring, lines, minors), light (icon).</summary>
+		private struct Palette { public Color Dark, Mid, Light; }
+
+		private static Palette PaletteFor(string classId)
+		{
+			switch ((classId ?? "").ToLowerInvariant())
+			{
+				case "warrior": return new Palette { Dark = Rgb(40, 20, 6), Mid = Rgb(225, 120, 35), Light = Rgb(250, 225, 195) };
+				case "mage": return new Palette { Dark = Rgb(10, 20, 42), Mid = Rgb(70, 140, 230), Light = Rgb(205, 225, 250) };
+				case "rogue": return new Palette { Dark = Rgb(40, 8, 10), Mid = Rgb(205, 50, 50), Light = Rgb(250, 205, 205) };
+				default: return new Palette { Dark = Rgb(14, 32, 18), Mid = Rgb(70, 170, 90), Light = Rgb(205, 240, 205) }; // Hunter
+			}
+		}
+
+		private static Color Rgb(int r, int g, int b) => new Color(r / 255f, g / 255f, b / 255f);
+
+		// ---------- shapes and icons ----------
+
+		private static Sprite _circle, _diamond;
+		private static readonly Dictionary<string, Sprite> Icons = new Dictionary<string, Sprite>(StringComparer.OrdinalIgnoreCase);
+
+		/// <summary>A smooth white disc or diamond, drawn once (no image files needed).</summary>
+		private static Sprite Shape(bool diamond)
+		{
+			if (diamond ? _diamond != null : _circle != null) return diamond ? _diamond : _circle;
+			const int n = 128;
+			var tex = new Texture2D(n, n, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
+			float c = (n - 1) / 2f;
+			for (int y = 0; y < n; y++)
+			for (int x = 0; x < n; x++)
+			{
+				// Distance outside the edge in pixels (negative inside), for a one-pixel soft edge.
+				float d = diamond ? (Mathf.Abs(x - c) + Mathf.Abs(y - c) - c) / 1.414f : Mathf.Sqrt((x - c) * (x - c) + (y - c) * (y - c)) - c;
+				float shade = Worn(x, y, n, diamond ? 71.3f : 13.7f);
+				tex.SetPixel(x, y, new Color(shade, shade, shade, Mathf.Clamp01(0.5f - d)));
+			}
+			tex.Apply();
+			Sprite sp = Sprite.Create(tex, new Rect(0, 0, n, n), new Vector2(0.5f, 0.5f));
+			if (diamond) _diamond = sp; else _circle = sp;
+			return sp;
+		}
+
+		/// <summary>
+		/// Weathered look (0.45 .. 1, multiplied into a white image that the state color then tints): lit from the top
+		/// left, mottled like old painted metal or stone, with a few worn pits. seed varies the pattern per image.
+		/// </summary>
+		private static float Worn(int x, int y, int size, float seed)
+		{
+			float u = x / (float)size, v = y / (float)size; // v = 0 at the bottom (texture rows go up)
+			float light = Mathf.Lerp(0.72f, 1f, Mathf.Clamp01((1f - u) * 0.45f + v * 0.75f));
+			float fbm = 0f, amp = 0.5f, f = 3f;
+			for (int o = 0; o < 4; o++) { fbm += amp * Mathf.PerlinNoise(seed + u * f, seed * 1.7f + v * f); amp *= 0.5f; f *= 2.1f; }
+			fbm /= 0.9375f;
+			float mottle = Mathf.Lerp(0.74f, 1.04f, fbm);
+			float pit = Mathf.PerlinNoise(seed * 3.1f + u * 22f, seed + v * 22f);
+			if (pit > 0.72f) mottle *= Mathf.Lerp(1f, 0.62f, Mathf.Clamp01((pit - 0.72f) / 0.08f));
+			return Mathf.Clamp(light * mottle, 0.45f, 1f);
+		}
+
+		/// <summary>A weathered copy of an icon: the same mottling and light, and a few chipped spots in its edges.</summary>
+		private static Sprite Weather(Sprite src, string key)
+		{
+			if (src == null) return null;
+			try
+			{
+				Texture2D t = src.texture;
+				int w = t.width, h = t.height;
+				var tex = new Texture2D(w, h, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
+				Color[] px = t.GetPixels();
+				float seed = 5f + (key.GetHashCode() & 0xFF) * 0.37f;
+				for (int y = 0; y < h; y++)
+				for (int x = 0; x < w; x++)
+				{
+					int i = y * w + x;
+					Color c = px[i];
+					float shade = Worn(x, y, Mathf.Max(w, h), seed);
+					float chip = Mathf.PerlinNoise(seed * 2.3f + x * 0.11f, seed + y * 0.11f);
+					float a = chip > 0.78f ? c.a * 0.35f : c.a;
+					px[i] = new Color(c.r * shade, c.g * shade, c.b * shade, a);
+				}
+				tex.SetPixels(px);
+				tex.Apply();
+				return Sprite.Create(tex, new Rect(0, 0, w, h), new Vector2(0.5f, 0.5f));
+			}
+			catch (Exception e)
+			{
+				Plugin.Debug($"[Talents] couldn't weather {key}: {e.Message}");
+				return src; // not readable: use it as it is
+			}
+		}
+
+		/// <summary>
+		/// A node's icon from the mod's textures/talents folder: H-R.png for the root, H-A.png / H-B.png for a side's
+		/// class bonuses, H-AM1.png for a major. White on transparent; tinted by state. Missing file: no icon.
+		/// </summary>
+		private static Sprite IconFor(TalentNode n)
+		{
+			string key = n.Kind == TalentKind.Root ? n.Prefix + "-R"
+				: n.Kind == TalentKind.ClassBonus ? $"{n.Prefix}-{(n.Side == 1 ? 'B' : 'A')}"
+				: n.Kind == TalentKind.Major ? n.Id : null;
+			if (key == null) return null;
+			if (!Icons.TryGetValue(key, out Sprite sp))
+			{
+				sp = Weather(LegendaryLoot.Weathering.LoadOverride(System.IO.Path.Combine("talents", key + ".png"), 0, quiet: true), key);
+				Icons[key] = sp;
+			}
+			return sp;
+		}
+
+		// Layout (reference 1920x1080). The root on the left between the two sides; each side a row of 12 chain steps
+		// (class a, class b, major per segment) with each class bonus's minors straight above and below it.
+		private const float RootX = -830f, RootY = 60f, ChainX = -700f, Step = 125f, SegGap = 20f,
+			SideAY = 250f, SideBY = -130f, MinorY = 62f;
+
+		private static int ColOf(TalentNode n) => n.Kind == TalentKind.Root ? -1
+			: n.Kind == TalentKind.Major ? 3 * (n.Segment - 1) + 2 : 3 * (n.Segment - 1) + n.Pair;
+
+		private static int RowOf(TalentNode n)
+		{
+			if (n.Kind == TalentKind.Root) return -1;
+			int mid = n.Side == 1 ? 4 : 1;
+			return n.Kind == TalentKind.Minor ? mid + (n.Slot == 1 ? -1 : 1) : mid;
+		}
 
 		private static Vector2 PosOf(TalentNode n)
 		{
-			if (n.Kind == TalentKind.Root) return new Vector2(0f, RootY);
-			float x = n.Side == 0 ? -SideX : SideX;
-			float segTop = TopY - (n.Segment - 1) * (5f * Row + SegGap);
-			switch (n.Kind)
-			{
-				case TalentKind.ClassBonus: return new Vector2(x, segTop - 2f * n.Pair * Row);
-				case TalentKind.Minor: return new Vector2(x + (n.Slot == 1 ? -MinorX : MinorX), segTop - (2f * n.Pair + 1f) * Row);
-				default: return new Vector2(x, segTop - 4f * Row);
-			}
+			if (n.Kind == TalentKind.Root) return new Vector2(RootX, RootY);
+			float x = ChainX + ColOf(n) * Step + (n.Segment - 1) * SegGap;
+			float y = n.Side == 1 ? SideBY : SideAY;
+			if (n.Kind == TalentKind.Minor) y += n.Slot == 1 ? MinorY : -MinorY;
+			return new Vector2(x, y);
 		}
 
 		private static void Build()
@@ -233,13 +381,13 @@ namespace LegendaryLoot.Classes
 			if (_font == null && Hud.instance != null)
 				_font = Hud.instance.m_rootObject.GetComponentInChildren<TMP_Text>(true)?.font;
 
-			_panel = NewRect("Panel", _canvas.transform, new Vector2(1000f, 1050f), Vector2.zero);
+			_panel = NewRect("Panel", _canvas.transform, new Vector2(1840f, 1010f), Vector2.zero);
 			_panel.gameObject.AddComponent<Image>().color = Bg;
 
-			_title = Text("Title", _panel, new Vector2(960f, 40f), new Vector2(0f, 500f), 26f, TextAlignmentOptions.Center);
-			_info = Text("Info", _panel, new Vector2(920f, 100f), new Vector2(0f, -440f), 17f, TextAlignmentOptions.Top);
+			_title = Text("Title", _panel, new Vector2(1400f, 40f), new Vector2(0f, 460f), 26f, TextAlignmentOptions.Center);
+			_info = Text("Info", _panel, new Vector2(1500f, 110f), new Vector2(0f, -385f), 17f, TextAlignmentOptions.Top);
 			_info.enableWordWrapping = true;
-			var hint = Text("Hint", _panel, new Vector2(920f, 24f), new Vector2(0f, -507f), 14f, TextAlignmentOptions.Center);
+			var hint = Text("Hint", _panel, new Vector2(1500f, 24f), new Vector2(0f, -470f), 14f, TextAlignmentOptions.Center);
 			hint.color = new Color(0.6f, 0.58f, 0.55f);
 			hint.text = "Left stick / arrows: move     A / Enter / click: spend a point     B / Esc / K: close     Reset at your trainer";
 
@@ -251,8 +399,8 @@ namespace LegendaryLoot.Classes
 					if (p != null) Lines.Add(Line(PosOf(p), PosOf(n), n.Id));
 				}
 			// Side names over their columns, drawn over the root's lines.
-			_sideA = Text("SideA", _panel, new Vector2(300f, 30f), new Vector2(-SideX - 60f, 408f), 19f, TextAlignmentOptions.Center);
-			_sideB = Text("SideB", _panel, new Vector2(300f, 30f), new Vector2(SideX + 60f, 408f), 19f, TextAlignmentOptions.Center);
+			_sideA = Text("SideA", _panel, new Vector2(600f, 30f), new Vector2(ChainX - 30f + 300f, SideAY + MinorY + 42f), 19f, TextAlignmentOptions.Left);
+			_sideB = Text("SideB", _panel, new Vector2(600f, 30f), new Vector2(ChainX - 30f + 300f, SideBY + MinorY + 42f), 19f, TextAlignmentOptions.Left);
 			foreach (TalentNode n in tree.Nodes) Views[n.Id] = NodeFor(n);
 		}
 
@@ -265,18 +413,35 @@ namespace LegendaryLoot.Classes
 
 		private static NodeView NodeFor(TalentNode n)
 		{
-			float size = n.Kind == TalentKind.Major ? 40f : n.Kind == TalentKind.Root ? 46f : n.Kind == TalentKind.ClassBonus ? 30f : 22f;
-			RectTransform frame = NewRect("Node_" + n.Id, _panel, new Vector2(size + 6f, size + 6f), PosOf(n));
+			// Minors: small circles. Class bonuses: diamonds with their side's icon. Root and majors: circles with icons.
+			float size = n.Kind == TalentKind.Major ? 58f : n.Kind == TalentKind.Root ? 70f : n.Kind == TalentKind.ClassBonus ? 50f : 22f;
+			bool diamond = n.Kind == TalentKind.ClassBonus;
+			Sprite shape = Shape(diamond);
+			RectTransform frame = NewRect("Node_" + n.Id, _panel, new Vector2(size + 12f, size + 12f), PosOf(n));
 			var frameImg = frame.gameObject.AddComponent<Image>();
+			frameImg.sprite = shape;
 			frameImg.color = new Color(0f, 0f, 0f, 0f);
-			RectTransform inner = NewRect("Fill", frame, new Vector2(size, size), Vector2.zero);
-			var fill = inner.gameObject.AddComponent<Image>();
+			var ring = NewRect("Ring", frame, new Vector2(size, size), Vector2.zero).gameObject.AddComponent<Image>();
+			ring.sprite = shape;
+			ring.raycastTarget = false;
+			float border = n.Kind == TalentKind.Minor ? 3f : diamond ? 6f : 4f;
+			var fill = NewRect("Fill", frame, new Vector2(size - 2f * border, size - 2f * border), Vector2.zero).gameObject.AddComponent<Image>();
+			fill.sprite = shape;
 			fill.raycastTarget = false;
-			if (n.Kind == TalentKind.ClassBonus) inner.localRotation = Quaternion.Euler(0f, 0f, 45f); // diamonds: class bonuses
-			// Points (minors only): beside the node, on the outer side so it stays clear of the chain line.
-			bool left = n.Kind == TalentKind.Minor && n.Slot == 1;
-			var count = Text("Count", frame, new Vector2(40f, 20f), new Vector2(left ? -size / 2f - 20f : size / 2f + 20f, 0f), 13f,
-				left ? TextAlignmentOptions.Right : TextAlignmentOptions.Left);
+			Image glyph = null;
+			Sprite icon = IconFor(n);
+			if (icon != null)
+			{
+				float g = size * (diamond ? 0.6f : 0.62f);
+				glyph = NewRect("Icon", frame, new Vector2(g, g), Vector2.zero).gameObject.AddComponent<Image>();
+				glyph.sprite = icon;
+				glyph.preserveAspect = true;
+				glyph.raycastTarget = false;
+			}
+			// Points (minors only): above a top minor, below a bottom one, away from the chain.
+			bool top = n.Kind == TalentKind.Minor && n.Slot == 1;
+			var count = Text("Count", frame, new Vector2(60f, 20f), new Vector2(0f, top ? size / 2f + 12f : -size / 2f - 12f), 13f,
+				TextAlignmentOptions.Center);
 
 			var trigger = frame.gameObject.AddComponent<EventTrigger>();
 			string id = n.Id;
@@ -286,7 +451,7 @@ namespace LegendaryLoot.Classes
 			var click = new EventTrigger.Entry { eventID = EventTriggerType.PointerClick };
 			click.callback.AddListener(_ => { _selected = id; SpendSelected(); });
 			trigger.triggers.Add(click);
-			return new NodeView { Node = n, Rect = frame, Fill = fill, Frame = frameImg, Count = count };
+			return new NodeView { Node = n, Rect = frame, Ring = ring, Fill = fill, Glyph = glyph, Frame = frameImg, Count = count, Col = ColOf(n), Row = RowOf(n) };
 		}
 
 		private static GameObject Line(Vector2 a, Vector2 b, string childId)
@@ -336,6 +501,7 @@ namespace LegendaryLoot.Classes
 			ClassSystem.Progress pr = ClassSystem.Mine;
 			if (c == null || tree == null || pr == null) { Close(); return; }
 
+			Palette pal = PaletteFor(c.Id);
 			_title.text = $"{c.Name} talents   <size=80%>Level {pr.Level}   <color=#FFD040>{ClassSystem.PointsLeft} points to spend</color></size>";
 			_sideA.text = $"{tree.SideName(0)}  <color=#A8A8A8>({ClassSystem.SpentOnSide(0)})</color>";
 			_sideB.text = $"{tree.SideName(1)}  <color=#A8A8A8>({ClassSystem.SpentOnSide(1)})</color>";
@@ -344,15 +510,28 @@ namespace LegendaryLoot.Classes
 			{
 				int rank = ClassSystem.Rank(v.Node.Id);
 				bool can = ClassSystem.CanSpend(v.Node.Id, out _);
-				v.Fill.color = rank >= v.Node.MaxRank ? Taken : rank > 0 ? Partial : can ? Open_ : Locked;
+				if (rank > 0)
+				{
+					// Learned: the class's colors. A minor with some points has the class ring; a full one is filled.
+					bool full = rank >= v.Node.MaxRank;
+					v.Ring.color = pal.Mid;
+					v.Fill.color = v.Node.Kind == TalentKind.Minor && full ? pal.Mid : pal.Dark;
+					if (v.Glyph != null) v.Glyph.color = pal.Light;
+				}
+				else
+				{
+					v.Ring.color = can ? OpenRing : LockedRing;
+					v.Fill.color = can ? OpenFill : LockedFill;
+					if (v.Glyph != null) v.Glyph.color = can ? OpenGlyph : LockedGlyph;
+				}
 				v.Count.text = v.Node.MaxRank > 1 ? $"{rank}/{v.Node.MaxRank}" : "";
 				bool sel = string.Equals(v.Node.Id, _selected, StringComparison.OrdinalIgnoreCase);
-				v.Frame.color = sel ? new Color(1f, 1f, 1f, 0.95f) : new Color(0f, 0f, 0f, 0f);
+				v.Frame.color = sel ? new Color(1f, 1f, 1f, 0.9f) : new Color(0f, 0f, 0f, 0f);
 			}
 			foreach (GameObject line in Lines)
 			{
 				string id = line.name.Substring("Line_".Length);
-				line.GetComponent<Image>().color = ClassSystem.Rank(id) > 0 ? LineOn : LineOff;
+				line.GetComponent<Image>().color = ClassSystem.Rank(id) > 0 ? pal.Mid : LineOff;
 			}
 
 			TalentNode n = tree.Get(_selected);

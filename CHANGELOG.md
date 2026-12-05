@@ -3,6 +3,9 @@
 (Numbering restarted at 0.0.1 after 0.9.9. The history before the restart is in OLD_CHANGELOG.md on GitHub:
 https://github.com/BhimaJenkins/LegendaryLootARPG/blob/main/OLD_CHANGELOG.md)
 
+## 0.0.66
+- On-hit Uniques and affixes (Chain Lightning, Skystrike, Raven's Wing, Blobber Lobber and the rest) now proc only from your weapon's own hits: a swing, or an arrow, bolt, throw or staff shot landing. Damage that other mods deal on their own, like Keen Combat's dual-knife poison field, no longer procs them on every tick.
+
 ## 0.0.65
 - World chests can hold magic gear: the first time you open a dungeon or treasure chest, it rolls like two standard (0-star) enemies from the chest's biome, with your Unique Find. Each chest rolls once; player-built chests, carts and event reward chests don't (loot.yml chestRolls).
 - Dropped gear's upgrade level is capped at 3 (loot.yml maxDropQuality). Other mods could raise a drop's level, up to 10 on Black Forest gear. Gear you upgrade yourself isn't affected.

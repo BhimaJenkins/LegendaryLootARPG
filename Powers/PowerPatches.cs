@@ -45,7 +45,10 @@ namespace LegendaryLoot.Powers
 				PowerContext ctx = ForTarget(self, __instance, hit);
 				ctx.Weapon = self.GetCurrentWeapon();
 				ctx.FromThrow = Areas.InThrownHit;
-				PowerEngine.Run("onHit", ctx);
+				// On-hit powers proc only from the weapon itself: a swing, a projectile landing, or one of our extra
+				// attacks. Hits other mods deal straight from code (Keen Combat's poison field, bombs) don't count.
+				if (WeaponHits.Active || ExtraAttacks.InExtraHit) PowerEngine.Run("onHit", ctx);
+				else Plugin.Debug($"[Powers] hit on {__instance.m_name} isn't a weapon hit: no on-hit procs");
 
 				// Temporary damage buffs (e.g. Berserker), then the crit roll.
 				float bonus = (Buffs.Get("damage") + Areas.ZoneBonus(self, "damage")) / 100f;
@@ -211,6 +214,37 @@ namespace LegendaryLoot.Powers
 				if (__instance != Player.m_localPlayer) return;
 				PowerEngine.Run("onDodge", new PowerContext { Self = __instance, Weapon = __instance.GetCurrentWeapon() });
 			}
+		}
+	}
+
+	/// <summary>
+	/// True while the game is dealing a weapon's own hit: a melee swing (including area swings like the atgeir
+	/// spin and club slams) or a projectile landing (arrows, bolts, throws, staff shots). Counted so nested calls stay right.
+	/// </summary>
+	public static class WeaponHits
+	{
+		private static int _depth;
+		public static bool Active => _depth > 0;
+
+		[HarmonyPatch(typeof(Attack), nameof(Attack.DoMeleeAttack))]
+		private static class Patch_Melee
+		{
+			private static void Prefix() => _depth++;
+			private static void Finalizer() => _depth = Mathf.Max(0, _depth - 1);
+		}
+
+		[HarmonyPatch(typeof(Attack), nameof(Attack.DoAreaAttack))]
+		private static class Patch_Area
+		{
+			private static void Prefix() => _depth++;
+			private static void Finalizer() => _depth = Mathf.Max(0, _depth - 1);
+		}
+
+		[HarmonyPatch(typeof(Projectile), nameof(Projectile.OnHit))]
+		private static class Patch_Projectile
+		{
+			private static void Prefix() => _depth++;
+			private static void Finalizer() => _depth = Mathf.Max(0, _depth - 1);
 		}
 	}
 }

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using HarmonyLib;
+using LegendaryLoot.Core;
 using LegendaryLoot.Data;
 using TMPro;
 using UnityEngine;
@@ -12,8 +13,8 @@ namespace LegendaryLoot.Classes
 	/// <summary>
 	/// The talent tree screen: the root on the left, your class's two sides as rows to its right (side A on top). Each
 	/// side is one chain running left to right: class bonus (its two minors above and below it), class bonus, major,
-	/// four times. Opens anywhere with the Talent tree key (K), or the
-	/// controller button with the inventory open, or from your trainer. Respec is only at the trainer.
+	/// four times. Opens anywhere with the Talent tree key (K), or the controller button while your inventory grid has
+	/// focus (not crafting, not at a vendor), or from your trainer. Respec is only at the trainer.
 	/// Controller: left stick / D-pad move, A spends a point, B closes. Mouse: click a node to spend a point.
 	/// </summary>
 	public static class TalentScreen
@@ -79,11 +80,29 @@ namespace LegendaryLoot.Classes
 					bool typing = Chat.instance != null && Chat.instance.HasFocus() || Console.IsVisible() || TextInput.IsVisible() || Menu.IsVisible();
 					if (typing) return;
 					if (Plugin.TalentKey.Value.IsDown() && !InventoryGui.IsVisible() && !StoreGui.IsVisible()) Open();
-					else if (InventoryGui.IsVisible() && ZInput.IsGamepadActive() && !string.IsNullOrEmpty(Plugin.TalentPadButton.Value)
-					         && ZInput.GetButtonDown(Plugin.TalentPadButton.Value)) Open();
+					else if (PadCanOpen() && ZInput.GetButtonDown(Plugin.TalentPadButton.Value)) Open();
 				}
 				catch (Exception e) { Plugin.Debug($"[Talents] {e}"); }
 			}
+		}
+
+		/// <summary>
+		/// The controller button opens the tree only while your own inventory grid has focus: the same button crafts x5 in
+		/// the crafting list and sells at a vendor, so those keep it. (Inventory groups: 0 container, 1 your inventory,
+		/// 3 the recipe list.)
+		/// </summary>
+		private static bool PadCanOpen()
+		{
+			if (!ZInput.IsGamepadActive() || string.IsNullOrEmpty(Plugin.TalentPadButton.Value)) return false;
+			if (!InventoryGui.IsVisible() || StoreGui.IsVisible() || InventoryGui.instance == null) return false;
+			return InventoryGui.instance.m_activeGroup == 1;
+		}
+
+		/// <summary>The hotbar (D-pad: use, hide and switch items) stays still while the tree is open.</summary>
+		[HarmonyPatch(typeof(HotkeyBar), "Update")]
+		private static class Patch_Hotbar
+		{
+			private static bool Prefix() => !IsOpen;
 		}
 
 		/// <summary>While the tree is open the player doesn't move or attack, and the mouse is free.</summary>
@@ -226,9 +245,9 @@ namespace LegendaryLoot.Classes
 		private static readonly Color LineOff = new Color(0.3f, 0.28f, 0.25f, 0.8f);
 
 		/// <summary>Each class's colors once learned: dark (fill), mid (ring, lines, minors), light (icon).</summary>
-		private struct Palette { public Color Dark, Mid, Light; }
+		internal struct Palette { public Color Dark, Mid, Light; }
 
-		private static Palette PaletteFor(string classId)
+		internal static Palette PaletteFor(string classId)
 		{
 			switch ((classId ?? "").ToLowerInvariant())
 			{
@@ -247,7 +266,7 @@ namespace LegendaryLoot.Classes
 		private static readonly Dictionary<string, Sprite> Icons = new Dictionary<string, Sprite>(StringComparer.OrdinalIgnoreCase);
 
 		/// <summary>A smooth white disc or diamond, drawn once (no image files needed).</summary>
-		private static Sprite Shape(bool diamond)
+		internal static Sprite Shape(bool diamond)
 		{
 			if (diamond ? _diamond != null : _circle != null) return diamond ? _diamond : _circle;
 			const int n = 128;
@@ -320,7 +339,7 @@ namespace LegendaryLoot.Classes
 		/// A node's icon from the mod's textures/talents folder: H-R.png for the root, H-A.png / H-B.png for a side's
 		/// class bonuses, H-AM1.png for a major. White on transparent; tinted by state. Missing file: no icon.
 		/// </summary>
-		private static Sprite IconFor(TalentNode n)
+		internal static Sprite IconFor(TalentNode n)
 		{
 			string key = n.Kind == TalentKind.Root ? n.Prefix + "-R"
 				: n.Kind == TalentKind.ClassBonus ? $"{n.Prefix}-{(n.Side == 1 ? 'B' : 'A')}"
@@ -336,7 +355,7 @@ namespace LegendaryLoot.Classes
 
 		// Layout (reference 1920x1080). The root on the left between the two sides; each side a row of 12 chain steps
 		// (class a, class b, major per segment) with each class bonus's minors straight above and below it.
-		private const float RootX = -830f, RootY = 60f, ChainX = -700f, Step = 125f, SegGap = 20f,
+		private const float RootX = -785f, RootY = 60f, ChainX = -660f, Step = 121f, SegGap = 20f,
 			SideAY = 250f, SideBY = -130f, MinorY = 62f;
 
 		private static int ColOf(TalentNode n) => n.Kind == TalentKind.Root ? -1
@@ -376,15 +395,25 @@ namespace LegendaryLoot.Classes
 			var scaler = _canvas.AddComponent<CanvasScaler>();
 			scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
 			scaler.referenceResolution = new Vector2(1920f, 1080f);
-			scaler.matchWidthOrHeight = 1f;
+			scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand; // the whole 1920x1080 layout fits on 16:10 screens too
 			_canvas.AddComponent<GraphicRaycaster>();
 			if (_font == null && Hud.instance != null)
 				_font = Hud.instance.m_rootObject.GetComponentInChildren<TMP_Text>(true)?.font;
 
 			_panel = NewRect("Panel", _canvas.transform, new Vector2(1840f, 1010f), Vector2.zero);
 			_panel.gameObject.AddComponent<Image>().color = Bg;
+			// The Unique item tooltip's look: the rock wash and inner glow in Unique gold behind everything...
+			Color gold = Tiers.GetColor(Tier.Unique);
+			var wash = Layer("Wash", 3f);
+			wash.sprite = Weathering.TooltipWash();
+			wash.color = new Color(gold.r * 0.32f, gold.g * 0.32f, gold.b * 0.32f, 1f);
+			var glow = Layer("Glow", 0f);
+			glow.sprite = Weathering.InnerGlow();
+			glow.type = Image.Type.Sliced;
+			glow.pixelsPerUnitMultiplier = 0.6f;
+			glow.color = new Color(gold.r, gold.g, gold.b, 0.8f);
 
-			_title = Text("Title", _panel, new Vector2(1400f, 40f), new Vector2(0f, 460f), 26f, TextAlignmentOptions.Center);
+			_title = Text("Title", _panel, new Vector2(1400f, 40f), new Vector2(0f, 455f), 30f, TextAlignmentOptions.Center, FontRole.Title);
 			_info = Text("Info", _panel, new Vector2(1500f, 110f), new Vector2(0f, -385f), 17f, TextAlignmentOptions.Top);
 			_info.enableWordWrapping = true;
 			var hint = Text("Hint", _panel, new Vector2(1500f, 24f), new Vector2(0f, -470f), 14f, TextAlignmentOptions.Center);
@@ -399,9 +428,32 @@ namespace LegendaryLoot.Classes
 					if (p != null) Lines.Add(Line(PosOf(p), PosOf(n), n.Id));
 				}
 			// Side names over their columns, drawn over the root's lines.
-			_sideA = Text("SideA", _panel, new Vector2(600f, 30f), new Vector2(ChainX - 30f + 300f, SideAY + MinorY + 42f), 19f, TextAlignmentOptions.Left);
-			_sideB = Text("SideB", _panel, new Vector2(600f, 30f), new Vector2(ChainX - 30f + 300f, SideBY + MinorY + 42f), 19f, TextAlignmentOptions.Left);
+			_sideA = Text("SideA", _panel, new Vector2(600f, 30f), new Vector2(ChainX - 30f + 300f, SideAY + MinorY + 42f), 21f, TextAlignmentOptions.Left, FontRole.Heading);
+			_sideB = Text("SideB", _panel, new Vector2(600f, 30f), new Vector2(ChainX - 30f + 300f, SideBY + MinorY + 42f), 21f, TextAlignmentOptions.Left, FontRole.Heading);
 			foreach (TalentNode n in tree.Nodes) Views[n.Id] = NodeFor(n);
+
+			// ...and the ornate gold frame with its crests on top, a little outside the panel.
+			var frame = Layer("Frame", -8f);
+			frame.sprite = UniqueStyle.Frame();
+			frame.type = Image.Type.Sliced;
+			frame.pixelsPerUnitMultiplier = 0.75f;
+			UniqueStyle.SetCrests(frame, true);
+			foreach (Transform crest in frame.transform) crest.localScale = new Vector3(1.8f, 1.8f, 1f);
+		}
+
+		/// <summary>A full-panel image layer (inset from the edge; negative grows past it).</summary>
+		private static Image Layer(string name, float inset)
+		{
+			var go = new GameObject(name, typeof(RectTransform));
+			go.transform.SetParent(_panel, false);
+			var rt = (RectTransform)go.transform;
+			rt.anchorMin = Vector2.zero;
+			rt.anchorMax = Vector2.one;
+			rt.offsetMin = new Vector2(inset, inset);
+			rt.offsetMax = new Vector2(-inset, -inset);
+			var img = go.AddComponent<Image>();
+			img.raycastTarget = false;
+			return img;
 		}
 
 		private static IEnumerable<string> Parents(TalentNode n)
@@ -440,8 +492,8 @@ namespace LegendaryLoot.Classes
 			}
 			// Points (minors only): above a top minor, below a bottom one, away from the chain.
 			bool top = n.Kind == TalentKind.Minor && n.Slot == 1;
-			var count = Text("Count", frame, new Vector2(60f, 20f), new Vector2(0f, top ? size / 2f + 12f : -size / 2f - 12f), 13f,
-				TextAlignmentOptions.Center);
+			var count = Text("Count", frame, new Vector2(60f, 20f), new Vector2(0f, top ? size / 2f + 12f : -size / 2f - 12f), 14f,
+				TextAlignmentOptions.Center, FontRole.Value);
 
 			var trigger = frame.gameObject.AddComponent<EventTrigger>();
 			string id = n.Id;
@@ -477,11 +529,19 @@ namespace LegendaryLoot.Classes
 			return r;
 		}
 
-		private static TextMeshProUGUI Text(string name, Transform parent, Vector2 size, Vector2 pos, float fontSize, TextAlignmentOptions align)
+		/// <summary>Text in the mod's tooltip fonts (Spectral SC in small caps; Faculty Glyphic for numbers).</summary>
+		private static TextMeshProUGUI Text(string name, Transform parent, Vector2 size, Vector2 pos, float fontSize, TextAlignmentOptions align,
+			FontRole role = FontRole.Label)
 		{
 			RectTransform r = NewRect(name, parent, size, pos);
 			var t = r.gameObject.AddComponent<TextMeshProUGUI>();
-			if (_font != null) t.font = _font;
+			TMP_FontAsset font = TooltipFonts.Get(role);
+			if (font != null)
+			{
+				t.font = font;
+				if (role != FontRole.Value && role != FontRole.Description) t.fontStyle |= FontStyles.SmallCaps;
+			}
+			else if (_font != null) t.font = _font;
 			t.fontSize = fontSize;
 			t.alignment = align;
 			t.color = new Color(0.93f, 0.88f, 0.8f);
@@ -539,7 +599,7 @@ namespace LegendaryLoot.Classes
 			int r = ClassSystem.Rank(n.Id);
 			string kind = n.Kind == TalentKind.Major ? "Major passive" : n.Kind == TalentKind.ClassBonus ? "Class bonus" : n.Kind == TalentKind.Root ? "Class passive" : "Minor bonus";
 			string where = n.Side >= 0 ? $" ({tree.SideName(n.Side)})" : "";
-			string text = $"<b>{n.Title}</b>   <color=#A8A8A8>{kind}{where}{(n.MaxRank > 1 ? $", {r}/{n.MaxRank} points" : "")}</color>\n";
+			string text = $"{TooltipFonts.Wrap(FontRole.Heading, n.Title)}   <color=#A8A8A8>{kind}{where}{(n.MaxRank > 1 ? $", {r}/{n.MaxRank} points" : "")}</color>\n";
 			if (n.MaxRank > 1)
 			{
 				if (r > 0) text += $"Now: {n.Text(r)}\n";

@@ -3,6 +3,17 @@
 (Numbering restarted at 0.0.1 after 0.9.9. The history before the restart is in OLD_CHANGELOG.md on GitHub:
 https://github.com/BhimaJenkins/LegendaryLootARPG/blob/main/OLD_CHANGELOG.md)
 
+## 0.0.73
+- Talent screen (with 6 - Classes / Enabled on):
+  - Uses the mod's tooltip fonts (Spectral SC small caps; Faculty Glyphic for numbers).
+  - Framed like a Unique item tooltip: the ornate gold frame and crests, the rock wash and the gold inner glow.
+  - Fits 16:10 screens (Legion Go, Steam Deck): the whole tree shows, with more room on the left.
+  - The D-pad no longer uses, hides or switches hotbar items while the tree is open.
+- The controller button (left stick click) only opens the tree while your own inventory grid has focus, so it
+  crafts x5 in the recipe list and sells at vendors again.
+- A talent button in the inventory, under the armor readout: your class's icon, the points you have to spend, and a
+  button hint (LS on a controller, K on keyboard). Click it to open the tree.
+
 ## 0.0.72
 - Talent screen redesign (with 6 - Classes / Enabled on):
   - Horizontal: the root on the left, each side a row running left to right, with each class bonus's two minors

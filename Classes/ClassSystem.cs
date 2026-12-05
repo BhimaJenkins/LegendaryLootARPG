@@ -1,0 +1,241 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Text;
+using LegendaryLoot.Data;
+using UnityEngine;
+
+namespace LegendaryLoot.Classes
+{
+	/// <summary>
+	/// The local player's class, level and XP (classes.yml, configuration section 6 - Classes).
+	/// Every class keeps its own level, XP and talents; only the current class counts. Saved on the character
+	/// (customData LLA.class and LLA.classes), so it travels with the character between worlds.
+	/// XP is banked: reaching a level's XP makes it ready to train, and training spends that XP.
+	/// </summary>
+	public static class ClassSystem
+	{
+		private const string CurrentKey = "LLA.class";
+		private const string ProgressKey = "LLA.classes";
+
+		public class Progress
+		{
+			public int Level = 1;
+			public float Xp;            // banked toward the next level
+			public string Talents = ""; // phase 5
+		}
+
+		private static readonly Dictionary<string, Progress> All = new Dictionary<string, Progress>(StringComparer.OrdinalIgnoreCase);
+		private static string _current = "";
+		private static Player _loadedFor;
+
+		public static bool Enabled => Plugin.ClassesEnabled != null && Plugin.ClassesEnabled.Value;
+
+		/// <summary>Raised when the class, level or XP changes (for the XP bar).</summary>
+		public static event Action Changed;
+
+		// ---------- reading ----------
+
+		private static void EnsureLoaded()
+		{
+			Player p = Player.m_localPlayer;
+			if (p == _loadedFor) return;
+			_loadedFor = p;
+			All.Clear();
+			_current = "";
+			if (p == null) return;
+			if (p.m_customData.TryGetValue(CurrentKey, out string cur)) _current = cur ?? "";
+			if (p.m_customData.TryGetValue(ProgressKey, out string text) && !string.IsNullOrEmpty(text))
+			{
+				foreach (string entry in text.Split(';'))
+				{
+					string[] f = entry.Split(',');
+					if (f.Length < 3 || f[0].Length == 0) continue;
+					var pr = new Progress();
+					int.TryParse(f[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out pr.Level);
+					float.TryParse(f[2], NumberStyles.Float, CultureInfo.InvariantCulture, out pr.Xp);
+					if (f.Length > 3) pr.Talents = f[3];
+					pr.Level = Mathf.Max(1, pr.Level);
+					All[f[0]] = pr;
+				}
+			}
+		}
+
+		private static void Save()
+		{
+			Player p = Player.m_localPlayer;
+			if (p == null) return;
+			p.m_customData[CurrentKey] = _current;
+			var sb = new StringBuilder();
+			foreach (KeyValuePair<string, Progress> kv in All)
+			{
+				if (sb.Length > 0) sb.Append(';');
+				sb.Append(kv.Key).Append(',')
+				  .Append(kv.Value.Level.ToString(CultureInfo.InvariantCulture)).Append(',')
+				  .Append(kv.Value.Xp.ToString("0.##", CultureInfo.InvariantCulture)).Append(',')
+				  .Append(kv.Value.Talents ?? "");
+			}
+			p.m_customData[ProgressKey] = sb.ToString();
+			Changed?.Invoke();
+		}
+
+		/// <summary>The current class, or null (no class chosen, or the class system is off).</summary>
+		public static ClassDef Current
+		{
+			get
+			{
+				if (!Enabled) return null;
+				EnsureLoaded();
+				return DataStore.Classes.Find(_current);
+			}
+		}
+
+		/// <summary>The current class's progress (null with no class).</summary>
+		public static Progress Mine
+		{
+			get
+			{
+				ClassDef c = Current;
+				if (c == null) return null;
+				if (!All.TryGetValue(c.Id, out Progress pr)) { pr = new Progress(); All[c.Id] = pr; }
+				return pr;
+			}
+		}
+
+		public static Progress For(string classId)
+		{
+			EnsureLoaded();
+			return All.TryGetValue(classId, out Progress pr) ? pr : null;
+		}
+
+		public static int MaxLevel => Mathf.Clamp(Math.Min(DataStore.Classes.MaxLevel, Plugin.LevelCap?.Value ?? 40), 1, 40);
+
+		/// <summary>XP needed to reach the level after this one (0 at the cap).</summary>
+		public static float XpToNext(int level)
+		{
+			if (level >= MaxLevel) return 0f;
+			List<int> t = DataStore.Classes.LevelXp;
+			int i = level - 1; // level 1 -> index 0 (XP for level 2)
+			if (t == null || t.Count == 0) return 1000f;
+			return t[Mathf.Clamp(i, 0, t.Count - 1)];
+		}
+
+		public static int TrainCost(int level)
+		{
+			List<int> t = DataStore.Classes.TrainCost;
+			if (t == null || t.Count == 0) return 0;
+			return t[Mathf.Clamp(level - 1, 0, t.Count - 1)];
+		}
+
+		public static bool ReadyToTrain
+		{
+			get
+			{
+				Progress pr = Mine;
+				return pr != null && pr.Level < MaxLevel && pr.Xp >= XpToNext(pr.Level);
+			}
+		}
+
+		/// <summary>Talent points a level gives in all: 2 at level 2, then 1 a level, and 1 more every 5th level.</summary>
+		public static int TalentPoints(int level) => level < 2 ? 0 : (level - 1) + 1 + level / 5;
+
+		// ---------- changing ----------
+
+		/// <summary>Switch to a class (each class keeps its own level). Null or "none" clears the class.</summary>
+		public static bool SetClass(string id)
+		{
+			EnsureLoaded();
+			if (string.IsNullOrEmpty(id) || id.Equals("none", StringComparison.OrdinalIgnoreCase))
+			{
+				_current = "";
+				Save();
+				return true;
+			}
+			ClassDef c = DataStore.Classes.Find(id);
+			if (c == null) return false;
+			_current = c.Id;
+			if (!All.ContainsKey(c.Id)) All[c.Id] = new Progress();
+			Save();
+			return true;
+		}
+
+		/// <summary>Adds XP to the current class (scaled by the XP multiplier). Says when a level is ready to train.</summary>
+		public static void AddXp(float amount, string why = null)
+		{
+			Progress pr = Mine;
+			Player p = Player.m_localPlayer;
+			if (pr == null || p == null || amount <= 0f) return;
+			if (pr.Level >= MaxLevel) return;
+			bool wasReady = ReadyToTrain;
+			amount *= Plugin.XpMultiplier?.Value ?? 1f;
+			pr.Xp += amount;
+			Save();
+			XpBar.Gained(amount);
+			if (!string.IsNullOrEmpty(why))
+				p.Message(MessageHud.MessageType.TopLeft, $"+{amount:0} XP ({why})");
+			if (!wasReady && ReadyToTrain)
+				p.Message(MessageHud.MessageType.Center, $"Level {pr.Level + 1} is ready! Train it at a {Current.Name} trainer.");
+			Plugin.Debug($"[Classes] +{amount:0.#} XP{(why != null ? " (" + why + ")" : "")}: {Current.Name} level {pr.Level}, {pr.Xp:0}/{XpToNext(pr.Level):0}");
+		}
+
+		/// <summary>Trains one level if its XP is banked (the trainer's gold is charged by the caller).</summary>
+		public static bool Train()
+		{
+			Progress pr = Mine;
+			if (pr == null || !ReadyToTrain) return false;
+			pr.Xp -= XpToNext(pr.Level);
+			pr.Level++;
+			Save();
+			Player.m_localPlayer?.Message(MessageHud.MessageType.Center, $"{Current.Name} level {pr.Level}!");
+			return true;
+		}
+
+		/// <summary>Debug: set the current class's level (XP starts at 0).</summary>
+		public static void SetLevel(int level)
+		{
+			Progress pr = Mine;
+			if (pr == null) return;
+			pr.Level = Mathf.Clamp(level, 1, MaxLevel);
+			pr.Xp = 0f;
+			Save();
+		}
+
+		// ---------- bonuses ----------
+
+		/// <summary>The current class's stat bonuses, added to the player's gear totals (PlayerStats).</summary>
+		public static void AddStats(Humanoid h, Dictionary<string, float> totals)
+		{
+			if (h == null || h != Player.m_localPlayer) return;
+			ClassDef c = Current;
+			if (c?.Stats == null) return;
+			foreach (KeyValuePair<string, float> kv in c.Stats)
+			{
+				totals.TryGetValue(kv.Key, out float v);
+				totals[kv.Key] = v + kv.Value;
+			}
+		}
+
+		private static readonly Dictionary<string, Skills.SkillType> SkillNames = new Dictionary<string, Skills.SkillType>(StringComparer.OrdinalIgnoreCase);
+
+		/// <summary>The current class's bonus to a skill (added on top of the real skill, past 100 too).</summary>
+		public static float SkillBonus(Player p, Skills.SkillType skill)
+		{
+			if (p == null || p != Player.m_localPlayer) return 0f;
+			ClassDef c = Current;
+			if (c?.Skills == null || c.Skills.Count == 0) return 0f;
+			float bonus = 0f;
+			foreach (KeyValuePair<string, float> kv in c.Skills)
+				if (ParseSkill(kv.Key, out Skills.SkillType s) && s == skill) bonus += kv.Value;
+			return bonus;
+		}
+
+		private static bool ParseSkill(string name, out Skills.SkillType skill)
+		{
+			if (SkillNames.TryGetValue(name, out skill)) return true;
+			string n = name.Replace(" ", "").Replace("-", "");
+			if (n.Equals("Fists", StringComparison.OrdinalIgnoreCase) || n.Equals("Fist", StringComparison.OrdinalIgnoreCase)) n = "Unarmed";
+			if (Enum.TryParse(n, true, out skill)) { SkillNames[name] = skill; return true; }
+			return false;
+		}
+	}
+}

@@ -634,3 +634,56 @@ namespace LegendaryLoot.Data
 		public List<string> Champions = new List<string>();
 	}
 }
+
+namespace LegendaryLoot.Data
+{
+	/// <summary>classes.yml: the class system's classes, XP and levels.</summary>
+	public class ClassFile
+	{
+		public int MaxLevel = 40;
+		/// <summary>XP needed for each level from 2 up (index 0 = level 2).</summary>
+		public List<int> LevelXp = new List<int>();
+		/// <summary>Gold to train each level from 2 up (index 0 = level 2). Used by the trainers.</summary>
+		public List<int> TrainCost = new List<int>();
+		/// <summary>XP from kills, one entry per biome in loot.yml's biomeOrder.</summary>
+		public List<BiomeXpDef> BiomeXp = new List<BiomeXpDef>();
+		/// <summary>Bounties, delves and trophy quests give this many 0-star kills' worth of their biome's XP.</summary>
+		public float QuestXpKills = 10f;
+		/// <summary>A won world event gives this many 0-star kills' worth of its biome's XP to everyone taking part.</summary>
+		public float EventXpKills = 20f;
+		public List<ClassDef> Classes = new List<ClassDef>();
+
+		public ClassDef Find(string id)
+		{
+			if (string.IsNullOrEmpty(id)) return null;
+			foreach (ClassDef c in Classes)
+				if (string.Equals(c.Id, id, StringComparison.OrdinalIgnoreCase) || string.Equals(c.Name, id, StringComparison.OrdinalIgnoreCase)) return c;
+			return null;
+		}
+
+		public BiomeXpDef Xp(int step)
+		{
+			if (BiomeXp == null || BiomeXp.Count == 0) return new BiomeXpDef();
+			return BiomeXp[Math.Max(0, Math.Min(step, BiomeXp.Count - 1))];
+		}
+	}
+
+	public class BiomeXpDef
+	{
+		public string Biome = "";
+		public float Base = 10f;
+		public float PerStar = 3f;
+		public float Boss = 250f;
+	}
+
+	public class ClassDef
+	{
+		public string Id = "";
+		public string Name = "";
+		public string Description = "";
+		/// <summary>Skill levels added on top of the real skill (like +skill gear: can go past 100).</summary>
+		public Dictionary<string, float> Skills = new Dictionary<string, float>();
+		/// <summary>Stats, by affix ID: IncreaseHealth, IncreaseStamina, IncreaseEitr, ModifyEitrRegen, ModifyMovementSpeed...</summary>
+		public Dictionary<string, float> Stats = new Dictionary<string, float>();
+	}
+}

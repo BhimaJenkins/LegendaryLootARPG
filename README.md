@@ -75,6 +75,18 @@ shows when the next ones appear.
   **Apex Predator** (two stars stronger, with much better odds of a Unique). Kill them all for a reward chest. No map
   circle, no timer: you won't see it coming.
 
+## Classes (in development)
+
+A class system is being built: Warrior, Mage, Hunter and Rogue, with XP, levels, starting bonuses and (later) class
+trainers, talent trees and class abilities. It's **off by default**; turn on `6 - Classes / Enabled` to try it. So far:
+
+- Kills give XP by the creature's home biome and stars (bosses give more). Everyone within 30 m of a kill gets the
+  full XP. Quests and won world events give XP too.
+- Each class adds skill levels (on top of your real skill, past 100 like +skill gear) and some health, stamina or Eitr.
+- Each class keeps its own level and XP; only your current class counts.
+- An XP bar at the bottom of the screen. Levels are trained at class trainers (coming next); for now use `lla-train`.
+- `classes.yml` holds the classes, XP and levels.
+
 ## Also
 
 - Recipe search above the crafting list. With a controller, press the right stick to type: Steam's keyboard in Big
@@ -98,6 +110,7 @@ Install with r2modman or Thunderstore Mod Manager, or copy `LegendaryLootARPG.dl
   - `quests.yml`: bounties, delves and trophy quests.
   - `enemies.yml`: stars, enemy affixes, unique enemies and bosses.
   - `events.yml`: world events, their creatures and rewards.
+  - `classes.yml`: the classes, their starting bonuses, XP and levels.
 
 A data file you haven't edited updates itself when the mod updates; one you've edited is left alone, so copy new
 sections in from the defaults yourself.
@@ -139,6 +152,13 @@ Enemies:
 - `lla-event [Horde|Champion|Ambush|Shrine|Defend|Boss]`: list the world events you know about, or place one 30 m ahead (host or single player).
 - `lla-hunted [apex|normal]`: start a Hunted event on you now.
 - `lla-chestpings [clear]`: list (or clear) your reward chest map pings.
+
+Classes (with `6 - Classes / Enabled` on):
+
+- `lla-class [Warrior|Mage|Hunter|Rogue|none]`: show your class, or switch class.
+- `lla-xp <amount>`: add class XP.
+- `lla-train`: train your next level once its XP is banked (free, until the trainers are in).
+- `lla-level <level>`: set your class level.
 
 ## Compatibility
 

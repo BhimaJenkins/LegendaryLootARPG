@@ -618,6 +618,7 @@ namespace LegendaryLoot.Vendors
 			Player p = Player.m_localPlayer;
 			int coins = RewardCoins(q.Kind, q.Step, q.Difficulty);
 			Vendors.Coins.Give(p, coins);
+			Classes.ClassXp.QuestClaimed(q.Step);
 			LootRoller.Result r = RewardItem(q);
 			if (r != null) Give(p, r);
 			RemovePin(q);

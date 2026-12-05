@@ -111,6 +111,7 @@ namespace LegendaryLoot.Effects
 				}
 				Powers.PowerEngine.AddPassiveStats(magic, e.Totals); // Unique stats and immunities
 			}
+			Classes.ClassSystem.AddStats(h, e.Totals); // the current class's starting bonuses
 			return e;
 		}
 	}
@@ -262,6 +263,7 @@ namespace LegendaryLoot.Effects
 				case Skills.SkillType.Sneak:
 					bonus += PlayerStats.Get(p, "AddMovementSkills"); break;
 			}
+			bonus += Classes.ClassSystem.SkillBonus(p, skill);
 			level += bonus;
 		}
 	}

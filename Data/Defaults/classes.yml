@@ -1,0 +1,66 @@
+# Legendary Loot and ARPG: the class system.
+# It's off until you turn it on in the configuration manager (6 - Classes / Enabled).
+
+maxLevel: 40
+
+# XP needed to reach each level, from level 2 to 40 (in order). From the Class System Design sheet's Levels tab.
+levelXp: [170, 220, 270, 340,
+          800, 900, 1000, 1100, 1200,
+          1530, 1710, 1890, 2070, 2250,
+          2700, 3000, 3300, 3600, 3900,
+          4560, 5040, 5520, 6000, 6480,
+          7200, 7920, 8640, 9360, 10080,
+          11340, 12420, 13500, 14580, 15660,
+          17600, 19200, 20800, 22400, 24000]
+
+# Gold to train each level, from level 2 to 40 (the class trainers charge this).
+trainCost: [28, 30, 33, 35,
+            100, 110, 120, 130, 140,
+            200, 220, 240, 260, 280,
+            300, 330, 360, 390, 420,
+            600, 660, 720, 780, 840,
+            900, 990, 1080, 1170, 1260,
+            1750, 1925, 2100, 2275, 2450,
+            2500, 2750, 3000, 3250, 3500]
+
+# XP from a kill, by the creature's home biome (the same list loot uses, loot.yml creatureBiomes):
+# base + perStar x stars. Bosses give boss. One entry per biome, in loot.yml's biomeOrder.
+biomeXp:
+  - { biome: Meadows,    base: 10,  perStar: 3,   boss: 250 }
+  - { biome: BlackForest, base: 25, perStar: 10,  boss: 625 }
+  - { biome: Swamp,      base: 45,  perStar: 15,  boss: 1125 }
+  - { biome: Mountain,   base: 75,  perStar: 25,  boss: 1875 }
+  - { biome: Plains,     base: 120, perStar: 40,  boss: 3000 }
+  - { biome: Mistlands,  base: 180, perStar: 60,  boss: 4500 }
+  - { biome: AshLands,   base: 270, perStar: 90,  boss: 6750 }
+  - { biome: DeepNorth,  base: 400, perStar: 130, boss: 10000 }
+
+# Bounties, delves and trophy quests give this many 0-star kills' worth of XP from the quest's biome.
+questXpKills: 10
+# A won world event gives everyone taking part this many 0-star kills' worth of XP from its biome.
+eventXpKills: 20
+
+# Each class's starting bonuses. Skills are added on top of your real skill, like +skill gear, and can go
+# past 100. Stats use affix IDs: IncreaseHealth, IncreaseStamina, IncreaseEitr, ModifyEitrRegen (%),
+# ModifyMovementSpeed (%), and so on.
+classes:
+  - id: Warrior
+    name: Warrior
+    description: "Front-line fighter: big weapons or a shield wall."
+    skills: { Swords: 10, Axes: 10, Clubs: 10, Polearms: 10, Blocking: 10 }
+    stats: { IncreaseHealth: 15, IncreaseStamina: 15 }
+  - id: Mage
+    name: Mage
+    description: "Spellcaster: elemental staffs or blood magic and summons."
+    skills: { ElementalMagic: 10, BloodMagic: 10 }
+    stats: { IncreaseEitr: 25, ModifyEitrRegen: 20 }
+  - id: Hunter
+    name: Hunter
+    description: "Ranged fighter with a pet that's always at their side."
+    skills: { Bows: 10, Crossbows: 10, Spears: 10 }
+    stats: { IncreaseStamina: 15 }
+  - id: Rogue
+    name: Rogue
+    description: "Fast and daring: knives, crits, sneak attacks, or a swashbuckling duelist."
+    skills: { Knives: 10, Swords: 10, Axes: 10, Sneak: 10 }
+    stats: { IncreaseStamina: 15, ModifyMovementSpeed: 5 }

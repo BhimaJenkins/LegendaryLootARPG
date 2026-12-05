@@ -3,6 +3,17 @@
 (Numbering restarted at 0.0.1 after 0.9.9. The history before the restart is in OLD_CHANGELOG.md on GitHub:
 https://github.com/BhimaJenkins/LegendaryLootARPG/blob/main/OLD_CHANGELOG.md)
 
+## 0.0.68
+- Class system, first part (off by default: turn on 6 - Classes / Enabled in the configuration manager to test it):
+  - Warrior, Mage, Hunter and Rogue, each with starting skill bonuses (added like +skill gear, past 100 too) and
+    health, stamina or Eitr. Only your current class counts; each class keeps its own level and XP.
+  - XP from kills by the creature's home biome and stars, bosses, quests and won world events. Everyone within the
+    Group XP range (30 m) of a kill gets the full XP, and your tamed animals' kills count as yours.
+  - Levels 1 to 40 (classes.yml). XP is banked; a level is trained when its XP is reached (trainers come next; for now
+    the lla-train command). An XP bar shows your class, level and XP.
+  - New settings: Enabled, XP multiplier, Level cap, Group XP range, Show XP bar. New data file classes.yml.
+  - Test commands: lla-class, lla-xp, lla-train, lla-level.
+
 ## 0.0.67
 - Feather Fall now drops. It was never coded, so it was left out of the loot rolls. It rolls on leggings and capes: you fall slowly (like the Feather Cape) and take no fall damage. Hraesvelgr's Wings still dives at full speed.
 - Double Jump now drops too (it also had no code yet). It rolls on leggings and capes: press jump in the air to jump once more, for a normal jump's stamina. With Hraesvelgr's Wings on, the Wings' own double jump is used.

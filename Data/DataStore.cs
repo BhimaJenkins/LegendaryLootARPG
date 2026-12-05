@@ -27,6 +27,7 @@ namespace LegendaryLoot.Data
 		public static QuestFile Quests = new QuestFile();
 		public static EventFile Events = new EventFile();
 		public static EnemyFile Enemies = new EnemyFile();
+		public static ClassFile Classes = new ClassFile();
 
 		public static readonly Dictionary<string, AffixDef> AffixById = new Dictionary<string, AffixDef>(StringComparer.OrdinalIgnoreCase);
 		public static readonly Dictionary<string, UniqueDef> UniqueById = new Dictionary<string, UniqueDef>(StringComparer.OrdinalIgnoreCase);
@@ -34,7 +35,7 @@ namespace LegendaryLoot.Data
 		/// <summary>Raised after any data file is (re)loaded, so caches like the item pool can rebuild.</summary>
 		public static event Action Reloaded;
 
-		private static readonly string[] FileNames = { "affixes.yml", "uniques.yml", "loot.yml", "powers.yml", "vendors.yml", "quests.yml", "enemies.yml", "events.yml" };
+		private static readonly string[] FileNames = { "affixes.yml", "uniques.yml", "loot.yml", "powers.yml", "vendors.yml", "quests.yml", "enemies.yml", "events.yml", "classes.yml" };
 		private static readonly Dictionary<string, CustomSyncedValue<string>> Synced = new Dictionary<string, CustomSyncedValue<string>>();
 		private static FileSystemWatcher _watcher;
 		private static readonly ConcurrentQueue<string> PendingFiles = new ConcurrentQueue<string>();
@@ -210,6 +211,9 @@ namespace LegendaryLoot.Data
 					case "enemies.yml":
 						Enemies = Yaml.Deserialize<EnemyFile>(text) ?? new EnemyFile();
 						Enemies.Prepare();
+						break;
+					case "classes.yml":
+						Classes = Yaml.Deserialize<ClassFile>(text) ?? new ClassFile();
 						break;
 					case "events.yml":
 						Events = Yaml.Deserialize<EventFile>(text) ?? new EventFile();

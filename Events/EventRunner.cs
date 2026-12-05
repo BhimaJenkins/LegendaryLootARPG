@@ -299,6 +299,7 @@ namespace LegendaryLoot.Events
 					WorldEvents.RewardChest(_ev, at, kv.Key, kv.Value, _maxStars);
 				}
 				WorldEvents.Say(_ev.Pos, "Event complete! Your reward chest awaits.");
+				Classes.ClassXp.EventWon(_ev.Step, _ev.Pos, Mathf.Max(150f, DataStore.Events.LeaveRange + 30f));
 				if (_shrine != ZDOID.None)
 				{
 					GameObject ward = ZNetScene.instance != null ? ZNetScene.instance.FindInstance(_shrine) : null;

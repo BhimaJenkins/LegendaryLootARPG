@@ -34,7 +34,24 @@ namespace LegendaryLoot.Classes
 			}
 		}
 
+		private static List<Trader.TradeItem> _entries;
+		private static string _builtKey;
+
+		/// <summary>
+		/// The same list (same entries) until something changes: the trade window finds the selected entry in this
+		/// list, so a fresh list every call loses the selection (the controller couldn't get past the second row).
+		/// </summary>
 		private static List<Trader.TradeItem> Entries(TrainerNpc v)
+		{
+			ClassSystem.Progress mine = ClassSystem.Mine;
+			string key = $"{v.GetInstanceID()}|{ClassSystem.Current?.Id}|{mine?.Level}|{(int)(mine?.Xp ?? 0f)}|{ClassSystem.ReadyToTrain}|{TrainPrice(mine?.Level ?? 1)}|{DataStore.Classes.GetHashCode()}";
+			if (_entries != null && key == _builtKey) return _entries;
+			_builtKey = key;
+			_entries = Build(v);
+			return _entries;
+		}
+
+		private static List<Trader.TradeItem> Build(TrainerNpc v)
 		{
 			Actions.Clear();
 			ClassFor.Clear();

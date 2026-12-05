@@ -43,9 +43,9 @@ eventXpKills: 20
 # Each class's starting bonuses. Skills are added on top of your real skill, like +skill gear, and can go
 # past 100. Stats use affix IDs: IncreaseHealth, IncreaseStamina, IncreaseEitr, ModifyEitrRegen (%),
 # ModifyMovementSpeed (%), and so on.
-# trainer: the class trainer (hammer, Misc tab). gear is item prefab names, each worn in its own slot; an item
-# that isn't found is skipped (the log says which). body is male or female; hair and beard are Hair1-Hair29,
-# Beard1-Beard30 (no beard: leave it out); colours are red, green, blue from 0 to 1.
+# trainer: the class trainer (hammer, Misc tab). gear is items by prefab name or by their in-game name
+# ("Hood of Ask"), each worn in its own slot; an item that isn't found is skipped (the log says which; lla-items
+# helps). body is male or female; hair and beard are Hair1-Hair29, Beard1-Beard30 (no beard: leave it out); colours are red, green, blue from 0 to 1.
 classes:
   - id: Warrior
     name: Warrior
@@ -88,7 +88,7 @@ classes:
       hair: Hair3
       beard: Beard2
       hairColor: [0.2, 0.13, 0.07]
-      gear: [HelmetAshlandsMediumHood, ArmorAshlandsMediumChest, ArmorAshlandsMediumLegs, CapeAsksvin, BowDraugrFang]
+      gear: ["Hood of Ask", "Breastplate of Ask", "Trousers of Ask", "Asksvin Cloak", BowDraugrFang]
       greeting: "Quiet steps, steady hands. The rest is patience."
       talk: ["The wind tells you where the deer went.", "Never waste an arrow.", "Your beast knows more than you think."]
   - id: Rogue

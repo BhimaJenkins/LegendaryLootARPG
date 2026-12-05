@@ -228,15 +228,28 @@ namespace LegendaryLoot.Classes
 
 		// ---------- gear ----------
 
-		/// <summary>Finds an item by prefab name (case doesn't matter).</summary>
+		/// <summary>
+		/// Finds an item by its prefab name or by the name you see in game ("Hood of Ask"), case ignored. If nothing
+		/// matches exactly, the one item whose in-game name contains the text.
+		/// </summary>
 		public static GameObject Item(string name)
 		{
 			if (string.IsNullOrEmpty(name) || ObjectDB.instance == null) return null;
 			GameObject go = ObjectDB.instance.GetItemPrefab(name);
 			if (go != null) return go;
+			GameObject partial = null;
+			int partials = 0;
 			foreach (GameObject i in ObjectDB.instance.m_items)
-				if (i != null && string.Equals(i.name, name, StringComparison.OrdinalIgnoreCase)) return i;
-			return null;
+			{
+				if (i == null) continue;
+				if (string.Equals(i.name, name, StringComparison.OrdinalIgnoreCase)) return i;
+				ItemDrop d = i.GetComponent<ItemDrop>();
+				if (d == null) continue;
+				string shown = Localization.instance != null ? Localization.instance.Localize(d.m_itemData.m_shared.m_name) : d.m_itemData.m_shared.m_name;
+				if (string.Equals(shown, name, StringComparison.OrdinalIgnoreCase)) return i;
+				if (shown.IndexOf(name, StringComparison.OrdinalIgnoreCase) >= 0) { partial = i; partials++; }
+			}
+			return partials == 1 ? partial : null;
 		}
 
 		public static Sprite IconOf(ClassDef c) => IconFor(c);

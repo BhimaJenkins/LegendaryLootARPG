@@ -11,7 +11,9 @@ https://github.com/BhimaJenkins/LegendaryLootARPG/blob/main/OLD_CHANGELOG.md)
   - Train your next level once its XP is banked, for gold (classes.yml trainCost; new Training cost multiplier setting).
   - Sell gear, like every other vendor.
   - You can build the trainer of any class you've played; with no class yet, any trainer.
-- lla-items <text>: lists item prefab names containing the text (for classes.yml trainer gear).
+- Trainer gear in classes.yml can be listed by in-game name ("Hood of Ask") as well as prefab name; changing it
+  updates trainers already placed.
+- lla-items <text>: lists items whose prefab or in-game name contains the text (for classes.yml trainer gear).
 
 ## 0.0.68
 - Vendors sell gear from the biome you're in now: one past the last boss you beat (Meadows before any boss, Mountains

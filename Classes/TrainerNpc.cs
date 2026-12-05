@@ -15,8 +15,7 @@ namespace LegendaryLoot.Classes
 	public class TrainerNpc : MonoBehaviour
 	{
 		public string ClassId;
-		private const string LookKey = "LLA.trainerLook";
-		private const int LookVersion = 1;
+		private const string LookKey = "LLA.trainerLook"; // which look is saved on the piece (changes when classes.yml does)
 
 		private ZNetView _nview;
 		private VisEquipment _vis;
@@ -37,10 +36,11 @@ namespace LegendaryLoot.Classes
 		{
 			if (!Live) return;
 			ZDO zdo = _nview.GetZDO();
-			if (_nview.IsOwner() && zdo.GetInt(LookKey) != LookVersion)
+			Look look = LookFor(Class);
+			if (look != null && _nview.IsOwner() && zdo.GetInt(LookKey) != look.Id)
 			{
-				LookFor(Class)?.Save(zdo);
-				zdo.Set(LookKey, LookVersion);
+				look.Save(zdo);
+				zdo.Set(LookKey, look.Id);
 			}
 
 			Player p = Player.GetClosestPlayer(transform.position, 12f);
@@ -62,6 +62,7 @@ namespace LegendaryLoot.Classes
 			public Vector3 Skin = Vector3.one, HairColor = Vector3.one;
 			public int Hair, Beard;
 			public int Helmet, Chest, Legs, Shoulder, Utility, Right, Left;
+			public int Id => (Model, Skin, HairColor, Hair, Beard, Helmet, Chest, Legs, Shoulder, Utility, Right, Left).GetHashCode() | 1;
 
 			public void ApplyTo(VisEquipment v)
 			{
@@ -102,9 +103,12 @@ namespace LegendaryLoot.Classes
 		private static Vector3 Vec(List<float> l, Vector3 fallback) => l != null && l.Count >= 3 ? new Vector3(l[0], l[1], l[2]) : fallback;
 		private static int Hash(string s) => string.IsNullOrEmpty(s) ? 0 : s.GetStableHashCode();
 
+		private static ClassFile _lookFile;
+
 		private static Look LookFor(ClassDef c)
 		{
 			if (c == null) return null;
+			if (_lookFile != DataStore.Classes) { _lookFile = DataStore.Classes; Looks.Clear(); } // classes.yml reloaded
 			if (Looks.TryGetValue(c.Id, out Look cached)) return cached;
 			if (ObjectDB.instance == null || ObjectDB.instance.m_items.Count == 0) return null;
 			TrainerDef t = c.Trainer ?? new TrainerDef();

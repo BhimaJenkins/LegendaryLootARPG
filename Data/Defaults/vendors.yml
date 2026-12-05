@@ -27,7 +27,7 @@ silverPerGold: 10
 confirmTiers: [Legendary, Unique]
 
 # --- Buying (used by the vendor shops) ---
-# Buy multiplier by the biome of the last boss you defeated.
+# Buy multiplier by the biome the shops sell from (one past the last boss you defeated; Meadows before any).
 biomeBuyMultiplier: [1, 1.5, 2.5, 4, 6, 8, 11, 15]
 
 # --- Vendor shops ---
@@ -65,8 +65,9 @@ typeNames:
   Trinket: Trinket
   Utility: Belt or charm
 
-# Shop gear comes from the biome of the last boss you defeated (Meadows before any), or lower if a type has
-# nothing there yet. Types only found in later biomes aren't offered until you get there.
+# Shop gear comes from the biome you're working through: one past the last boss you defeated (Meadows before any,
+# Mountains once Bonemass is down), or lower if a type has nothing there. Its gear sells before you've found its
+# materials; lower biomes only sell what you've discovered.
 bossKeys:
   defeated_eikthyr: Meadows
   defeated_gdking: BlackForest
@@ -78,7 +79,7 @@ bossKeys:
 
 # Prices (all x the buy multiplier). Tier prices use tierSellPrice above.
 chosenTierPrice: 4          # random item of a tier, of today's item type: 4 x tier price
-mysteryPrice: 40            # mystery item (once a day): any type, tier odds from the boss biome (loot.yml tierOdds)
+mysteryPrice: 40            # mystery item (once a day): any type, tier odds from the shop's biome (loot.yml tierOdds)
 mysteryUniqueChance: 10     # percent (the mystery item is once a day)
 legendaryUniqueChance: 10   # percent chance a bought Legendary (random, of today's type) is a Unique instead. Flat: Unique
                             # Find on gear doesn't raise it. Daily specials are shown as they are, so they never change.

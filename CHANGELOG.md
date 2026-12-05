@@ -4,6 +4,9 @@
 https://github.com/BhimaJenkins/LegendaryLootARPG/blob/main/OLD_CHANGELOG.md)
 
 ## 0.0.68
+- Vendors sell gear from the biome you're in now: one past the last boss you beat (Meadows before any boss, Mountains
+  once Bonemass is down, Plains once Moder is down). Before, they sold the beaten boss's biome. That biome's gear is
+  for sale before you've found its materials, and prices and tier odds follow it.
 - Class system, first part (off by default: turn on 6 - Classes / Enabled in the configuration manager to test it):
   - Warrior, Mage, Hunter and Rogue, each with starting skill bonuses (added like +skill gear, past 100 too) and
     health, stamina or Eitr. Only your current class counts; each class keeps its own level and XP.

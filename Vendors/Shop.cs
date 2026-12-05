@@ -13,11 +13,11 @@ namespace LegendaryLoot.Vendors
 	/// <summary>
 	/// Gear for sale at Haldor, Hildir and the Bog Witch (vendors.yml), shown at the top of their normal shop list:
 	///  - daily specials: pre-rolled items you can inspect, the same for everyone, new every in-game day
-	///  - a mystery item, once a day (any type, tier odds from the boss biome, small Unique chance)
+	///  - a mystery item, once a day (any type, tier odds from the shop's biome, small Unique chance)
 	///  - a random item of each tier, all of today's item type (e.g. Rare Sword ... Legendary Sword)
 	///  - the Unique gamble of today's type (once the Ashlands boss is down)
-	/// The Reroll button under the shop swaps today's item type for a growing price. Gear comes from the biome of the
-	/// last boss you defeated. The entries are vanilla trade items with no prefab (like Hildir's key items), so the shop
+	/// The Reroll button under the shop swaps today's item type for a growing price. Gear comes from the biome you are in
+	/// now (one past your last boss). The entries are vanilla trade items with no prefab (like Hildir's key items), so the shop
 	/// shows, selects and prices them itself; buying them is handled here.
 	/// </summary>
 	public static class Shop
@@ -67,7 +67,27 @@ namespace LegendaryLoot.Vendors
 			return step;
 		}
 
-		public static float BuyMultiplier() => VendorTables.AtStep(DataStore.Vendors.BiomeBuyMultiplier, BossStep());
+		/// <summary>
+		/// The biome vendors sell gear from: the one you're working through now, i.e. one past the last boss you beat
+		/// (Meadows before any boss; Mountains once Bonemass is down). Prices and tier odds follow it too.
+		/// </summary>
+		public static int GearStep()
+		{
+			bool any = false;
+			int step = 0;
+			Player p = Player.m_localPlayer;
+			foreach (KeyValuePair<string, string> kv in DataStore.Vendors.BossKeys)
+			{
+				bool done = (ZoneSystem.instance != null && ZoneSystem.instance.GetGlobalKey(kv.Key)) || (p != null && p.HaveUniqueKey(kv.Key));
+				if (!done) continue;
+				any = true;
+				step = Mathf.Max(step, DataStore.Loot.BiomeStep(kv.Value));
+			}
+			if (!any) return 0;
+			return Mathf.Min(step + 1, Mathf.Max(0, DataStore.Loot.BiomeOrder.Count - 1));
+		}
+
+		public static float BuyMultiplier() => VendorTables.AtStep(DataStore.Vendors.BiomeBuyMultiplier, GearStep());
 
 		public static bool GambleUnlocked() => BossStep() >= Math.Max(0, DataStore.Loot.BiomeStep(DataStore.Vendors.UniqueGambleFrom));
 
@@ -83,14 +103,17 @@ namespace LegendaryLoot.Vendors
 		}
 
 		/// <summary>
-		/// Items this shop can sell you: from your boss biome, and only ones whose recipe you've discovered (no
-		/// spears before you've picked up flint). A type with nothing there comes from the nearest lower biome that
-		/// has one you know; types you don't know yet aren't offered.
+		/// Items this shop can sell you: from the biome you're in now (GearStep, one past your last boss). Lower biomes
+		/// only sell items whose recipe you've discovered (no spears before you've picked up flint). A type with
+		/// nothing there comes from the nearest lower biome that has one.
 		/// </summary>
 		public static List<ItemPool.Entry> Pool(ShopDef shop, string type, int step)
 		{
 			var list = new List<ItemPool.Entry>();
-			for (int s = step; s >= 0 && list.Count == 0; s--) Collect(shop, type, s, list);
+			for (int s = step; s >= 0 && list.Count == 0; s--)
+				// Your current biome's gear sells before you've found its materials (its recipe isn't known yet);
+				// lower biomes, and the Meadows (no spears before flint), keep the known-recipe rule.
+				Collect(shop, type, s, list, knownOnly: s == 0 || s < GearStep());
 			return list;
 		}
 
@@ -140,7 +163,7 @@ namespace LegendaryLoot.Vendors
 		/// <summary>The types this shop has anything for right now (for the Type button).</summary>
 		public static List<string> Types(ShopDef shop)
 		{
-			int step = BossStep();
+			int step = GearStep();
 			var types = new List<string>();
 			foreach (string t in shop.Sells)
 				if (Pool(shop, t, step).Count > 0) types.Add(t);
@@ -195,7 +218,7 @@ namespace LegendaryLoot.Vendors
 		{
 			ShopDef shop = ShopOf(trader, out string shopKey);
 			if (shop == null || Player.m_localPlayer == null) return null;
-			int step = BossStep();
+			int step = GearStep();
 			string type = TodaysType(shop, shopKey, out _);
 			string key = $"{shopKey}|{step}|{Day}|{type}|{BoughtText()}|{DataStore.Vendors.GetHashCode()}|{Player.m_localPlayer.m_knownRecipes.Count}|{(int)MysteryWait(shopKey).TotalMinutes}";
 			if (trader == _for && key == _builtKey && _entries != null) return _entries;
@@ -220,7 +243,7 @@ namespace LegendaryLoot.Vendors
 			{
 				Sprite mysteryIcon = MysteryIcon ?? SampleIcon(shop, null, step);
 				TimeSpan wait = MysteryWait(shopKey);
-				string tip = $"A random {shop.Label} from {Biome(step)}, any type, with a small chance of one from the next biome up. Tier odds follow the last boss you defeated, with a " +
+				string tip = $"A random {shop.Label} from {Biome(step)}, any type, with a small chance of one from the next biome up. Tier odds follow that biome, with a " +
 				             $"{DataStore.Vendors.MysteryUniqueChance.ToString("0.#", CultureInfo.InvariantCulture)}% chance of a Unique.\n\n";
 				tip += wait > TimeSpan.Zero
 					? $"<color=#E06060>Sold out. Back in {(int)wait.TotalHours}h {wait.Minutes:00}m.</color>"
@@ -468,7 +491,7 @@ namespace LegendaryLoot.Vendors
 
 		private static LootRoller.Result Roll(Offer o, ShopDef shop, string shopKey)
 		{
-			int step = BossStep();
+			int step = GearStep();
 			string type = o.Kind == Kind.Mystery ? null : TodaysType(shop, shopKey, out _);
 			List<ItemPool.Entry> pool = Pool(shop, type, step);
 			switch (o.Kind)

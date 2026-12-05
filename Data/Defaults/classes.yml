@@ -59,7 +59,7 @@ classes:
       hair: Hair5
       beard: Beard5
       hairColor: [0.35, 0.18, 0.08]
-      gear: [HelmetFlametal, ArmorFlametal, ArmorFlametalLegs, BattleaxeCrystal]
+      gear: ["Flametal Helmet", "Flametal Breastplate", "Flametal Greaves", "Ashen Cape", BattleaxeCrystal]
       greeting: "Steel and nerve, that's all a Warrior needs. Well, and gold."
       talk: ["Keep your guard up!", "Strike first, strike hard.", "A good axe never lies."]
   - id: Mage

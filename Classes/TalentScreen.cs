@@ -138,6 +138,16 @@ namespace LegendaryLoot.Classes
 			private static bool Prefix() => !IsOpen;
 		}
 
+		/// <summary>
+		/// The inventory's own update also clears the Y press after seeing it (its open toggle), before the tree reads
+		/// it as Confirm. It has nothing to do while the tree is open, so it waits.
+		/// </summary>
+		[HarmonyPatch(typeof(InventoryGui), "Update")]
+		private static class Patch_InventoryWaits
+		{
+			private static bool Prefix() => !IsOpen;
+		}
+
 		/// <summary>The hotbar (D-pad: use, hide and switch items) stays still while the tree is open.</summary>
 		[HarmonyPatch(typeof(HotkeyBar), "Update")]
 		private static class Patch_Hotbar
@@ -225,7 +235,8 @@ namespace LegendaryLoot.Classes
 				RemoveSelected();
 				return;
 			}
-			if (ZInput.GetButtonDown("JoyButtonY") || Input.GetKeyDown(KeyCode.F))
+			// Y is the game's inventory button: some controller setups report it only under that name.
+			if (ZInput.GetButtonDown("JoyButtonY") || ZInput.GetButtonDown("JoyInventory") || Input.GetKeyDown(KeyCode.F))
 			{
 				Confirm();
 				return;

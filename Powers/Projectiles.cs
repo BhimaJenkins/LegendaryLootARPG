@@ -41,6 +41,7 @@ namespace LegendaryLoot.Powers
 			public float RainPercent;   // Rain of Arrows: start a rain where it lands
 			public bool Rained;
 			public Character LastPierced; // the creature the current hit is passing through
+			public bool ContinueAfter;    // an arrow or bolt with pierces left: a copy flies on after this hit
 		}
 
 		/// <summary>The tagged projectile whose hit is being dealt right now (null otherwise).</summary>
@@ -175,9 +176,22 @@ namespace LegendaryLoot.Powers
 				if (!tag.Hit.Add(c)) return false; // already went through this one
 				tag.LastPierced = c;
 				// Keeps flying until it has passed through 'max' creatures (so max 2 = 3 hits in all).
-				__instance.m_onlyStopOnTerrain = tag.PierceMax <= 0 || tag.Hit.Count <= tag.PierceMax;
-				tag.PassingThrough = __instance.m_onlyStopOnTerrain;
+				bool more = tag.PierceMax <= 0 || tag.Hit.Count <= tag.PierceMax;
 				tag.VelBefore = __instance.m_vel;
+				if (__instance.m_spawnItem == null)
+				{
+					// Arrows, bolts, staff shots: the game won't reliably let them fly through a creature (they lodge in
+					// it), so this one stops as usual and a copy carries on from the hit (see Postfix).
+					__instance.m_onlyStopOnTerrain = false;
+					tag.PassingThrough = false;
+					tag.ContinueAfter = more;
+				}
+				else
+				{
+					// Thrown weapons: the item must stay one item, so the spear itself flies on.
+					__instance.m_onlyStopOnTerrain = more;
+					tag.PassingThrough = more;
+				}
 				if (tag.Hit.Count > 1 && tag.PierceFalloff > 0f) __instance.m_damage.Modify(1f - tag.PierceFalloff / 100f);
 				if (tag.PierceStamina > 0f && __instance.m_owner is Player thrower && thrower == Player.m_localPlayer) thrower.AddStamina(tag.PierceStamina);
 				// Valheim drops a thrown weapon's item at whatever it hits, before checking whether the projectile
@@ -200,10 +214,12 @@ namespace LegendaryLoot.Powers
 					__instance.m_spawnItem = tag.HeldItem;
 					tag.HeldItem = null;
 				}
-				// Fallback: the game stopped the arrow on a creature even though it had pierces left (some arrows stick
-				// in what they hit). Send a fresh copy on from the hit point, ignoring the creatures already hit.
-				if (tag.Pierce && tag.LastPierced != null && __instance.m_didHit && (tag.PierceMax <= 0 || tag.Hit.Count <= tag.PierceMax))
+				// A piercing arrow with pierces left: a fresh copy flies on from the hit, skipping the creatures already hit.
+				if (tag.ContinueAfter)
+				{
+					tag.ContinueAfter = false;
 					Continue(__instance, tag, hitPoint);
+				}
 				tag.LastPierced = null;
 				if (tag.PassingThrough)
 				{
@@ -261,7 +277,7 @@ namespace LegendaryLoot.Powers
 			nt.PierceStamina = tag.PierceStamina;
 			nt.ForceCrit = tag.ForceCrit;
 			foreach (Character c in tag.Hit) nt.Hit.Add(c);
-			Plugin.Debug($"Pierce: the game stopped the arrow; sent a copy on ({tag.Hit.Count} hit so far).");
+			Plugin.Debug($"Pierce: a copy flies on ({tag.Hit.Count} hit so far, max {tag.PierceMax}).");
 		}
 
 		/// <summary>Damages every enemy of the owner within the radius, with a fireball explosion effect.</summary>

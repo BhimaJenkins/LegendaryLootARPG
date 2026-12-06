@@ -176,6 +176,7 @@ namespace LegendaryLoot.Classes
 			{
 				if (!ctx.Pierce) { ctx.Pierce = true; ctx.PierceMax = pierce; }
 				else if (ctx.PierceMax > 0) ctx.PierceMax += pierce; // 0 = gear already pierces without limit
+				Plugin.Debug($"Pierce: shot pierces {(ctx.PierceMax <= 0 ? "without limit" : ctx.PierceMax.ToString())}.");
 			}
 
 			int every = Mathf.RoundToInt(Stat("Volley"));
@@ -224,7 +225,7 @@ namespace LegendaryLoot.Classes
 				{
 					_deadeyeReady = true;
 					__instance.Message(MessageHud.MessageType.TopLeft, "Deadeye: your next shot will crit");
-					Vfx("vfx_archertarget_bullseye", __instance.GetCenterPoint(), Quaternion.identity, __instance.transform);
+					Vfx("vfx_archerytarget_bullseye", __instance.GetCenterPoint(), Quaternion.identity, __instance.transform);
 				}
 			}
 		}

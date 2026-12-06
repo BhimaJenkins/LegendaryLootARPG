@@ -67,6 +67,7 @@ namespace LegendaryLoot.Classes
 				ZDO z = ZDOMan.instance.GetZDO(attacker);
 				if (z == null || !z.GetBool(ZDOVars.s_tamed) || z.GetString(ZDOVars.s_follow) != p.GetPlayerName()) return;
 			}
+			else TalentEffects.Killed(pos); // Kill Rhythm
 			Share(p.GetPlayerID(), xp, pos, Plugin.GroupXpRange?.Value ?? 30f, null);
 		}
 

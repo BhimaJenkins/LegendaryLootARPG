@@ -28,14 +28,27 @@ namespace LegendaryLoot.Powers
 
 		private static readonly List<Marker> Pending = new List<Marker>();
 
-		public static float Chance(Player p) => Mathf.Min(MaxChance, BaseChance + PlayerStats.Get(p, "CritChance") + Buffs.Get("critChance"));
+		public static float Chance(Player p) => Mathf.Min(MaxChance, BaseChance + PlayerStats.Get(p, "CritChance") + Buffs.Get("critChance")
+			+ (WithClaws(p) ? PlayerStats.Get(p, "ClawsCritChance") : 0f));
 
-		public static float Multiplier(Player p) => Mathf.Min(MaxMultiplier, BaseMultiplier + (PlayerStats.Get(p, "CritDamage") + Buffs.Get("critDamage")) / 100f);
+		public static float Multiplier(Player p) => Mathf.Min(MaxMultiplier, BaseMultiplier + (PlayerStats.Get(p, "CritDamage") + Buffs.Get("critDamage")
+			+ (WithClaws(p) ? PlayerStats.Get(p, "ClawsCritDamage") : 0f)) / 100f);
+
+		/// <summary>Savage Claws (Hunter talent): knives, axes (one- or two-handed) and fists.</summary>
+		private static bool WithClaws(Player p)
+		{
+			ItemDrop.ItemData w = p != null ? p.GetCurrentWeapon() : null;
+			Skills.SkillType s = w != null ? w.m_shared.m_skillType : Skills.SkillType.Unarmed;
+			return s == Skills.SkillType.Knives || s == Skills.SkillType.Axes || s == Skills.SkillType.Unarmed;
+		}
 
 		public static void Roll(Player self, Character target, HitData hit, bool force)
 		{
 			if (IsSneakAttack(target, hit)) return;
-			if (!force && Random.value * 100f >= Chance(self)) return;
+			// Weak Spot (Hunter talent): extra chance against a staggered enemy.
+			float chance = Chance(self);
+			if (target != null && target.IsStaggering()) chance = Mathf.Min(MaxChance, chance + PlayerStats.Get(self, "StaggeredCritChance"));
+			if (!force && Random.value * 100f >= chance) return;
 			float mult = Multiplier(self);
 			hit.m_damage.Modify(mult);
 			// Stagger build-up = damage x stagger multiplier, so dividing the multiplier keeps stagger the same as a

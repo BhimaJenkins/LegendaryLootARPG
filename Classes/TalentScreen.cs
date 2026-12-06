@@ -613,7 +613,8 @@ namespace LegendaryLoot.Classes
 				else if (!ClassSystem.CanSpend(n.Id, out string why)) text += $"<color=#C08060>{why}</color>";
 				else text += "<color=#80C080>Press A / click to learn.</color>";
 			}
-			text += "\n<size=85%><color=#808080>(Talent effects arrive in a later build: for now this tracks your choices.)</color></size>";
+			if (!n.Active)
+				text += "\n<size=85%><color=#808080>Not active yet: this talent's effect arrives in a later build.</color></size>";
 			_info.text = text;
 		}
 

@@ -54,7 +54,7 @@ namespace LegendaryLoot.Powers
 			if (p == null) return 0f;
 			Skills.SkillType skill = WeaponSkill(p);
 			float mastery = IsRanged(skill) ? MasteryBonus(p, skill) : 0f;
-			return Mathf.Clamp(PlayerStats.Get(p, "QuickDraw") + AttackBonus(p) + mastery, -50f, MaxBonus);
+			return Mathf.Clamp(PlayerStats.Get(p, "QuickDraw") + Buffs.Get("drawSpeed") + AttackBonus(p) + mastery, -50f, MaxBonus);
 		}
 
 		private static float _lastSet = -1f;

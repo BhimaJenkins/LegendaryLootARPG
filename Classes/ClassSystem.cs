@@ -358,12 +358,14 @@ namespace LegendaryLoot.Classes
 		{
 			if (h == null || h != Player.m_localPlayer) return;
 			ClassDef c = Current;
-			if (c?.Stats == null) return;
-			foreach (KeyValuePair<string, float> kv in c.Stats)
-			{
-				totals.TryGetValue(kv.Key, out float v);
-				totals[kv.Key] = v + kv.Value;
-			}
+			if (c == null) return;
+			if (c.Stats != null)
+				foreach (KeyValuePair<string, float> kv in c.Stats)
+				{
+					totals.TryGetValue(kv.Key, out float v);
+					totals[kv.Key] = v + kv.Value;
+				}
+			TalentEffects.AddStats(totals); // learned talents
 		}
 
 		private static readonly Dictionary<string, Skills.SkillType> SkillNames = new Dictionary<string, Skills.SkillType>(StringComparer.OrdinalIgnoreCase);
@@ -373,14 +375,15 @@ namespace LegendaryLoot.Classes
 		{
 			if (p == null || p != Player.m_localPlayer) return 0f;
 			ClassDef c = Current;
-			if (c?.Skills == null || c.Skills.Count == 0) return 0f;
-			float bonus = 0f;
-			foreach (KeyValuePair<string, float> kv in c.Skills)
-				if (ParseSkill(kv.Key, out Skills.SkillType s) && s == skill) bonus += kv.Value;
+			if (c == null) return 0f;
+			float bonus = TalentEffects.SkillBonus(skill); // learned talents
+			if (c.Skills != null)
+				foreach (KeyValuePair<string, float> kv in c.Skills)
+					if (TryParseSkill(kv.Key, out Skills.SkillType s) && s == skill) bonus += kv.Value;
 			return bonus;
 		}
 
-		private static bool ParseSkill(string name, out Skills.SkillType skill)
+		internal static bool TryParseSkill(string name, out Skills.SkillType skill)
 		{
 			if (SkillNames.TryGetValue(name, out skill)) return true;
 			string n = name.Replace(" ", "").Replace("-", "");

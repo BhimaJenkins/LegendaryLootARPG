@@ -760,6 +760,25 @@ namespace LegendaryLoot.Data
 		public string Name = "";
 		/// <summary>The effect at 1, 2, 3 points (one entry for single-point nodes).</summary>
 		public List<string> Ranks = new List<string>();
+		/// <summary>
+		/// What the talent does, as stat keys (the same keys gear affixes use: CritChance, IncreaseHealth, QuickDraw...,
+		/// plus talent-only ones like RangedDamage) with one value per point: [1, 2, 3, 4, 5]. A single value is per
+		/// point (x the points spent). A talent with no stats and no skills isn't active yet.
+		/// </summary>
+		public Dictionary<string, List<float>> Stats;
+		/// <summary>Skill bonuses the same way: { Bows: [1, 2, 3, 4, 5] } (added on top of the skill, past 100 too).</summary>
+		public Dictionary<string, List<float>> Skills;
+
+		/// <summary>True when the talent has a working effect.</summary>
+		public bool Active => (Stats != null && Stats.Count > 0) || (Skills != null && Skills.Count > 0);
+
+		/// <summary>A per-point value list read at a rank: the rank's own entry, or (one entry) that value x the rank.</summary>
+		public static float At(List<float> values, int rank)
+		{
+			if (values == null || values.Count == 0 || rank <= 0) return 0f;
+			if (values.Count == 1) return values[0] * rank;
+			return values[Math.Min(rank, values.Count) - 1];
+		}
 
 		[YamlDotNet.Serialization.YamlIgnore] public TalentKind Kind;
 		[YamlDotNet.Serialization.YamlIgnore] public int Side = -1;     // 0 = A, 1 = B, -1 = root

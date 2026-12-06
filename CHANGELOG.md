@@ -3,6 +3,11 @@
 (Numbering restarted at 0.0.1 after 0.9.9. The history before the restart is in OLD_CHANGELOG.md on GitHub:
 https://github.com/BhimaJenkins/LegendaryLootARPG/blob/main/OLD_CHANGELOG.md)
 
+## 0.0.75
+- The class XP bar is half as tall (text and padding scaled to match) and 80% opaque, text included, so it sits
+  more quietly on screen. Two new client settings under 6 - Classes adjust it live: XP bar size (0.3 - 1.5; 1 = the
+  0.0.74 bar) and XP bar opacity (0.2 - 1).
+
 ## 0.0.74
 - New class XP bar (with 6 - Classes / Enabled on): along the very bottom of the screen and thicker, with your level
   in a box on its left, your class name (Spectral SC Bold) and your XP (Faculty Glyphic) inside the purple bar, and a

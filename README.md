@@ -84,7 +84,7 @@ trainers, talent trees and class abilities. It's **off by default**; turn on `6 
   full XP. Quests and won world events give XP too.
 - Each class adds skill levels (on top of your real skill, past 100 like +skill gear) and some health, stamina or Eitr.
 - Each class keeps its own level and XP; only your current class counts.
-- An XP bar at the bottom of the screen.
+- An XP bar at the bottom of the screen (its size and opacity are settings).
 - Class trainers in the hammer's Misc tab (free; any class you've played, or any with no class yet): become a class,
   train your next level for gold once its XP is banked, reset your talents, and sell gear.
 - Levels 1 to 60 (7 or 8 per biome), with 60 talent points by level 60 (one a level, two at level 2).

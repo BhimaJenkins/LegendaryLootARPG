@@ -14,7 +14,15 @@ namespace LegendaryLoot.Classes
 	public static class XpBar
 	{
 		// Reference 1920x1080 HUD units.
-		private const float Width = 820f, Height = 30f, Bottom = 4f, Border = 2f;
+		// K scales the bar's height, padding and text (1 = a 30-unit bar; 0.5 = half as tall), from the XP bar size
+		// setting. The XP bar opacity setting fades the whole bar, text included. Changing either rebuilds the bar.
+		private static float K = 0.5f;
+		private const float Width = 820f;
+		private static float Height => 30f * K;
+		private static float Bottom => 4f * K;
+		private static float Border => 2f * K;
+		private static float Pad => 14f * K;
+		private static float _builtSize = -1f;
 
 		private static GameObject _root, _arrows;
 		private static Image _fill;
@@ -54,7 +62,10 @@ namespace LegendaryLoot.Classes
 				if (_root != null && _root.activeSelf) _root.SetActive(false);
 				return;
 			}
-			if (_root == null) Build(hud);
+			float size = Mathf.Clamp(Plugin.XpBarSize?.Value ?? 0.5f, 0.3f, 1.5f);
+			if (_root != null && !Mathf.Approximately(size, _builtSize)) { Object.Destroy(_root); _root = null; }
+			if (_root == null) { K = size; _builtSize = size; Build(hud); }
+			_root.GetComponent<CanvasGroup>().alpha = Mathf.Clamp(Plugin.XpBarOpacity?.Value ?? 0.8f, 0.2f, 1f);
 			if (!_root.activeSelf) _root.SetActive(true);
 
 			Data.ClassDef c = ClassSystem.Current;
@@ -70,7 +81,7 @@ namespace LegendaryLoot.Classes
 			// The arrows: only with a level ready to train, bobbing gently.
 			if (_arrows.activeSelf != ready) _arrows.SetActive(ready);
 			if (ready)
-				((RectTransform)_arrows.transform).anchoredPosition = new Vector2(8f, 2f + 2.5f * Mathf.Sin(Time.time * 4f));
+				((RectTransform)_arrows.transform).anchoredPosition = new Vector2(8f * K, (2f + 2.5f * Mathf.Sin(Time.time * 4f)) * K);
 
 			bool gain = Time.time < _gainShownUntil;
 			_gainLabel.text = gain ? $"+{_gain:N0} XP" : "";
@@ -87,6 +98,7 @@ namespace LegendaryLoot.Classes
 			rt.pivot = new Vector2(0.5f, 0f);
 			rt.sizeDelta = new Vector2(Width, Height);
 			rt.anchoredPosition = new Vector2(0f, Bottom);
+			_root.AddComponent<CanvasGroup>().interactable = false;
 
 			Sprite worn = WornSprite(512, 32, 3.7f);
 			Sprite wornBox = WornSprite(32, 32, 9.1f);
@@ -109,12 +121,12 @@ namespace LegendaryLoot.Classes
 
 			// Text: the level (Faculty Glyphic, orange), the class name (Spectral SC Bold), the XP (Faculty Glyphic).
 			_level = Label("Level", _root.transform, Vector2.zero, new Vector2(0f, 1f), Vector2.zero, new Vector2(box, 0f),
-				FontRole.Value, 20f, TextAlignmentOptions.Center, LevelText);
-			_name = Label("Class", bar, Vector2.zero, Vector2.one, new Vector2(14f, 0f), new Vector2(-14f, 0f),
-				FontRole.Heading, 19f, TextAlignmentOptions.Left, new Color(0.96f, 0.93f, 0.88f));
+				FontRole.Value, 20f * K, TextAlignmentOptions.Center, LevelText);
+			_name = Label("Class", bar, Vector2.zero, Vector2.one, new Vector2(Pad, 0f), new Vector2(-Pad, 0f),
+				FontRole.Heading, 19f * K, TextAlignmentOptions.Left, new Color(0.96f, 0.93f, 0.88f));
 			_name.fontStyle |= FontStyles.SmallCaps;
-			_xp = Label("Xp", bar, Vector2.zero, Vector2.one, new Vector2(14f, 0f), new Vector2(-14f, 0f),
-				FontRole.Value, 18f, TextAlignmentOptions.Right, new Color(0.96f, 0.93f, 0.88f));
+			_xp = Label("Xp", bar, Vector2.zero, Vector2.one, new Vector2(Pad, 0f), new Vector2(-Pad, 0f),
+				FontRole.Value, 18f * K, TextAlignmentOptions.Right, new Color(0.96f, 0.93f, 0.88f));
 
 			// The level-up arrows, just right of the bar.
 			_arrows = new GameObject("Arrows", typeof(RectTransform));
@@ -122,7 +134,7 @@ namespace LegendaryLoot.Classes
 			var art = (RectTransform)_arrows.transform;
 			art.anchorMin = art.anchorMax = new Vector2(1f, 0.5f);
 			art.pivot = new Vector2(0f, 0.5f);
-			art.sizeDelta = new Vector2(Height + 6f, Height + 6f);
+			art.sizeDelta = new Vector2(Height + 6f * K, Height + 6f * K);
 			var arrowImg = _arrows.AddComponent<Image>();
 			// levelup.png is finished art (gold, already textured): shown as it is, not tinted or weathered.
 			arrowImg.sprite = Weathering.LoadOverride("levelup.png", 0, quiet: true);
@@ -132,8 +144,8 @@ namespace LegendaryLoot.Classes
 			_arrows.SetActive(false);
 
 			// "+N XP" for a moment after a kill, past the arrows.
-			_gainLabel = Label("Gain", _root.transform, new Vector2(1f, 0f), new Vector2(1f, 1f), new Vector2(Height + 18f, 0f), new Vector2(Height + 160f, 0f),
-				FontRole.Value, 16f, TextAlignmentOptions.Left, new Color(0.62f, 0.88f, 1f));
+			_gainLabel = Label("Gain", _root.transform, new Vector2(1f, 0f), new Vector2(1f, 1f), new Vector2(Height + 18f * K, 0f), new Vector2(Height + 160f, 0f),
+				FontRole.Value, 16f * K, TextAlignmentOptions.Left, new Color(0.62f, 0.88f, 1f));
 		}
 
 		private static Image Img(string name, Transform parent, Vector2 aMin, Vector2 aMax, Vector2 oMin, Vector2 oMax, Sprite sprite, Color color)

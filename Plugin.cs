@@ -12,7 +12,7 @@ namespace LegendaryLoot
 	{
 		public const string ModGuid = "BhimaJenkins.LegendaryLootARPG";
 		public const string ModName = "Legendary Loot and ARPG";
-		public const string ModVersion = "0.0.74";
+		public const string ModVersion = "0.0.75";
 
 		public static Plugin Instance;
 		public static ManualLogSource Log;
@@ -55,6 +55,7 @@ namespace LegendaryLoot
 		public static ConfigEntry<int> LevelCap;
 		public static ConfigEntry<float> GroupXpRange;
 		public static ConfigEntry<bool> ShowXpBar;
+		public static ConfigEntry<float> XpBarSize, XpBarOpacity;
 		public static ConfigEntry<float> TrainingCostMultiplier;
 		public static ConfigEntry<float> RespecCostMultiplier;
 		public static ConfigEntry<KeyboardShortcut> TalentKey;
@@ -164,6 +165,12 @@ namespace LegendaryLoot
 				synced: false);
 			ShowXpBar = config("6 - Classes", "Show XP bar", true,
 				"Show your class, level and XP at the bottom of the screen.", synced: false);
+			XpBarSize = config("6 - Classes", "XP bar size", 0.5f,
+				new ConfigDescription("The XP bar's height and text size. 1 = a 30-unit bar; 0.5 = half that.", new AcceptableValueRange<float>(0.3f, 1.5f)),
+				synced: false);
+			XpBarOpacity = config("6 - Classes", "XP bar opacity", 0.8f,
+				new ConfigDescription("How solid the XP bar is, text included. 1 = fully solid.", new AcceptableValueRange<float>(0.2f, 1f)),
+				synced: false);
 
 			DataStore.Init(this);
 			SoundLibrary.Load(this, DropSound.File, DropSound.UniqueFile, Powers.RavenSound.File, "thrashersound.ogg", "windfurysound.ogg", "throatcuttersound.ogg", "mistcloaksound.ogg");

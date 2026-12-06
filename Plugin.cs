@@ -8,6 +8,7 @@ using ServerSync;
 namespace LegendaryLoot
 {
 	[BepInPlugin(ModGuid, ModName, ModVersion)]
+	[BepInDependency("Bhimas.KeenCombat", BepInDependency.DependencyFlags.SoftDependency)] // load after it, so the class ability can share its button
 	public class Plugin : BaseUnityPlugin
 	{
 		public const string ModGuid = "BhimaJenkins.LegendaryLootARPG";
@@ -58,7 +59,7 @@ namespace LegendaryLoot
 		public static ConfigEntry<float> XpBarSize, XpBarOpacity;
 		public static ConfigEntry<float> TrainingCostMultiplier;
 		public static ConfigEntry<float> RespecCostMultiplier;
-		public static ConfigEntry<KeyboardShortcut> TalentKey;
+		public static ConfigEntry<KeyboardShortcut> TalentKey, ClassAbilityKey;
 		public static ConfigEntry<string> TalentPadButton;
 
 		// Visuals
@@ -160,6 +161,9 @@ namespace LegendaryLoot
 					new AcceptableValueRange<float>(0f, 5f)));
 			TalentKey = config("6 - Classes", "Talent tree key", new KeyboardShortcut(UnityEngine.KeyCode.K),
 				"Opens your talent tree anywhere (keyboard).", synced: false);
+			ClassAbilityKey = config("6 - Classes", "Class ability key", new KeyboardShortcut(UnityEngine.KeyCode.Z),
+				"Uses your class ability when its resource is full (keyboard). On a controller it's the right trigger. Both go to the " +
+				"class ability first when it's ready, and otherwise to Keen Combat's weapon skill (same defaults on purpose).", synced: false);
 			TalentPadButton = config("6 - Classes", "Talent tree controller button", "JoyLStick",
 				"With the inventory open, this controller button opens your talent tree (Valheim's button names: JoyLStick, JoyRStick, JoyBack...).",
 				synced: false);

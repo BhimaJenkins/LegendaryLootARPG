@@ -25,7 +25,9 @@ namespace LegendaryLoot.Classes
 		private static float _builtSize = -1f;
 
 		private static GameObject _root, _arrows;
-		private static Image _fill;
+		private static Image _fill, _resFill;
+		private static GameObject _res;
+		private static TextMeshProUGUI _resName, _resValue;
 		private static TextMeshProUGUI _level, _name, _xp, _gainLabel;
 		private static float _gainShownUntil;
 		private static float _gain;
@@ -85,6 +87,26 @@ namespace LegendaryLoot.Classes
 
 			bool gain = Time.time < _gainShownUntil;
 			_gainLabel.text = gain ? $"+{_gain:N0} XP" : "";
+
+			// The class resource (Instinct...), just above: only once the class has an ability.
+			string res = ClassAbility.ResourceName, ability = ClassAbility.AbilityName;
+			bool showRes = res != null && ability != null;
+			if (_res.activeSelf != showRes) _res.SetActive(showRes);
+			if (showRes)
+			{
+				Color mid = TalentScreen.PaletteFor(c?.Id).Mid;
+				_resFill.color = mid;
+				_resFill.fillAmount = ClassAbility.Value / ClassAbility.Max;
+				_resName.text = res;
+				if (!ClassAbility.AbilityActive) _resValue.text = $"{ability}: not active yet";
+				else if (ClassAbility.Ready)
+				{
+					string key = ZInput.IsGamepadActive() ? "RT" : Plugin.ClassAbilityKey.Value.MainKey.ToString();
+					float pulse = 0.75f + 0.25f * Mathf.Sin(Time.time * 6f);
+					_resValue.text = $"<alpha=#{Mathf.RoundToInt(pulse * 255f):X2}>{ability} ready ({key})";
+				}
+				else _resValue.text = $"{ClassAbility.Value:0} / {ClassAbility.Max:0}";
+			}
 		}
 
 		// ---------- building ----------
@@ -144,6 +166,29 @@ namespace LegendaryLoot.Classes
 			_arrows.SetActive(false);
 
 			// "+N XP" for a moment after a kill, past the arrows.
+			// The class resource bar, a slimmer copy of the XP bar just above it (same width, from the bar's left edge).
+			float rh = Mathf.Max(6f, Height * 0.6f);
+			_res = new GameObject("Resource", typeof(RectTransform));
+			_res.transform.SetParent(_root.transform, false);
+			var rrt = (RectTransform)_res.transform;
+			rrt.anchorMin = new Vector2(0f, 1f);
+			rrt.anchorMax = new Vector2(1f, 1f);
+			rrt.pivot = new Vector2(0.5f, 0f);
+			rrt.offsetMin = new Vector2(box + Border, Border * 2f + 2f * K);
+			rrt.offsetMax = new Vector2(0f, Border * 2f + 2f * K + rh);
+			Img("Edge", _res.transform, Vector2.zero, Vector2.one, new Vector2(-Border, -Border), new Vector2(Border, Border), worn, Edge);
+			Transform rbar = Img("Track", _res.transform, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, worn, Track).transform;
+			_resFill = Img("Fill", rbar, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, worn, FillColor);
+			_resFill.type = Image.Type.Filled;
+			_resFill.fillMethod = Image.FillMethod.Horizontal;
+			_resFill.fillOrigin = (int)Image.OriginHorizontal.Left;
+			_resName = Label("Name", rbar, Vector2.zero, Vector2.one, new Vector2(Pad, 0f), new Vector2(-Pad, 0f),
+				FontRole.Heading, 15f * K, TextAlignmentOptions.Left, new Color(0.96f, 0.93f, 0.88f));
+			_resName.fontStyle |= FontStyles.SmallCaps;
+			_resValue = Label("Value", rbar, Vector2.zero, Vector2.one, new Vector2(Pad, 0f), new Vector2(-Pad, 0f),
+				FontRole.Value, 14f * K, TextAlignmentOptions.Right, new Color(0.96f, 0.93f, 0.88f));
+			_res.SetActive(false);
+
 			_gainLabel = Label("Gain", _root.transform, new Vector2(1f, 0f), new Vector2(1f, 1f), new Vector2(Height + 18f * K, 0f), new Vector2(Height + 160f, 0f),
 				FontRole.Value, 16f * K, TextAlignmentOptions.Left, new Color(0.62f, 0.88f, 1f));
 		}

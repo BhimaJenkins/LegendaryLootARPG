@@ -1,0 +1,229 @@
+using System;
+using System.Reflection;
+using HarmonyLib;
+using LegendaryLoot.Data;
+using LegendaryLoot.Powers;
+using UnityEngine;
+
+namespace LegendaryLoot.Classes
+{
+	/// <summary>
+	/// Class resources and abilities (phase 7). Each class fills a resource (0-100) by playing its way; when it's full,
+	/// the right trigger (controller) or the Class ability key (keyboard) spends it all on the class ability.
+	/// Which ability: the side whose first major passive you have; with both, the side with more points (a tie goes to
+	/// side A).
+	///
+	/// Sharing the button with Keen Combat: RT and Z are also Keen Combat's weapon skill. When the ability is ready,
+	/// the press goes to the ability, and Keen Combat (and the game's own attack on RT) doesn't see that press at all
+	/// until the button is let go. When it isn't ready, nothing here touches the button.
+	///
+	/// Done so far: the Hunter. Instinct fills from bow, crossbow and spear hits and perfect dodges, drains slowly out
+	/// of combat. Marksman ability: Hawkeye. Tamer ability (Call of the Wild) needs the pet.
+	/// </summary>
+	public static class ClassAbility
+	{
+		public const float Max = 100f;
+		public const float InstinctPerHit = 4f, InstinctPerDodge = 10f;
+		private const float DrainDelay = 6f, DrainPerSecond = 4f;
+
+		public const float HawkeyeSeconds = 10f;
+		public const int HawkeyePierce = 2; // enemies each shot passes through
+
+		public static float Value { get; private set; }
+		private static float _lastGain = -100f;
+		private static string _for; // the class the value belongs to
+
+		/// <summary>The resource's name for the current class, or null if the class has none (yet).</summary>
+		public static string ResourceName => Current() == "Hunter" ? "Instinct" : null;
+
+		/// <summary>The ability the current class has right now ("Hawkeye"), or null.</summary>
+		public static string AbilityName
+		{
+			get
+			{
+				if (Current() != "Hunter") return null;
+				int side = AbilitySide();
+				return side == 0 ? "Hawkeye" : side == 1 ? "Call of the Wild" : null;
+			}
+		}
+
+		/// <summary>True if the ability works in this build (Call of the Wild waits for pets).</summary>
+		public static bool AbilityActive => AbilityName == "Hawkeye";
+
+		public static bool Ready => AbilityActive && Value >= Max;
+
+		private static string Current()
+		{
+			ClassDef c = ClassSystem.Current;
+			return c?.Id;
+		}
+
+		/// <summary>0 = side A, 1 = side B, -1 = no ability yet (no first major).</summary>
+		private static int AbilitySide()
+		{
+			TalentTree tree = ClassSystem.Tree;
+			if (tree == null) return -1;
+			string p = ClassSystem.Current.Id.Substring(0, 1);
+			bool a = ClassSystem.Rank(p + "-AM1") > 0, b = ClassSystem.Rank(p + "-BM1") > 0;
+			if (a && b) return ClassSystem.SpentOnSide(1) > ClassSystem.SpentOnSide(0) ? 1 : 0;
+			return a ? 0 : b ? 1 : -1;
+		}
+
+		public static void Gain(float amount)
+		{
+			if (!ClassSystem.Enabled || ResourceName == null || AbilityName == null) return;
+			Sync();
+			Value = Mathf.Min(Max, Value + amount);
+			_lastGain = Time.time;
+		}
+
+		private static void Sync()
+		{
+			string c = Current();
+			if (c != _for) { _for = c; Value = 0f; }
+		}
+
+		// ---------- filling, draining, input ----------
+
+		[HarmonyPatch(typeof(Player), nameof(Player.RPC_HitWhileDodging))]
+		private static class Patch_Dodge
+		{
+			private static void Postfix(Player __instance)
+			{
+				if (__instance == Player.m_localPlayer) Gain(InstinctPerDodge);
+			}
+		}
+
+		/// <summary>Runs before everything else in the player's update (Keen Combat reads its button afterwards).</summary>
+		[HarmonyPatch(typeof(Player), nameof(Player.Update))]
+		private static class Patch_Tick
+		{
+			[HarmonyPriority(Priority.First)]
+			private static void Prefix(Player __instance)
+			{
+				if (__instance != Player.m_localPlayer) return;
+				try { Tick(__instance); }
+				catch (Exception e) { Plugin.Debug($"[Ability] {e.Message}"); }
+			}
+		}
+
+		/// <summary>True while a press that went to the ability is still held: Keen Combat and the attack don't see it.</summary>
+		public static bool Swallowing { get; private set; }
+		private static bool _rtWas, _keyWas;
+
+		private static void Tick(Player p)
+		{
+			Sync();
+			if (ResourceName == null) { Value = 0f; Swallowing = false; return; }
+			if (Value > 0f && Time.time - _lastGain > DrainDelay)
+				Value = Mathf.Max(0f, Value - DrainPerSecond * Time.deltaTime);
+
+			float rt = ReadRightTrigger();
+			bool rtHeld = rt > 0.5f;
+			bool keyHeld = Plugin.ClassAbilityKey != null && Plugin.ClassAbilityKey.Value.IsPressed();
+			bool rtDown = rtHeld && !_rtWas, keyDown = keyHeld && !_keyWas;
+			_rtWas = rtHeld;
+			_keyWas = keyHeld;
+
+			if (Swallowing)
+			{
+				if (!rtHeld && !keyHeld) Swallowing = false;
+				return;
+			}
+			if ((rtDown || keyDown) && Ready && CanUse(p))
+			{
+				Use(p);
+				Swallowing = true;
+			}
+		}
+
+		private static bool CanUse(Player p)
+		{
+			if (p.IsDead() || p.InPlaceMode() || TalentScreen.IsOpen) return false;
+			if (InventoryGui.IsVisible() || StoreGui.IsVisible() || Minimap.IsOpen() || Menu.IsVisible()) return false;
+			if (Chat.instance != null && Chat.instance.HasFocus()) return false;
+			if (global::Console.IsVisible() || TextInput.IsVisible() || Hud.IsPieceSelectionVisible()) return false;
+			return true;
+		}
+
+		private static void Use(Player p)
+		{
+			Value = 0f;
+			switch (AbilityName)
+			{
+				case "Hawkeye":
+					Buffs.Add("hawkeye", 1f, HawkeyeSeconds, 1);
+					Buffs.Add("drawSpeed", 50f, HawkeyeSeconds, 1);
+					Buffs.Add("spearSpeed", 25f, HawkeyeSeconds, 1);
+					p.Message(MessageHud.MessageType.Center, "Hawkeye!");
+					Spawn("vfx_archerytarget_bullseye", p);
+					break;
+			}
+		}
+
+		private static void Spawn(string name, Player p)
+		{
+			GameObject prefab = ZNetScene.instance != null ? ZNetScene.instance.GetPrefab(name) : null;
+			if (prefab == null) return;
+			GameObject go = UnityEngine.Object.Instantiate(prefab, p.GetCenterPoint(), Quaternion.identity);
+			go.transform.SetParent(p.transform, true);
+		}
+
+		// ---------- the right trigger: read the way Keen Combat reads it, if it's installed ----------
+
+		private static MethodInfo _keenRead;
+		private static bool _keenLooked;
+
+		private static float ReadRightTrigger()
+		{
+			if (!_keenLooked)
+			{
+				_keenLooked = true;
+				_keenRead = AccessTools.Method("KeenCombat.Plugin:ReadRightTrigger");
+			}
+			if (_keenRead != null)
+			{
+				try { return (float)_keenRead.Invoke(null, null); }
+				catch { _keenRead = null; }
+			}
+			try { return ZInput.GetJoyRTrigger(); }
+			catch { return 0f; }
+		}
+
+		// ---------- keeping the press away from Keen Combat and the attack ----------
+
+		/// <summary>Keen Combat's weapon skill input (its Player.Update postfix) skips the press the ability took.</summary>
+		[HarmonyPatch]
+		private static class Patch_KeenCombat
+		{
+			private static bool Prepare() => TargetMethod() != null;
+
+			private static MethodBase TargetMethod()
+			{
+				Type t = AccessTools.TypeByName("KeenCombat.Patches.AttackInputPatch");
+				return t != null ? AccessTools.Method(t, "Postfix") : null;
+			}
+
+			private static bool Prefix() => !Swallowing;
+		}
+
+		/// <summary>The game's attack on RT ("JoyAttack") doesn't see the press either.</summary>
+		[HarmonyPatch(typeof(ZInput), nameof(ZInput.GetButton))]
+		private static class Patch_Button
+		{
+			private static void Postfix(string name, ref bool __result)
+			{
+				if (__result && Swallowing && name == "JoyAttack") __result = false;
+			}
+		}
+
+		[HarmonyPatch(typeof(ZInput), nameof(ZInput.GetButtonDown))]
+		private static class Patch_ButtonDown
+		{
+			private static void Postfix(string name, ref bool __result)
+			{
+				if (__result && Swallowing && name == "JoyAttack") __result = false;
+			}
+		}
+	}
+}

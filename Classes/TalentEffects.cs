@@ -122,6 +122,7 @@ namespace LegendaryLoot.Classes
 						if (Marks.Count > 100) Marks.Clear();
 					}
 				}
+				if (IsRanged(hit.m_skill) || hit.m_skill == Skills.SkillType.Spears) ClassAbility.Gain(ClassAbility.InstinctPerHit); // Instinct
 				if (IsRanged(hit.m_skill))
 				{
 					pct += Stat("RangedDamage");
@@ -171,7 +172,7 @@ namespace LegendaryLoot.Classes
 		{
 			if (!ClassSystem.Enabled || attack?.m_weapon == null || !IsRanged(attack.m_weapon.m_shared.m_skillType)) return;
 
-			int pierce = Mathf.RoundToInt(Stat("PierceCount"));
+			int pierce = Mathf.RoundToInt(Stat("PierceCount")) + (Buffs.Has("hawkeye") ? ClassAbility.HawkeyePierce : 0);
 			if (pierce > 0)
 			{
 				if (!ctx.Pierce) { ctx.Pierce = true; ctx.PierceMax = pierce; }

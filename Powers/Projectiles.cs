@@ -40,6 +40,7 @@ namespace LegendaryLoot.Powers
 			public bool ForceCrit;      // Deadeye: this projectile's hits always crit
 			public float RainPercent;   // Rain of Arrows: start a rain where it lands
 			public bool Rained;
+			public Character LastPierced; // the creature the current hit is passing through
 		}
 
 		/// <summary>The tagged projectile whose hit is being dealt right now (null otherwise).</summary>
@@ -172,6 +173,7 @@ namespace LegendaryLoot.Powers
 				Character c = collider.GetComponentInParent<Character>();
 				if (c == null) return true;
 				if (!tag.Hit.Add(c)) return false; // already went through this one
+				tag.LastPierced = c;
 				// Keeps flying until it has passed through 'max' creatures (so max 2 = 3 hits in all).
 				__instance.m_onlyStopOnTerrain = tag.PierceMax <= 0 || tag.Hit.Count <= tag.PierceMax;
 				tag.PassingThrough = __instance.m_onlyStopOnTerrain;
@@ -198,6 +200,11 @@ namespace LegendaryLoot.Powers
 					__instance.m_spawnItem = tag.HeldItem;
 					tag.HeldItem = null;
 				}
+				// Fallback: the game stopped the arrow on a creature even though it had pierces left (some arrows stick
+				// in what they hit). Send a fresh copy on from the hit point, ignoring the creatures already hit.
+				if (tag.Pierce && tag.LastPierced != null && __instance.m_didHit && (tag.PierceMax <= 0 || tag.Hit.Count <= tag.PierceMax))
+					Continue(__instance, tag, hitPoint);
+				tag.LastPierced = null;
 				if (tag.PassingThrough)
 				{
 					// Some projectiles bounce off what they hit (reflected and slowed). Passing through, it should
@@ -232,6 +239,29 @@ namespace LegendaryLoot.Powers
 				d.Modify(tag.ExplosivePercent / 100f);
 				Explode(owner, hitPoint, tag.ExplosiveRadius, d, tag.Skill, 0.5f);
 			}
+		}
+
+		/// <summary>A piercing projectile that the game stopped: a copy flies on from the hit point with the same hit.</summary>
+		private static void Continue(Projectile p, Tag tag, Vector3 hitPoint)
+		{
+			if (!(p.m_owner is Player owner) || owner != Player.m_localPlayer || p.m_originalHitData == null) return;
+			Vector3 vel = tag.VelBefore.sqrMagnitude > 1f ? tag.VelBefore : p.m_vel;
+			if (vel.sqrMagnitude < 1f || ZNetScene.instance == null) return;
+			GameObject prefab = ZNetScene.instance.GetPrefab(Utils.GetPrefabName(p.gameObject));
+			if (prefab == null) return;
+			GameObject go = Object.Instantiate(prefab, hitPoint + vel.normalized * 0.25f, Quaternion.LookRotation(vel));
+			Projectile np = go.GetComponent<Projectile>();
+			if (np == null) { ZNetScene.instance.Destroy(go); return; }
+			np.Setup(owner, vel, p.m_hitNoise, p.m_originalHitData.Clone(), p.m_weapon, p.m_ammo);
+			np.m_onlyStopOnTerrain = true;
+			Tag nt = go.AddComponent<Tag>();
+			nt.Pierce = true;
+			nt.PierceMax = tag.PierceMax;
+			nt.PierceFalloff = tag.PierceFalloff;
+			nt.PierceStamina = tag.PierceStamina;
+			nt.ForceCrit = tag.ForceCrit;
+			foreach (Character c in tag.Hit) nt.Hit.Add(c);
+			Plugin.Debug($"Pierce: the game stopped the arrow; sent a copy on ({tag.Hit.Count} hit so far).");
 		}
 
 		/// <summary>Damages every enemy of the owner within the radius, with a fireball explosion effect.</summary>

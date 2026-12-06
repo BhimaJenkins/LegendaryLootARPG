@@ -24,7 +24,7 @@ namespace LegendaryLoot.Classes
 	///   PierceCount         arrows and bolts pass through this many enemies
 	///   MarkedPrey %        hits mark the enemy for 8 s; your hits on a marked enemy deal this much more
 	///   Volley N            every Nth shot fires 2 extra arrows in a spread
-	///   Deadeye             aim 1 s standing still: the next shot always crits
+	///   Deadeye             aim 2 s standing still: the next shot always crits
 	///   RainOfArrows %      every 30 s, a full-draw shot rains arrows where it lands (6 m, 3 s, this % of its damage)
 	/// Only the local player's own talents count (each player's game runs its own).
 	/// </summary>
@@ -117,7 +117,7 @@ namespace LegendaryLoot.Classes
 					if (Marks.TryGetValue(id, out float until) && Time.time < until) pct += marked;
 					if (IsRanged(hit.m_skill))
 					{
-						if (!Marks.ContainsKey(id) || Time.time >= Marks[id]) MarkFx(__instance);
+						MarkFx(__instance); // shows it, or restarts its timer
 						Marks[id] = Time.time + MarkSeconds;
 						if (Marks.Count > 100) Marks.Clear();
 					}
@@ -141,11 +141,11 @@ namespace LegendaryLoot.Classes
 		private const float MarkSeconds = 8f;
 		private static readonly Dictionary<ZDOID, float> Marks = new Dictionary<ZDOID, float>();
 
-		/// <summary>A small red flash on a newly marked enemy (your game only).</summary>
+		/// <summary>A red target reticle over a marked enemy's head while the mark lasts (your game only).</summary>
 		private static void MarkFx(Character c)
 		{
-			try { Fx.PlayVisual("fire", c.GetTopPoint(), 0.35f); }
-			catch { /* cosmetic */ }
+			try { MarkReticle.Show(c, MarkSeconds); }
+			catch (Exception e) { Plugin.Debug($"[Talents] mark reticle: {e.Message}"); }
 		}
 
 		// ---------- Volley, Deadeye, Rain of Arrows, Piercing Shots: set up as a bow or crossbow fires ----------
@@ -155,6 +155,16 @@ namespace LegendaryLoot.Classes
 		private static bool _deadeyeReady;
 		private static float _rainReadyAt;
 		private const float RainCooldown = 30f;
+		private const float DeadeyeAim = 2f; // seconds of standing still while aiming
+
+		/// <summary>Spawns one of the game's effect prefabs by name (optionally following a transform).</summary>
+		private static void Vfx(string name, Vector3 pos, Quaternion rot, Transform follow = null)
+		{
+			GameObject prefab = ZNetScene.instance != null ? ZNetScene.instance.GetPrefab(name) : null;
+			if (prefab == null) { Plugin.Debug($"[Talents] effect {name} not found"); return; }
+			GameObject go = UnityEngine.Object.Instantiate(prefab, pos, rot);
+			if (follow != null) go.transform.SetParent(follow, true);
+		}
 
 		/// <summary>Called as the local player fires (Projectiles.Patch_Fire), after the gear powers have had their say.</summary>
 		public static void OnShoot(PowerContext ctx, Attack attack)
@@ -174,6 +184,10 @@ namespace LegendaryLoot.Classes
 				_volleyCount = 0;
 				ctx.ExtraProjectiles += 2;
 				ctx.Spread = Mathf.Max(ctx.Spread, 12f);
+				// Three flashes at the bow: left, center, right.
+				attack.GetProjectileSpawnPoint(out Vector3 at, out Vector3 aim);
+				foreach (float angle in new[] { -12f, 0f, 12f })
+					Vfx("vfx_ashlandsbow_nature_fire", at, Quaternion.LookRotation(Quaternion.AngleAxis(angle, Vector3.up) * aim));
 			}
 
 			if (_deadeyeReady && Stat("Deadeye") > 0f) ctx.ShotCrit = true;
@@ -206,10 +220,11 @@ namespace LegendaryLoot.Classes
 				if (!still || (!bow && !crossbow)) { _aim = 0f; _deadeyeReady = false; return; }
 				if (!aiming) { _aim = 0f; return; }
 				_aim += Time.deltaTime;
-				if (!_deadeyeReady && _aim >= 1f)
+				if (!_deadeyeReady && _aim >= DeadeyeAim)
 				{
 					_deadeyeReady = true;
 					__instance.Message(MessageHud.MessageType.TopLeft, "Deadeye: your next shot will crit");
+					Vfx("vfx_archertarget_bullseye", __instance.GetCenterPoint(), Quaternion.identity, __instance.transform);
 				}
 			}
 		}

@@ -13,10 +13,12 @@ namespace LegendaryLoot.Classes
 	{
 		private const float Radius = 6f, Duration = 3f, Tick = 0.5f, Height = 18f, FallSpeed = 45f;
 		private const int ArrowsPerTick = 7;
+		public const string Sound = "rainofarrows.ogg"; // from the audio folder, played once for everyone nearby
 
 		public static void Start(Player owner, Vector3 point, HitData.DamageTypes shot, Skills.SkillType skill, float percent, GameObject arrow)
 		{
 			GameObject prefab = arrow != null && ZNetScene.instance != null ? ZNetScene.instance.GetPrefab(Utils.GetPrefabName(arrow)) : null;
+			Powers.RavenSound.Broadcast(Sound, point);
 			Plugin.Instance.StartCoroutine(Run(owner, point, shot, skill, percent, prefab));
 		}
 

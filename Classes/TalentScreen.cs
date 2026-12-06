@@ -128,6 +128,16 @@ namespace LegendaryLoot.Classes
 			return InventoryGui.instance.m_activeGroup == 1;
 		}
 
+		/// <summary>
+		/// The inventory can't open over the tree: on a controller Y is both the game's inventory button and the tree's
+		/// Confirm.
+		/// </summary>
+		[HarmonyPatch(typeof(InventoryGui), nameof(InventoryGui.Show))]
+		private static class Patch_NoInventory
+		{
+			private static bool Prefix() => !IsOpen;
+		}
+
 		/// <summary>The hotbar (D-pad: use, hide and switch items) stays still while the tree is open.</summary>
 		[HarmonyPatch(typeof(HotkeyBar), "Update")]
 		private static class Patch_Hotbar

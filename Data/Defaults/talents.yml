@@ -33,7 +33,7 @@ trees:
       - { id: H-A3b, name: "Weak Spot", ranks: ["+10% crit chance against staggered enemies"], stats: { StaggeredCritChance: [10] } }
       - { id: H-A3b1, ranks: ["+1% ranged damage", "+2% ranged damage", "+3% ranged damage", "+4% ranged damage", "+5% ranged damage"], stats: { RangedDamage: [1, 2, 3, 4, 5] } }
       - { id: H-A3b2, ranks: ["+1 Spears", "+2 Spears", "+3 Spears", "+4 Spears", "+5 Spears"], skills: { Spears: [1, 2, 3, 4, 5] } }
-      - { id: H-AM3, name: "Deadeye", ranks: ["Aim for 1 s while standing still: your next shot has a 100% Critical Strike Chance"], stats: { Deadeye: [1] } }
+      - { id: H-AM3, name: "Deadeye", ranks: ["Aim for 2 s while standing still: your next shot has a 100% Critical Strike Chance"], stats: { Deadeye: [1] } }
       - { id: H-A4a, name: "Long Shot", ranks: ["+1% damage for every 2 m to the target, up to +30%"], stats: { LongShot: [30] } }
       - { id: H-A4a1, ranks: ["+2 Bows and Crossbows", "+4 Bows and Crossbows", "+6 Bows and Crossbows", "+8 Bows and Crossbows", "+10 Bows and Crossbows"], skills: { Bows: [2, 4, 6, 8, 10], Crossbows: [2, 4, 6, 8, 10] } }
       - { id: H-A4a2, ranks: ["+0.6% Critical Strike Chance", "+1.2% Critical Strike Chance", "+1.8% Critical Strike Chance", "+2.4% Critical Strike Chance", "+3% Critical Strike Chance"], stats: { CritChance: [0.6, 1.2, 1.8, 2.4, 3] } }

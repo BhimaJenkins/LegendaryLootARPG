@@ -119,7 +119,7 @@ namespace LegendaryLoot.Vendors
 
 			var go = new GameObject("LLA_RerollPrice", typeof(RectTransform));
 			go.transform.SetParent(button.transform, false);
-			var text = go.AddComponent<TextMeshProUGUI>();
+			var text = UiText.Add(go, store.m_coinText != null ? store.m_coinText.font : null);
 			TMP_Text like = store.m_coinText;
 			if (like != null)
 			{

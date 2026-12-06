@@ -312,7 +312,14 @@ namespace LegendaryLoot.Powers
 				__instance.m_spawnItem = null;
 				// The game refuses to equip while you're mid-attack or mid-action, so keep trying for a moment.
 				Plugin.Instance.StartCoroutine(EquipWhenFree(owner, item));
-				Fx.Play("lightning", owner.GetCenterPoint(), 0.5f);
+				// Thunderstroke keeps its thunder; any other recall (the Recalling affix, the Spearman's Reach talent)
+				// shows the same flash with a whoosh instead.
+				if (tag != null && tag.Recall) Fx.Play("lightning", owner.GetCenterPoint(), 0.5f);
+				else
+				{
+					Fx.PlayVisual("lightning", owner.GetCenterPoint(), 0.5f);
+					Fx.Play("sfx_bomb_throw", owner.GetCenterPoint(), 1f);
+				}
 				Bolt.Draw(__instance.transform.position, owner.GetCenterPoint());
 			}
 		}
@@ -385,12 +392,28 @@ namespace LegendaryLoot.Powers
 					if (!Mathf.Approximately(scale, 1f)) go.transform.localScale *= scale;
 					return;
 				}
+				if (kind.StartsWith("sfx_")) { Plugin.Debug($"Sound '{kind}' not found."); return; } // no fire for a missing sound
 				Plugin.Debug($"Effect '{kind}' not found; using the fallback.");
 			}
 			EffectList list = Get(kind);
 			if (list == null) return;
 			try { list.Create(point, Quaternion.identity, null, scale); }
 			catch (System.Exception ex) { Plugin.Debug($"Effect '{kind}' failed: {ex.Message}"); }
+		}
+
+		/// <summary>An effect's visuals only: its sound prefabs (sfx_...) are left out.</summary>
+		public static void PlayVisual(string kind, Vector3 point, float scale)
+		{
+			EffectList list = Get(kind);
+			if (list?.m_effectPrefabs == null) return;
+			foreach (EffectList.EffectData e in list.m_effectPrefabs)
+			{
+				if (e == null || !e.m_enabled || e.m_prefab == null) continue;
+				if (e.m_prefab.name.StartsWith("sfx", System.StringComparison.OrdinalIgnoreCase)) continue;
+				if (e.m_prefab.GetComponentInChildren<ZSFX>() != null && e.m_prefab.GetComponentInChildren<ParticleSystem>() == null) continue;
+				GameObject go = Object.Instantiate(e.m_prefab, point, Quaternion.identity);
+				if (e.m_scale && !Mathf.Approximately(scale, 1f)) go.transform.localScale *= scale;
+			}
 		}
 
 		private static EffectList Get(string kind)

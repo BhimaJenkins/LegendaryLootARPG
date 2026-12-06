@@ -535,8 +535,8 @@ namespace LegendaryLoot.Classes
 			FontRole role = FontRole.Label)
 		{
 			RectTransform r = NewRect(name, parent, size, pos);
-			var t = r.gameObject.AddComponent<TextMeshProUGUI>();
 			TMP_FontAsset font = TooltipFonts.Get(role);
+			var t = UiText.Add(r.gameObject, font ?? _font);
 			if (font != null)
 			{
 				t.font = font;

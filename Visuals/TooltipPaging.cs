@@ -263,8 +263,7 @@ namespace LegendaryLoot
 					rt.pivot = new Vector2(1f, 0f);
 					rt.anchoredPosition = new Vector2(-TooltipPadding.Breathing - 10f, HintBottom);
 					rt.sizeDelta = new Vector2(240f, HintHeight);
-					var hint = go.AddComponent<TextMeshProUGUI>();
-					hint.font = text.font;
+					var hint = UiText.Add(go, text.font);
 					hint.fontSize = text.fontSize * 0.7f;
 					hint.alignment = TextAlignmentOptions.BottomRight;
 					hint.color = new Color(0.75f, 0.72f, 0.65f, 0.9f);

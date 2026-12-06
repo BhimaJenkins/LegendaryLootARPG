@@ -18,7 +18,7 @@ namespace LegendaryLoot.Classes
 	///   ClawsCritChance / ClawsCritDamage   crit with knives, axes or fists (Powers/Crits.cs)
 	///   ProjectileSpeed %   arrows and bolts fly faster     RangedStaminaUse %   less stamina for bows and crossbows
 	///   SpearThrowStamina % less stamina to throw a spear   KillRhythm           stamina back on a projectile kill
-	///   ArmorPercent %      more armor                      FoodDuration %       food lasts longer
+	///   ArmorPercent %      more armor                      FoodDuration %       food stays full for longer
 	///   ForagerYield %      more berries, mushrooms and thistle when you pick them
 	/// Only the local player's own talents count (each player's game runs its own).
 	/// </summary>
@@ -196,15 +196,25 @@ namespace LegendaryLoot.Classes
 			}
 		}
 
-		/// <summary>Food burns down slower: the food timer runs at 1 / (1 + bonus) speed.</summary>
-		[HarmonyPatch(typeof(Player), "UpdateFood")]
+		/// <summary>
+		/// Trail Rations: a food you eat starts with more time on it (its full burn time + the bonus). Food stays at full
+		/// strength until its time drops back to the normal burn time, so it's simply full for longer, and the
+		/// food's timer shows the extra time.
+		/// </summary>
+		[HarmonyPatch(typeof(Player), nameof(Player.EatFood))]
 		private static class Patch_Food
 		{
-			private static void Prefix(Player __instance, ref float dt)
+			private static void Postfix(Player __instance, ItemDrop.ItemData item, bool __result)
 			{
-				if (!IsLocal(__instance)) return;
+				if (!__result || !IsLocal(__instance) || item == null) return;
 				float pct = Stat("FoodDuration");
-				if (pct > 0f) dt /= 1f + pct / 100f;
+				if (pct <= 0f) return;
+				float burn = item.m_shared.m_foodBurnTime;
+				foreach (Player.Food f in __instance.m_foods)
+				{
+					if (f.m_item == null || f.m_item.m_shared.m_name != item.m_shared.m_name) continue;
+					if (f.m_time >= burn - 1f) f.m_time = burn * (1f + pct / 100f); // just eaten (or refreshed)
+				}
 			}
 		}
 
@@ -219,9 +229,12 @@ namespace LegendaryLoot.Classes
 		[HarmonyPatch(typeof(Pickable), nameof(Pickable.Interact))]
 		private static class Patch_Forage
 		{
-			private static void Prefix(Pickable __instance, Humanoid character, out bool __state)
+			private static readonly Dictionary<int, float> Recent = new Dictionary<int, float>();
+
+			private static void Prefix(Pickable __instance, Humanoid character, bool repeat, out bool __state)
 			{
-				__state = IsLocal(character) && __instance.m_nview != null && __instance.m_nview.IsValid() && __instance.m_enabled != 0
+				// Holding the button repeats the interact until the pick syncs: count one pick per plant.
+				__state = !repeat && IsLocal(character) && __instance.m_nview != null && __instance.m_nview.IsValid() && __instance.m_enabled != 0
 				          && !__instance.m_picked && __instance.m_itemPrefab != null && Forage.Contains(__instance.m_itemPrefab.name);
 				if (__state && __instance.m_tarPreventsPicking)
 				{
@@ -230,9 +243,15 @@ namespace LegendaryLoot.Classes
 				}
 			}
 
-			private static void Postfix(Pickable __instance, Humanoid character, bool __result, bool __state)
+			// The pick always goes ahead once the checks above pass (Interact's own return value only says whether
+			// to play the interact animation, so it's false for bushes).
+			private static void Postfix(Pickable __instance, Humanoid character, bool __state)
 			{
-				if (!__state || !__result) return;
+				if (!__state) return;
+				int id = __instance.GetInstanceID();
+				if (Recent.TryGetValue(id, out float when) && Time.time - when < 2f) return;
+				Recent[id] = Time.time;
+				if (Recent.Count > 200) Recent.Clear();
 				float pct = Stat("ForagerYield");
 				if (pct <= 0f) return;
 				float extra = Mathf.Max(1, __instance.m_amount) * pct / 100f;

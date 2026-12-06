@@ -143,8 +143,7 @@ namespace LegendaryLoot
 		{
 			var go = new GameObject(name, typeof(RectTransform));
 			go.transform.SetParent(parent, false);
-			var t = go.AddComponent<TextMeshProUGUI>();
-			t.font = source.font;
+			var t = UiText.Add(go, source.font);
 			t.fontSharedMaterial = source.fontSharedMaterial;
 			t.spriteAsset = source.spriteAsset;
 			t.fontSize = size;

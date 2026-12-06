@@ -26,8 +26,7 @@ namespace LegendaryLoot.Vendors
 
 			var go = new GameObject("LLA_ShopNote", typeof(RectTransform));
 			go.transform.SetParent(title.transform.parent, false);
-			var t = go.AddComponent<TextMeshProUGUI>();
-			t.font = title.font;
+			var t = UiText.Add(go, title.font);
 			t.fontSize = Mathf.Max(14f, title.fontSize * 0.42f);
 			t.fontStyle = FontStyles.Italic;
 			t.color = new Color(0.93f, 0.86f, 0.72f);

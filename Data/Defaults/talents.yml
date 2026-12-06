@@ -37,7 +37,7 @@ trees:
       - { id: H-A4a, name: "Long Shot", ranks: ["+1% damage for every 2 m to the target, up to +30%"], stats: { LongShot: [30] } }
       - { id: H-A4a1, ranks: ["+2 Bows and Crossbows", "+4 Bows and Crossbows", "+6 Bows and Crossbows", "+8 Bows and Crossbows", "+10 Bows and Crossbows"], skills: { Bows: [2, 4, 6, 8, 10], Crossbows: [2, 4, 6, 8, 10] } }
       - { id: H-A4a2, ranks: ["+0.6% Critical Strike Chance", "+1.2% Critical Strike Chance", "+1.8% Critical Strike Chance", "+2.4% Critical Strike Chance", "+3% Critical Strike Chance"], stats: { CritChance: [0.6, 1.2, 1.8, 2.4, 3] } }
-      - { id: H-A4b, name: "Kill Rhythm", ranks: ["Projectile kills refund 20 stamina and give +15% draw speed for 5 s"], stats: { KillRhythm: [20] } }
+      - { id: H-A4b, name: "Kill Rhythm", ranks: ["Projectile kills refund 10 stamina and give +15% draw speed for 5 s"], stats: { KillRhythm: [10] } }
       - { id: H-A4b1, ranks: ["+1% ranged damage", "+2% ranged damage", "+3% ranged damage", "+4% ranged damage", "+5% ranged damage"], stats: { RangedDamage: [1, 2, 3, 4, 5] } }
       - { id: H-A4b2, ranks: ["+2 Spears", "+4 Spears", "+6 Spears", "+8 Spears", "+10 Spears"], skills: { Spears: [2, 4, 6, 8, 10] } }
       - { id: H-AM4, name: "Rain of Arrows", ranks: ["Every 30 s, your next full-draw shot rains arrows on a 6 m area for 3 s (150% weapon damage)"] }

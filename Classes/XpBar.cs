@@ -174,10 +174,9 @@ namespace LegendaryLoot.Classes
 			r.anchorMax = aMax;
 			r.offsetMin = oMin;
 			r.offsetMax = oMax;
-			var t = go.AddComponent<TextMeshProUGUI>();
 			TMP_FontAsset font = TooltipFonts.Get(role);
-			if (font != null) t.font = font;
-			else
+			var t = UiText.Add(go, font);
+			if (font == null)
 			{
 				TMP_Text any = Hud.instance != null ? Hud.instance.m_rootObject.GetComponentInChildren<TMP_Text>(true) : null;
 				if (any != null) t.font = any.font;

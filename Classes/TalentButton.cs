@@ -152,8 +152,7 @@ namespace LegendaryLoot.Classes
 			trt.anchorMin = Vector2.zero;
 			trt.anchorMax = Vector2.one;
 			trt.offsetMin = trt.offsetMax = Vector2.zero;
-			_hint = text.AddComponent<TextMeshProUGUI>();
-			if (_points != null) _hint.font = _points.font;
+			_hint = UiText.Add(text, _points != null ? _points.font : null);
 			_hint.fontSize = 13f;
 			_hint.alignment = TextAlignmentOptions.Center;
 			_hint.color = new Color(0.95f, 0.9f, 0.8f);

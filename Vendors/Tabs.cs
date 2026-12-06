@@ -160,8 +160,7 @@ namespace LegendaryLoot.Vendors
 		{
 			var go = new GameObject(side < 0 ? "LLA_TabHintL" : "LLA_TabHintR", typeof(RectTransform));
 			go.transform.SetParent(title.transform.parent, false);
-			var t = go.AddComponent<TextMeshProUGUI>();
-			t.font = title.font;
+			var t = UiText.Add(go, title.font);
 			t.fontSize = title.fontSize * 0.5f;
 			t.color = new Color(0.9f, 0.85f, 0.75f);
 			t.alignment = TextAlignmentOptions.Center;

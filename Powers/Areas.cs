@@ -411,7 +411,16 @@ namespace LegendaryLoot.Powers
 				if (e == null || !e.m_enabled || e.m_prefab == null) continue;
 				if (e.m_prefab.name.StartsWith("sfx", System.StringComparison.OrdinalIgnoreCase)) continue;
 				if (e.m_prefab.GetComponentInChildren<ZSFX>() != null && e.m_prefab.GetComponentInChildren<ParticleSystem>() == null) continue;
-				GameObject go = Object.Instantiate(e.m_prefab, point, Quaternion.identity);
+				// Spawn it switched off, take out any sound it carries (the lightning flash has its thunder built in),
+				// then switch it on.
+				bool was = e.m_prefab.activeSelf;
+				e.m_prefab.SetActive(false);
+				GameObject go;
+				try { go = Object.Instantiate(e.m_prefab, point, Quaternion.identity); }
+				finally { e.m_prefab.SetActive(was); }
+				foreach (ZSFX z in go.GetComponentsInChildren<ZSFX>(true)) Object.DestroyImmediate(z);
+				foreach (AudioSource a in go.GetComponentsInChildren<AudioSource>(true)) Object.DestroyImmediate(a);
+				go.SetActive(true);
 				if (e.m_scale && !Mathf.Approximately(scale, 1f)) go.transform.localScale *= scale;
 			}
 		}

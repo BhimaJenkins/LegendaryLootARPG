@@ -20,6 +20,12 @@ namespace LegendaryLoot.Classes
 	///   SpearThrowStamina % less stamina to throw a spear   KillRhythm           stamina back on a projectile kill
 	///   ArmorPercent %      more armor                      FoodDuration %       food stays full for longer
 	///   ForagerYield %      more berries, mushrooms and thistle when you pick them
+	/// Hunter majors and Piercing Shots (bows and crossbows):
+	///   PierceCount         arrows and bolts pass through this many enemies
+	///   MarkedPrey %        hits mark the enemy for 8 s; your hits on a marked enemy deal this much more
+	///   Volley N            every Nth shot fires 2 extra arrows in a spread
+	///   Deadeye             aim 1 s standing still: the next shot always crits
+	///   RainOfArrows %      every 30 s, a full-draw shot rains arrows where it lands (6 m, 3 s, this % of its damage)
 	/// Only the local player's own talents count (each player's game runs its own).
 	/// </summary>
 	public static class TalentEffects
@@ -103,6 +109,19 @@ namespace LegendaryLoot.Classes
 				if (!ClassSystem.Enabled) return;
 
 				float pct = 0f;
+				// Marked Prey: more damage to an enemy your arrows marked (any of your hits); arrows renew the mark.
+				float marked = Stat("MarkedPrey");
+				if (marked > 0f)
+				{
+					ZDOID id = __instance.GetZDOID();
+					if (Marks.TryGetValue(id, out float until) && Time.time < until) pct += marked;
+					if (IsRanged(hit.m_skill))
+					{
+						if (!Marks.ContainsKey(id) || Time.time >= Marks[id]) MarkFx(__instance);
+						Marks[id] = Time.time + MarkSeconds;
+						if (Marks.Count > 100) Marks.Clear();
+					}
+				}
 				if (IsRanged(hit.m_skill))
 				{
 					pct += Stat("RangedDamage");
@@ -114,6 +133,84 @@ namespace LegendaryLoot.Classes
 				}
 				else if (hit.m_skill == Skills.SkillType.Spears) pct += Stat("SpearDamage");
 				if (pct > 0f) hit.m_damage.Modify(1f + pct / 100f);
+			}
+		}
+
+		// ---------- Marked Prey ----------
+
+		private const float MarkSeconds = 8f;
+		private static readonly Dictionary<ZDOID, float> Marks = new Dictionary<ZDOID, float>();
+
+		/// <summary>A small red flash on a newly marked enemy (your game only).</summary>
+		private static void MarkFx(Character c)
+		{
+			try { Fx.PlayVisual("fire", c.GetTopPoint(), 0.35f); }
+			catch { /* cosmetic */ }
+		}
+
+		// ---------- Volley, Deadeye, Rain of Arrows, Piercing Shots: set up as a bow or crossbow fires ----------
+
+		private static int _volleyCount;
+		private static float _aim;
+		private static bool _deadeyeReady;
+		private static float _rainReadyAt;
+		private const float RainCooldown = 30f;
+
+		/// <summary>Called as the local player fires (Projectiles.Patch_Fire), after the gear powers have had their say.</summary>
+		public static void OnShoot(PowerContext ctx, Attack attack)
+		{
+			if (!ClassSystem.Enabled || attack?.m_weapon == null || !IsRanged(attack.m_weapon.m_shared.m_skillType)) return;
+
+			int pierce = Mathf.RoundToInt(Stat("PierceCount"));
+			if (pierce > 0)
+			{
+				if (!ctx.Pierce) { ctx.Pierce = true; ctx.PierceMax = pierce; }
+				else if (ctx.PierceMax > 0) ctx.PierceMax += pierce; // 0 = gear already pierces without limit
+			}
+
+			int every = Mathf.RoundToInt(Stat("Volley"));
+			if (every > 0 && ++_volleyCount >= every)
+			{
+				_volleyCount = 0;
+				ctx.ExtraProjectiles += 2;
+				ctx.Spread = Mathf.Max(ctx.Spread, 12f);
+			}
+
+			if (_deadeyeReady && Stat("Deadeye") > 0f) ctx.ShotCrit = true;
+			_deadeyeReady = false;
+			_aim = 0f;
+
+			float rain = Stat("RainOfArrows");
+			bool fullDraw = !attack.m_bowDraw || attack.m_attackDrawPercentage >= 0.95f; // crossbows always count
+			if (rain > 0f && fullDraw && Time.time >= _rainReadyAt)
+			{
+				ctx.RainPercent = rain;
+				_rainReadyAt = Time.time + RainCooldown;
+			}
+		}
+
+		/// <summary>Deadeye: aiming (drawing a bow, or holding a crossbow) while standing still for 1 s readies a crit.</summary>
+		[HarmonyPatch(typeof(Player), nameof(Player.Update))]
+		private static class Patch_Aim
+		{
+			private static void Postfix(Player __instance)
+			{
+				if (!IsLocal(__instance) || !ClassSystem.Enabled || Stat("Deadeye") <= 0f) return;
+				ItemDrop.ItemData w = __instance.GetCurrentWeapon();
+				bool bow = w != null && w.m_shared.m_skillType == Skills.SkillType.Bows;
+				bool crossbow = w != null && w.m_shared.m_skillType == Skills.SkillType.Crossbows;
+				bool aiming = (bow && __instance.IsDrawingBow()) || (crossbow && !__instance.InAttack());
+				bool still = __instance.GetVelocity().magnitude < 0.5f;
+				// Moving, or not holding a bow or crossbow, loses it. Once ready it waits for the shot (releasing the
+				// draw fires a moment later, so not drawing doesn't cancel it).
+				if (!still || (!bow && !crossbow)) { _aim = 0f; _deadeyeReady = false; return; }
+				if (!aiming) { _aim = 0f; return; }
+				_aim += Time.deltaTime;
+				if (!_deadeyeReady && _aim >= 1f)
+				{
+					_deadeyeReady = true;
+					__instance.Message(MessageHud.MessageType.TopLeft, "Deadeye: your next shot will crit");
+				}
 			}
 		}
 

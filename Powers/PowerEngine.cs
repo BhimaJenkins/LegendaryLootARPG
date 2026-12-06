@@ -36,6 +36,8 @@ namespace LegendaryLoot.Powers
 		public float PierceStamina;     // pierce: stamina back for each creature hit
 		public int SplitCount;          // split: fragments on impact
 		public float SplitPercent;
+		public bool ShotCrit;           // every projectile of this volley crits (Deadeye talent)
+		public float RainPercent;       // where it lands, arrows rain down for this % of the shot's damage (Rain of Arrows talent)
 
 		// Where it happened (the target, or where a creature died), and whether the hit came from a thrown weapon.
 		public Vector3 Position;

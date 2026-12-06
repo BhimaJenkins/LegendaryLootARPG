@@ -37,6 +37,20 @@ namespace LegendaryLoot.Powers
 			public float SummonDuration = 20f;
 			public int SummonMax = 2;
 			public readonly HashSet<Character> Hit = new HashSet<Character>();
+			public bool ForceCrit;      // Deadeye: this projectile's hits always crit
+			public float RainPercent;   // Rain of Arrows: start a rain where it lands
+			public bool Rained;
+		}
+
+		/// <summary>The tagged projectile whose hit is being dealt right now (null otherwise).</summary>
+		public static Tag Current;
+
+		[HarmonyPatch(typeof(Projectile), nameof(Projectile.OnHit))]
+		private static class Patch_Current
+		{
+			[HarmonyPriority(Priority.First)]
+			private static void Prefix(Projectile __instance) => Current = __instance.GetComponent<Tag>();
+			private static void Finalizer() => Current = null;
 		}
 
 		// The volley being fired right now (set just before vanilla spawns its projectiles).
@@ -62,7 +76,9 @@ namespace LegendaryLoot.Powers
 
 				var ctx = new PowerContext { Self = self, Weapon = __instance.m_weapon, Attack = __instance };
 				PowerEngine.Run("onShoot", ctx);
-				if (ctx.ExtraProjectiles <= 0 && !ctx.Pierce && ctx.ExplosivePercent <= 0f && !ctx.Recall && ctx.SplitCount <= 0) return;
+				Classes.TalentEffects.OnShoot(ctx, __instance); // Hunter talents: pierce, Volley, Deadeye, Rain of Arrows
+				if (ctx.ExtraProjectiles <= 0 && !ctx.Pierce && ctx.ExplosivePercent <= 0f && !ctx.Recall && ctx.SplitCount <= 0
+				    && !ctx.ShotCrit && ctx.RainPercent <= 0f) return;
 
 				__state = new Saved
 				{
@@ -113,7 +129,15 @@ namespace LegendaryLoot.Powers
 					if (dir.sqrMagnitude > 0.001f) __instance.transform.rotation = Quaternion.LookRotation(dir);
 				}
 				Tag tag = null;
-				if (v.Pierce || v.ExplosivePercent > 0f || v.Recall || v.SplitCount > 0) tag = __instance.gameObject.AddComponent<Tag>();
+				if (v.Pierce || v.ExplosivePercent > 0f || v.Recall || v.SplitCount > 0 || v.ShotCrit || v.RainPercent > 0f)
+					tag = __instance.gameObject.AddComponent<Tag>();
+				if (v.ShotCrit) tag.ForceCrit = true;
+				if (v.RainPercent > 0f && i == (_shotCount - 1) / 2 && hitData != null)
+				{
+					tag.RainPercent = v.RainPercent; // only the middle arrow of a volley starts the rain
+					tag.Damage = hitData.m_damage;
+					tag.Skill = hitData.m_skill;
+				}
 				if (v.SplitCount > 0) { tag.SplitCount = v.SplitCount; tag.SplitPercent = v.SplitPercent; }
 				if (v.Recall) tag.Recall = true;
 				if (v.Pierce)
@@ -182,6 +206,11 @@ namespace LegendaryLoot.Powers
 					__instance.m_vel = tag.VelBefore;
 					__instance.m_didBounce = false;
 					if (tag.VelBefore.sqrMagnitude > 0.001f) __instance.transform.rotation = Quaternion.LookRotation(tag.VelBefore);
+				}
+				if (tag.RainPercent > 0f && !tag.Rained && __instance.m_owner is Player rainer && rainer == Player.m_localPlayer)
+				{
+					tag.Rained = true;
+					Classes.RainOfArrows.Start(rainer, hitPoint, tag.Damage, tag.Skill, tag.RainPercent, __instance.gameObject);
 				}
 				if (tag.SplitCount > 0 && !tag.Split)
 				{

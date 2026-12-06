@@ -59,7 +59,7 @@ namespace LegendaryLoot.Powers
 				}
 				if (bonus > 0f) hit.m_damage.Modify(1f + bonus);
 
-				Crits.Roll(self, __instance, hit, ctx.ForceCrit);
+				Crits.Roll(self, __instance, hit, ctx.ForceCrit || (Projectiles.Current != null && Projectiles.Current.ForceCrit));
 			}
 		}
 

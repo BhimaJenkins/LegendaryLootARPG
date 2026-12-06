@@ -28,6 +28,31 @@ namespace LegendaryLoot.Classes
 		private static string _treeFor;
 		private static string _selected;
 		private static string _message;
+
+		/// <summary>Points added on this screen but not confirmed yet (talent id: points). Closing throws them away.</summary>
+		private static readonly Dictionary<string, int> Pending = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+		private static bool _closeArmed; // B pressed once with unconfirmed points: the next press discards them
+		private static GameObject _confirm;
+		private static TextMeshProUGUI _confirmText;
+
+		/// <summary>Learned points plus the pending ones.</summary>
+		private static Dictionary<string, int> Plan()
+		{
+			Dictionary<string, int> plan = ClassSystem.Talents();
+			foreach (KeyValuePair<string, int> kv in Pending)
+			{
+				plan.TryGetValue(kv.Key, out int r);
+				plan[kv.Key] = r + kv.Value;
+			}
+			return plan;
+		}
+
+		private static int PendingTotal()
+		{
+			int sum = 0;
+			foreach (int v in Pending.Values) sum += v;
+			return sum;
+		}
 		private static float _openedAt;
 
 		public static bool IsOpen => _canvas != null && _canvas.activeSelf;
@@ -57,6 +82,8 @@ namespace LegendaryLoot.Classes
 			_canvas.SetActive(true);
 			_openedAt = Time.unscaledTime;
 			_message = null;
+			Pending.Clear();
+			_closeArmed = false;
 			if (_selected == null || !Views.ContainsKey(_selected)) _selected = ClassSystem.Current.Id[0] + "-R";
 			if (!Views.ContainsKey(_selected)) foreach (string k in Views.Keys) { _selected = k; break; }
 			Refresh();
@@ -65,6 +92,8 @@ namespace LegendaryLoot.Classes
 		public static void Close()
 		{
 			if (_canvas != null) _canvas.SetActive(false);
+			Pending.Clear();
+			_closeArmed = false;
 		}
 
 		/// <summary>Keys: the Talent tree key anywhere; the controller button with the inventory open.</summary>
@@ -163,10 +192,32 @@ namespace LegendaryLoot.Classes
 		{
 			if (Player.m_localPlayer == null || Player.m_localPlayer.IsDead() || ClassSystem.Tree == null) { Close(); return; }
 			if (Time.unscaledTime - _openedAt < 0.15f) return; // the key that opened it
-			if (Input.GetKeyDown(KeyCode.Escape) || ZInput.GetButtonDown("JoyButtonB") || Plugin.TalentKey.Value.IsDown()) { Close(); return; }
+			if (Input.GetKeyDown(KeyCode.Escape) || ZInput.GetButtonDown("JoyButtonB") || Plugin.TalentKey.Value.IsDown())
+			{
+				// Unconfirmed points: the first press warns, the second throws them away and closes.
+				if (Pending.Count > 0 && !_closeArmed)
+				{
+					_closeArmed = true;
+					_message = "You have unconfirmed points. Confirm them (Y / F), or press B / Esc again to discard them.";
+					Refresh();
+					return;
+				}
+				Close();
+				return;
+			}
 			if (ZInput.GetButtonDown("JoyButtonA") || Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter) || Input.GetKeyDown(KeyCode.Space))
 			{
-				SpendSelected();
+				AddSelected();
+				return;
+			}
+			if (ZInput.GetButtonDown("JoyButtonX") || Input.GetKeyDown(KeyCode.Backspace) || Input.GetKeyDown(KeyCode.Delete))
+			{
+				RemoveSelected();
+				return;
+			}
+			if (ZInput.GetButtonDown("JoyButtonY") || Input.GetKeyDown(KeyCode.F))
+			{
+				Confirm();
 				return;
 			}
 			Vector2 dir = Vector2.zero;
@@ -221,19 +272,60 @@ namespace LegendaryLoot.Classes
 			return null;
 		}
 
-		private static void SpendSelected()
+		/// <summary>Adds a point to the selected talent (not learned until Confirm).</summary>
+		private static void AddSelected()
 		{
 			if (_selected == null) return;
-			if (ClassSystem.Spend(_selected))
+			_closeArmed = false;
+			if (ClassSystem.CanAdd(Plan(), _selected, out string why))
 			{
+				Pending.TryGetValue(_selected, out int r);
+				Pending[_selected] = r + 1;
+				_message = null;
+			}
+			else _message = why;
+			Refresh();
+		}
+
+		/// <summary>Takes back one unconfirmed point from the selected talent, if nothing else added needs it.</summary>
+		private static void RemoveSelected()
+		{
+			if (_selected == null) return;
+			_closeArmed = false;
+			if (!Pending.TryGetValue(_selected, out int r) || r <= 0)
+			{
+				_message = ClassSystem.Rank(_selected) > 0
+					? "Learned points can only be taken back with a reset at your trainer."
+					: "No unconfirmed points here.";
+				Refresh();
+				return;
+			}
+			var test = new Dictionary<string, int>(Pending, StringComparer.OrdinalIgnoreCase);
+			if (r <= 1) test.Remove(_selected); else test[_selected] = r - 1;
+			if (!ClassSystem.TryPlan(test, out _, out string why))
+			{
+				_message = "Other points you added need this one. " + why;
+				Refresh();
+				return;
+			}
+			Pending.Clear();
+			foreach (KeyValuePair<string, int> kv in test) Pending[kv.Key] = kv.Value;
+			_message = null;
+			Refresh();
+		}
+
+		/// <summary>Learns every unconfirmed point.</summary>
+		private static void Confirm()
+		{
+			_closeArmed = false;
+			if (Pending.Count == 0) { _message = "Add some points first (A / click), then confirm them."; Refresh(); return; }
+			if (ClassSystem.Commit(Pending, out string why))
+			{
+				Pending.Clear();
 				_message = null;
 				Player.m_localPlayer?.m_skillLevelupEffects?.Create(Player.m_localPlayer.transform.position, Quaternion.identity);
 			}
-			else
-			{
-				ClassSystem.CanSpend(_selected, out string why);
-				_message = why;
-			}
+			else _message = why;
 			Refresh();
 		}
 
@@ -419,7 +511,26 @@ namespace LegendaryLoot.Classes
 			_info.enableWordWrapping = true;
 			var hint = Text("Hint", _panel, new Vector2(1500f, 24f), new Vector2(0f, -440f), 14f, TextAlignmentOptions.Center);
 			hint.color = new Color(0.6f, 0.58f, 0.55f);
-			hint.text = "Left stick / arrows: move     A / Enter / click: spend a point     B / Esc / K: close     Reset at your trainer";
+			hint.text = "Left stick / arrows: move     A / Enter / click: add a point     X / Backspace / right-click: remove     Y / F: confirm     B / Esc / K: close";
+
+			// The Confirm button, bottom right: shows while there are unconfirmed points.
+			RectTransform cr = NewRect("Confirm", _panel, new Vector2(210f, 46f), new Vector2(775f, -432f));
+			_confirm = cr.gameObject;
+			var cimg = _confirm.AddComponent<Image>();
+			cimg.sprite = UniqueStyle.Frame();
+			cimg.type = Image.Type.Sliced;
+			cimg.pixelsPerUnitMultiplier = 2.2f;
+			cimg.color = new Color(1f, 0.9f, 0.6f, 1f);
+			var cfill = NewRect("Fill", cr, new Vector2(196f, 32f), Vector2.zero).gameObject.AddComponent<Image>();
+			cfill.color = new Color(0.12f, 0.1f, 0.07f, 0.95f);
+			cfill.raycastTarget = false;
+			_confirmText = Text("Label", cr, new Vector2(200f, 40f), Vector2.zero, 18f, TextAlignmentOptions.Center, FontRole.Heading);
+			_confirmText.raycastTarget = false;
+			var ctrig = _confirm.AddComponent<EventTrigger>();
+			var cclick = new EventTrigger.Entry { eventID = EventTriggerType.PointerClick };
+			cclick.callback.AddListener(_ => Confirm());
+			ctrig.triggers.Add(cclick);
+			_confirm.SetActive(false);
 
 			// Lines first so the nodes draw over them.
 			foreach (TalentNode n in tree.Nodes)
@@ -502,7 +613,12 @@ namespace LegendaryLoot.Classes
 			enter.callback.AddListener(_ => { _selected = id; _message = null; Refresh(); });
 			trigger.triggers.Add(enter);
 			var click = new EventTrigger.Entry { eventID = EventTriggerType.PointerClick };
-			click.callback.AddListener(_ => { _selected = id; SpendSelected(); });
+			click.callback.AddListener(e =>
+			{
+				_selected = id;
+				if (e is PointerEventData pe && pe.button == PointerEventData.InputButton.Right) RemoveSelected();
+				else AddSelected();
+			});
 			trigger.triggers.Add(click);
 			return new NodeView { Node = n, Rect = frame, Ring = ring, Fill = fill, Glyph = glyph, Frame = frameImg, Count = count, Col = ColOf(n), Row = RowOf(n) };
 		}
@@ -563,15 +679,32 @@ namespace LegendaryLoot.Classes
 			if (c == null || tree == null || pr == null) { Close(); return; }
 
 			Palette pal = PaletteFor(c.Id);
-			_title.text = $"{c.Name} talents   <size=80%>Level {pr.Level}   <color=#FFD040>{ClassSystem.PointsLeft} points to spend</color></size>";
-			_sideA.text = $"{tree.SideName(0)}  <color=#A8A8A8>({ClassSystem.SpentOnSide(0)})</color>";
-			_sideB.text = $"{tree.SideName(1)}  <color=#A8A8A8>({ClassSystem.SpentOnSide(1)})</color>";
+			Dictionary<string, int> plan = Plan();
+			int pending = PendingTotal();
+			int left = Mathf.Max(0, ClassSystem.TalentPoints(pr.Level) - ClassSystem.SpentPoints() - pending);
+			_title.text = $"{c.Name} talents   <size=80%>Level {pr.Level}   <color=#FFD040>{left} points to spend</color>"
+			              + (pending > 0 ? $"   <color=#FFFFFF>{pending} to confirm</color>" : "") + "</size>";
+			_sideA.text = $"{tree.SideName(0)}  <color=#A8A8A8>({ClassSystem.SideIn(plan, 0)})</color>";
+			_sideB.text = $"{tree.SideName(1)}  <color=#A8A8A8>({ClassSystem.SideIn(plan, 1)})</color>";
+			if (_confirm != null)
+			{
+				if (_confirm.activeSelf != pending > 0) _confirm.SetActive(pending > 0);
+				_confirmText.text = $"Confirm {pending}  <size=75%><color=#C8C0B0>(Y / F)</color></size>";
+			}
 
 			foreach (NodeView v in Views.Values)
 			{
-				int rank = ClassSystem.Rank(v.Node.Id);
-				bool can = ClassSystem.CanSpend(v.Node.Id, out _);
-				if (rank > 0)
+				int learned = ClassSystem.Rank(v.Node.Id);
+				int rank = ClassSystem.RankIn(plan, v.Node.Id);
+				bool can = ClassSystem.CanAdd(plan, v.Node.Id, out _);
+				if (rank > learned)
+				{
+					// Added but not confirmed: bright ring and icon over the dark fill.
+					v.Ring.color = Color.Lerp(pal.Light, Color.white, 0.4f);
+					v.Fill.color = v.Node.Kind == TalentKind.Minor && learned > 0 ? pal.Mid : pal.Dark;
+					if (v.Glyph != null) v.Glyph.color = Color.white;
+				}
+				else if (rank > 0)
 				{
 					// Learned: the class's colors. A minor with some points has the class ring; a full one is filled.
 					bool full = rank >= v.Node.MaxRank;
@@ -585,19 +718,20 @@ namespace LegendaryLoot.Classes
 					v.Fill.color = can ? OpenFill : LockedFill;
 					if (v.Glyph != null) v.Glyph.color = can ? OpenGlyph : LockedGlyph;
 				}
-				v.Count.text = v.Node.MaxRank > 1 ? $"{rank}/{v.Node.MaxRank}" : "";
+				v.Count.text = v.Node.MaxRank <= 1 ? "" : rank > learned ? $"<color=#FFD040>{rank}</color>/{v.Node.MaxRank}" : $"{rank}/{v.Node.MaxRank}";
 				bool sel = string.Equals(v.Node.Id, _selected, StringComparison.OrdinalIgnoreCase);
 				v.Frame.color = sel ? new Color(1f, 1f, 1f, 0.9f) : new Color(0f, 0f, 0f, 0f);
 			}
 			foreach (GameObject line in Lines)
 			{
 				string id = line.name.Substring("Line_".Length);
-				line.GetComponent<Image>().color = ClassSystem.Rank(id) > 0 ? pal.Mid : LineOff;
+				line.GetComponent<Image>().color = ClassSystem.RankIn(plan, id) > 0 ? pal.Mid : LineOff;
 			}
 
 			TalentNode n = tree.Get(_selected);
 			if (n == null) { _info.text = ""; return; }
-			int r = ClassSystem.Rank(n.Id);
+			int r = ClassSystem.RankIn(plan, n.Id);
+			int had = ClassSystem.Rank(n.Id);
 			string kind = n.Kind == TalentKind.Major ? "Major passive" : n.Kind == TalentKind.ClassBonus ? "Class bonus" : n.Kind == TalentKind.Root ? "Class passive" : "Minor bonus";
 			string where = n.Side >= 0 ? $" ({tree.SideName(n.Side)})" : "";
 			string text = $"<size=125%>{TooltipFonts.Wrap(FontRole.Heading, n.Title)}</size>   <color=#A8A8A8>{kind}{where}{(n.MaxRank > 1 ? $", {r}/{n.MaxRank} points" : "")}</color>\n";
@@ -610,9 +744,11 @@ namespace LegendaryLoot.Classes
 			if (r < n.MaxRank && n.Kind != TalentKind.Root)
 			{
 				if (_message != null) text += $"<color=#E06060>{_message}</color>";
-				else if (!ClassSystem.CanSpend(n.Id, out string why)) text += $"<color=#C08060>{why}</color>";
-				else text += "<color=#80C080>Press A / click to learn.</color>";
+				else if (!ClassSystem.CanAdd(plan, n.Id, out string why)) text += $"<color=#C08060>{why}</color>";
+				else text += "<color=#80C080>A / click: add a point.</color>";
 			}
+			else if (_message != null) text += $"<color=#E06060>{_message}</color>";
+			if (r > had) text += $"\n<color=#FFD040>{r - had} unconfirmed here.</color> <color=#A8A8A8>X / right-click: remove one.   Y / F: confirm all.</color>";
 			if (!n.Active)
 				text += "\n<size=85%><color=#808080>Not active yet: this talent's effect arrives in a later build.</color></size>";
 			_info.text = text;

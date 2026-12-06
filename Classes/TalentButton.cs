@@ -16,7 +16,7 @@ namespace LegendaryLoot.Classes
 	public static class TalentButton
 	{
 		private static GameObject _root;
-		private static Image _icon;
+		private static Image _icon, _outline;
 		private static TMP_Text _points, _hint;
 		private static string _iconFor;
 		private static bool _failed; // the inventory didn't look as expected: don't keep trying
@@ -49,8 +49,25 @@ namespace LegendaryLoot.Classes
 				TalentNode root = null;
 				foreach (TalentNode n in ClassSystem.Tree.Nodes) if (n.Kind == TalentKind.Root) { root = n; break; }
 				Sprite sp = root != null ? TalentScreen.IconFor(root) : null;
-				if (_icon != null && sp != null) { _icon.sprite = sp; _icon.preserveAspect = true; }
-				if (_icon != null) _icon.color = TalentScreen.PaletteFor(c.Id).Mid;
+				// Grey like the armor and weight icons, with an outline in the class's color behind it.
+				if (_icon != null && sp != null)
+				{
+					_icon.sprite = sp;
+					_icon.preserveAspect = true;
+					_icon.color = new Color(0.72f, 0.72f, 0.74f, 1f);
+					if (_outline == null)
+					{
+						_outline = UnityEngine.Object.Instantiate(_icon.gameObject, _icon.transform.parent).GetComponent<Image>();
+						_outline.name = "ClassOutline";
+						foreach (Transform child in _outline.transform) UnityEngine.Object.Destroy(child.gameObject);
+						_outline.transform.SetSiblingIndex(_icon.transform.GetSiblingIndex());
+						_outline.raycastTarget = false;
+					}
+					_outline.sprite = Outline(sp);
+					_outline.preserveAspect = true;
+					_outline.color = TalentScreen.PaletteFor(c.Id).Mid;
+					_outline.enabled = _outline.sprite != null; // no outline rather than a solid square
+				}
 			}
 			int left = ClassSystem.PointsLeft;
 			if (_points != null) _points.text = left > 0 ? $"<color=#FFD040>{left}</color>" : "0";
@@ -59,6 +76,47 @@ namespace LegendaryLoot.Classes
 				bool pad = ZInput.IsGamepadActive() && !string.IsNullOrEmpty(Plugin.TalentPadButton.Value);
 				string key = pad ? PadName(Plugin.TalentPadButton.Value) : Plugin.TalentKey.Value.MainKey.ToString();
 				if (_hint.text != key) _hint.text = key;
+			}
+		}
+
+		/// <summary>
+		/// The icon's shape grown outward by a few pixels (white; tinted by the class color): drawn behind the grey icon
+		/// it shows as an outline around it.
+		/// </summary>
+		private static Sprite Outline(Sprite src)
+		{
+			try
+			{
+				Texture2D t = src.texture;
+				int w = t.width, h = t.height, r = Mathf.Max(2, Mathf.RoundToInt(w / 20f));
+				Color[] px = t.GetPixels();
+				var a = new float[w * h];
+				for (int i = 0; i < a.Length; i++) a[i] = px[i].a;
+				var output = new Color[w * h];
+				for (int y = 0; y < h; y++)
+				for (int x = 0; x < w; x++)
+				{
+					float best = 0f;
+					for (int dy = -r; dy <= r && best < 1f; dy++)
+					for (int dx = -r; dx <= r; dx++)
+					{
+						if (dx * dx + dy * dy > r * r) continue;
+						int xx = x + dx, yy = y + dy;
+						if (xx < 0 || yy < 0 || xx >= w || yy >= h) continue;
+						float v = a[yy * w + xx];
+						if (v > best) best = v;
+					}
+					output[y * w + x] = new Color(1f, 1f, 1f, best);
+				}
+				var tex = new Texture2D(w, h, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
+				tex.SetPixels(output);
+				tex.Apply();
+				return Sprite.Create(tex, new Rect(0, 0, w, h), new Vector2(0.5f, 0.5f));
+			}
+			catch (Exception e)
+			{
+				Plugin.Debug($"[Talents] outline: {e.Message}");
+				return null;
 			}
 		}
 
@@ -90,6 +148,9 @@ namespace LegendaryLoot.Classes
 			_root = UnityEngine.Object.Instantiate(armor.gameObject, armor.parent);
 			_root.name = "LLA_TalentButton";
 			var rt = (RectTransform)_root.transform;
+			// Same layer as the armor tab (just after it), so it slides out from under the inventory panel like the
+			// armor and weight tabs do, instead of sitting on top of it.
+			rt.SetSiblingIndex(armor.GetSiblingIndex() + 1);
 
 			// Under the weight readout (armor, weight, talents down the side of the inventory), one weight-to-armor
 			// spacing further down. Worked out in world space, so the readouts' anchors don't matter.
@@ -98,8 +159,7 @@ namespace LegendaryLoot.Classes
 				? weight.position - armor.position
 				: new Vector3(0f, -armor.rect.height * 1.6f * armor.lossyScale.y, 0f);
 			rt.position = (weight != null && weight.position.y < armor.position.y ? weight.position : armor.position) + down;
-			// The weight readout may sit a little to the side of the armor one: line up under weight.
-			if (weight != null) rt.position = new Vector3(weight.position.x, rt.position.y, rt.position.z);
+			rt.position = new Vector3(armor.position.x, rt.position.y, rt.position.z); // a copy of the armor tab: line up with it
 
 			// The copy's number becomes your unspent points; its icon becomes your class's icon.
 			_points = null;

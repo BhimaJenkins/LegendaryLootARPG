@@ -348,6 +348,117 @@ namespace LegendaryLoot.Classes
 			return true;
 		}
 
+		// ---------- planning: points added on the talent screen before they're confirmed ----------
+
+		/// <summary>
+		/// Can one more point go into this talent, with the talents in plan (learned + not yet confirmed)? The same rules
+		/// as CanSpend, counted from the plan.
+		/// </summary>
+		public static bool CanAdd(Dictionary<string, int> plan, string id, out string why)
+		{
+			why = null;
+			TalentTree tree = Tree;
+			TalentNode n = tree?.Get(id);
+			if (n == null || Mine == null) { why = "Unknown talent."; return false; }
+			if (n.Kind == TalentKind.Root) { why = "Your class gives you this one."; return false; }
+			if (RankIn(plan, id) >= n.MaxRank) { why = "Fully learned."; return false; }
+			string parent = ChainParent(n);
+			if (parent != null && RankIn(plan, parent) <= 0)
+			{ why = $"Needs {tree.Get(parent)?.Title ?? "the talent above it"} first."; return false; }
+			int need = SidePointsFor(n);
+			if (need > 0)
+			{
+				int have = SideIn(plan, n.Side);
+				if (have < need) { why = $"Needs {need} points spent on {tree.SideName(n.Side)} (you have {have})."; return false; }
+			}
+			int used = 0;
+			foreach (int v in plan.Values) used += v;
+			if (used >= TalentPoints(Mine.Level)) { why = "No talent points left. Train a level at your trainer for more."; return false; }
+			return true;
+		}
+
+		public static int RankIn(Dictionary<string, int> plan, string id)
+		{
+			TalentNode n = Tree?.Get(id);
+			if (n != null && n.Kind == TalentKind.Root) return Mine != null ? 1 : 0;
+			return plan != null && plan.TryGetValue(id, out int r) ? r : 0;
+		}
+
+		public static int SideIn(Dictionary<string, int> plan, int side)
+		{
+			TalentTree tree = Tree;
+			if (tree == null || plan == null) return 0;
+			int sum = 0;
+			foreach (KeyValuePair<string, int> kv in plan)
+			{
+				TalentNode n = tree.Get(kv.Key);
+				if (n != null && n.Side == side) sum += kv.Value;
+			}
+			return sum;
+		}
+
+		/// <summary>
+		/// The order points can always go in: per side, segment by segment: class bonus a, its minors, class bonus b,
+		/// its minors, the major. Every rule only looks at nodes earlier in this order.
+		/// </summary>
+		private static IEnumerable<TalentNode> ChainOrder(TalentTree tree)
+		{
+			for (int side = 0; side <= 1; side++)
+			for (int seg = 1; seg <= 4; seg++)
+			{
+				for (int pair = 0; pair <= 1; pair++)
+				{
+					string cid = ClassBonusOf(tree, side, seg, pair);
+					TalentNode c = cid != null ? tree.Get(cid) : null;
+					if (c == null) continue;
+					yield return c;
+					foreach (TalentNode m in tree.Nodes)
+						if (m.Kind == TalentKind.Minor && m.Side == side && m.Segment == seg && m.Pair == pair) yield return m;
+				}
+				foreach (TalentNode m in tree.Nodes)
+					if (m.Kind == TalentKind.Major && m.Side == side && m.Segment == seg) yield return m;
+			}
+		}
+
+		private static string ClassBonusOf(TalentTree tree, int side, int seg, int pair)
+		{
+			foreach (TalentNode n in tree.Nodes)
+				if (n.Kind == TalentKind.ClassBonus && n.Side == side && n.Segment == seg && n.Pair == pair) return n.Id;
+			return null;
+		}
+
+		/// <summary>
+		/// Puts the pending points on top of the learned ones, one at a time in chain order, checking every rule.
+		/// Fails (with the reason) if any point can't go in.
+		/// </summary>
+		public static bool TryPlan(Dictionary<string, int> pending, out Dictionary<string, int> result, out string why)
+		{
+			why = null;
+			result = Talents();
+			TalentTree tree = Tree;
+			if (tree == null) { why = "No talent tree."; return false; }
+			if (pending == null) return true;
+			foreach (TalentNode n in ChainOrder(tree))
+			{
+				if (!pending.TryGetValue(n.Id, out int add) || add <= 0) continue;
+				for (int i = 0; i < add; i++)
+				{
+					if (!CanAdd(result, n.Id, out why)) { why = $"{n.Title}: {why}"; return false; }
+					result.TryGetValue(n.Id, out int r);
+					result[n.Id] = r + 1;
+				}
+			}
+			return true;
+		}
+
+		/// <summary>Learns the pending points for real (the Confirm button on the talent screen).</summary>
+		public static bool Commit(Dictionary<string, int> pending, out string why)
+		{
+			if (!TryPlan(pending, out Dictionary<string, int> result, out why)) return false;
+			SetTalents(result);
+			return true;
+		}
+
 		/// <summary>Refunds every talent point of the current class.</summary>
 		public static void Respec() => SetTalents(new Dictionary<string, int>());
 

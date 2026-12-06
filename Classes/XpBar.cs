@@ -1,4 +1,5 @@
 using HarmonyLib;
+using LegendaryLoot.Visuals;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -6,21 +7,26 @@ using UnityEngine.UI;
 namespace LegendaryLoot.Classes
 {
 	/// <summary>
-	/// A thin XP bar at the bottom of the screen: "Warrior  Level 3  120 / 220 XP". Gold and pulsing when a level is
-	/// ready to train. Hidden with the HUD, with no class, when the class system is off, or with Show XP bar off.
+	/// The class XP bar along the bottom of the screen: a weathered bar with your level in a box on its left, your class
+	/// name (Spectral SC Bold) and "4,050 / 5,220 XP" (Faculty Glyphic) inside it, and three arrows on its right when a
+	/// level is ready to train. Hidden with the HUD, with no class, when the class system is off, or with Show XP bar off.
 	/// </summary>
 	public static class XpBar
 	{
-		private const float Width = 420f, Height = 8f;
-		private static GameObject _root;
-		private static RectTransform _fill;
-		private static Image _fillImage;
-		private static TextMeshProUGUI _label;
+		// Reference 1920x1080 HUD units.
+		private const float Width = 820f, Height = 30f, Bottom = 4f, Border = 2f;
+
+		private static GameObject _root, _arrows;
+		private static Image _fill;
+		private static TextMeshProUGUI _level, _name, _xp, _gainLabel;
 		private static float _gainShownUntil;
 		private static float _gain;
 
-		private static readonly Color Normal = new Color(0.45f, 0.75f, 1f, 0.95f);
-		private static readonly Color Ready = new Color(1f, 0.8f, 0.25f, 1f);
+		private static readonly Color Edge = new Color(0.72f, 0.68f, 0.64f, 0.9f);       // the thin light outline
+		private static readonly Color Track = new Color(0.20f, 0.15f, 0.12f, 0.92f);     // empty part of the bar
+		private static readonly Color BoxColor = new Color(0.16f, 0.12f, 0.10f, 0.95f);  // the level box
+		private static readonly Color FillColor = new Color(0.50f, 0.30f, 0.62f, 1f);    // purple XP
+		private static readonly Color LevelText = new Color(0.93f, 0.48f, 0.18f);        // orange level number
 
 		/// <summary>Shows "+N" beside the bar for a moment (XP from the last few seconds adds up).</summary>
 		public static void Gained(float amount)
@@ -55,18 +61,22 @@ namespace LegendaryLoot.Classes
 			float need = ClassSystem.XpToNext(pr.Level);
 			bool cap = need <= 0f;
 			bool ready = ClassSystem.ReadyToTrain;
-			float frac = cap ? 1f : Mathf.Clamp01(pr.Xp / need);
-			_fill.anchorMax = new Vector2(frac, 1f);
-			Color col = ready ? Color.Lerp(Ready, Color.white, 0.25f * (0.5f + 0.5f * Mathf.Sin(Time.time * 4f))) : Normal;
-			_fillImage.color = col;
+			_fill.fillAmount = cap ? 1f : Mathf.Clamp01(pr.Xp / need);
 
-			string text = $"{c.Name}   Level {pr.Level}   ";
-			if (cap) text += "MAX";
-			else if (ready) text += $"<color=#FFD040>Level {pr.Level + 1} ready to train</color>   {pr.Xp:N0} / {need:N0} XP";
-			else text += $"{pr.Xp:N0} / {need:N0} XP";
-			if (Time.time < _gainShownUntil) text += $"   <color=#9FE0FF>+{_gain:N0}</color>";
-			_label.text = text;
+			_level.text = pr.Level.ToString();
+			_name.text = c != null ? c.Name : "";
+			_xp.text = cap ? "MAX" : $"{pr.Xp:N0} / {need:N0} XP";
+
+			// The arrows: only with a level ready to train, bobbing gently.
+			if (_arrows.activeSelf != ready) _arrows.SetActive(ready);
+			if (ready)
+				((RectTransform)_arrows.transform).anchoredPosition = new Vector2(8f, 2f + 2.5f * Mathf.Sin(Time.time * 4f));
+
+			bool gain = Time.time < _gainShownUntil;
+			_gainLabel.text = gain ? $"+{_gain:N0} XP" : "";
 		}
+
+		// ---------- building ----------
 
 		private static void Build(Hud hud)
 		{
@@ -76,39 +86,131 @@ namespace LegendaryLoot.Classes
 			rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0f);
 			rt.pivot = new Vector2(0.5f, 0f);
 			rt.sizeDelta = new Vector2(Width, Height);
-			rt.anchoredPosition = new Vector2(0f, 14f);
+			rt.anchoredPosition = new Vector2(0f, Bottom);
 
-			var bg = _root.AddComponent<Image>();
-			bg.color = new Color(0f, 0f, 0f, 0.55f);
-			bg.raycastTarget = false;
+			Sprite worn = WornSprite(512, 32, 3.7f);
+			Sprite wornBox = WornSprite(32, 32, 9.1f);
 
-			var fillGo = new GameObject("Fill", typeof(RectTransform));
-			fillGo.transform.SetParent(_root.transform, false);
-			_fill = (RectTransform)fillGo.transform;
-			_fill.anchorMin = Vector2.zero;
-			_fill.anchorMax = new Vector2(0f, 1f);
-			_fill.offsetMin = new Vector2(1f, 1f);
-			_fill.offsetMax = new Vector2(-1f, -1f);
-			_fillImage = fillGo.AddComponent<Image>();
-			_fillImage.raycastTarget = false;
+			// Outline, then the level box on the left and the bar track to its right.
+			Img("Edge", _root.transform, Vector2.zero, Vector2.one, new Vector2(-Border, -Border), new Vector2(Border, Border), worn, Edge);
+			float box = Height;
+			Img("Box", _root.transform, Vector2.zero, new Vector2(0f, 1f), Vector2.zero, new Vector2(box, 0f), wornBox, BoxColor);
+			Img("Divider", _root.transform, Vector2.zero, new Vector2(0f, 1f), new Vector2(box, 0f), new Vector2(box + Border, 0f), null, Edge);
+			Transform bar = Img("Track", _root.transform, Vector2.zero, Vector2.one, new Vector2(box + Border, 0f), Vector2.zero, worn, Track).transform;
 
-			var labelGo = new GameObject("Label", typeof(RectTransform));
-			labelGo.transform.SetParent(_root.transform, false);
-			var lrt = (RectTransform)labelGo.transform;
-			lrt.anchorMin = new Vector2(0f, 1f);
-			lrt.anchorMax = new Vector2(1f, 1f);
-			lrt.pivot = new Vector2(0.5f, 0f);
-			lrt.sizeDelta = new Vector2(200f, 22f);
-			lrt.anchoredPosition = new Vector2(0f, 2f);
-			_label = labelGo.AddComponent<TextMeshProUGUI>();
-			TMP_Text any = hud.m_rootObject.GetComponentInChildren<TMP_Text>(true);
-			if (any != null) _label.font = any.font;
-			_label.fontSize = 15f;
-			_label.alignment = TextAlignmentOptions.Bottom;
-			_label.color = new Color(0.92f, 0.88f, 0.8f);
-			_label.raycastTarget = false;
-			_label.enableWordWrapping = false;
-			_label.richText = true;
+			// The fill: the same weathered texture, cut off at the XP fraction (so the texture never stretches).
+			_fill = Img("Fill", bar, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, worn, FillColor);
+			_fill.type = Image.Type.Filled;
+			_fill.fillMethod = Image.FillMethod.Horizontal;
+			_fill.fillOrigin = (int)Image.OriginHorizontal.Left;
+			_fill.fillAmount = 0f;
+			// A soft dark band along the bottom gives the bar a little depth.
+			Img("Shade", bar, Vector2.zero, new Vector2(1f, 0.35f), Vector2.zero, Vector2.zero, null, new Color(0f, 0f, 0f, 0.18f));
+
+			// Text: the level (Faculty Glyphic, orange), the class name (Spectral SC Bold), the XP (Faculty Glyphic).
+			_level = Label("Level", _root.transform, Vector2.zero, new Vector2(0f, 1f), Vector2.zero, new Vector2(box, 0f),
+				FontRole.Value, 20f, TextAlignmentOptions.Center, LevelText);
+			_name = Label("Class", bar, Vector2.zero, Vector2.one, new Vector2(14f, 0f), new Vector2(-14f, 0f),
+				FontRole.Heading, 19f, TextAlignmentOptions.Left, new Color(0.96f, 0.93f, 0.88f));
+			_name.fontStyle |= FontStyles.SmallCaps;
+			_xp = Label("Xp", bar, Vector2.zero, Vector2.one, new Vector2(14f, 0f), new Vector2(-14f, 0f),
+				FontRole.Value, 18f, TextAlignmentOptions.Right, new Color(0.96f, 0.93f, 0.88f));
+
+			// The level-up arrows, just right of the bar.
+			_arrows = new GameObject("Arrows", typeof(RectTransform));
+			_arrows.transform.SetParent(_root.transform, false);
+			var art = (RectTransform)_arrows.transform;
+			art.anchorMin = art.anchorMax = new Vector2(1f, 0.5f);
+			art.pivot = new Vector2(0f, 0.5f);
+			art.sizeDelta = new Vector2(Height + 6f, Height + 6f);
+			var arrowImg = _arrows.AddComponent<Image>();
+			// levelup.png is finished art (gold, already textured): shown as it is, not tinted or weathered.
+			arrowImg.sprite = Weathering.LoadOverride("levelup.png", 0, quiet: true);
+			arrowImg.preserveAspect = true;
+			arrowImg.color = Color.white;
+			arrowImg.raycastTarget = false;
+			_arrows.SetActive(false);
+
+			// "+N XP" for a moment after a kill, past the arrows.
+			_gainLabel = Label("Gain", _root.transform, new Vector2(1f, 0f), new Vector2(1f, 1f), new Vector2(Height + 18f, 0f), new Vector2(Height + 160f, 0f),
+				FontRole.Value, 16f, TextAlignmentOptions.Left, new Color(0.62f, 0.88f, 1f));
+		}
+
+		private static Image Img(string name, Transform parent, Vector2 aMin, Vector2 aMax, Vector2 oMin, Vector2 oMax, Sprite sprite, Color color)
+		{
+			var go = new GameObject(name, typeof(RectTransform));
+			go.transform.SetParent(parent, false);
+			var r = (RectTransform)go.transform;
+			r.anchorMin = aMin;
+			r.anchorMax = aMax;
+			r.offsetMin = oMin;
+			r.offsetMax = oMax;
+			var img = go.AddComponent<Image>();
+			img.sprite = sprite;
+			img.color = color;
+			img.raycastTarget = false;
+			return img;
+		}
+
+		private static TextMeshProUGUI Label(string name, Transform parent, Vector2 aMin, Vector2 aMax, Vector2 oMin, Vector2 oMax,
+			FontRole role, float size, TextAlignmentOptions align, Color color)
+		{
+			var go = new GameObject(name, typeof(RectTransform));
+			go.transform.SetParent(parent, false);
+			var r = (RectTransform)go.transform;
+			r.anchorMin = aMin;
+			r.anchorMax = aMax;
+			r.offsetMin = oMin;
+			r.offsetMax = oMax;
+			var t = go.AddComponent<TextMeshProUGUI>();
+			TMP_FontAsset font = TooltipFonts.Get(role);
+			if (font != null) t.font = font;
+			else
+			{
+				TMP_Text any = Hud.instance != null ? Hud.instance.m_rootObject.GetComponentInChildren<TMP_Text>(true) : null;
+				if (any != null) t.font = any.font;
+			}
+			t.fontSize = size;
+			t.alignment = align;
+			t.color = color;
+			t.raycastTarget = false;
+			t.enableWordWrapping = false;
+			t.overflowMode = TextOverflowModes.Overflow;
+			t.richText = true;
+			// A soft shadow keeps the text readable over the fill.
+			t.fontMaterial.EnableKeyword("UNDERLAY_ON");
+			t.fontMaterial.SetColor("_UnderlayColor", new Color(0f, 0f, 0f, 0.6f));
+			t.fontMaterial.SetFloat("_UnderlayOffsetX", 0.5f);
+			t.fontMaterial.SetFloat("_UnderlayOffsetY", -0.5f);
+			t.fontMaterial.SetFloat("_UnderlaySoftness", 0.4f);
+			return t;
+		}
+
+		/// <summary>
+		/// A white weathered texture (the talent icons' mottling and pits, lit from the top) that each part tints.
+		/// The grain is in pixels, so a wide bar gets blotches all along its length.
+		/// </summary>
+		private const float Contrast = 0.6f; // 1 = the talent icons' full texture; 0.6 = 40% less
+
+		private static Sprite WornSprite(int w, int h, float seed)
+		{
+			var tex = new Texture2D(w, h, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
+			const float S = 128f; // pixels per noise unit, the same grain as the talent icons
+			for (int y = 0; y < h; y++)
+			for (int x = 0; x < w; x++)
+			{
+				float u = x / S, v = y / S;
+				float fbm = 0f, amp = 0.5f, f = 3f;
+				for (int o = 0; o < 4; o++) { fbm += amp * Mathf.PerlinNoise(seed + u * f, seed * 1.7f + v * f); amp *= 0.5f; f *= 2.1f; }
+				float shade = Mathf.Lerp(0.78f, 1.04f, fbm / 0.9375f);
+				float pit = Mathf.PerlinNoise(seed * 3.1f + u * 22f, seed + v * 22f);
+				if (pit > 0.72f) shade *= Mathf.Lerp(1f, 0.65f, Mathf.Clamp01((pit - 0.72f) / 0.08f));
+				shade *= Mathf.Lerp(0.82f, 1.02f, y / (float)(h - 1)); // lit from the top (rows go up)
+				shade = Mathf.Clamp01(Mathf.Lerp(0.88f, shade, Contrast)); // pulled toward its average: a quieter texture
+				tex.SetPixel(x, y, new Color(shade, shade, shade, 1f));
+			}
+			tex.Apply();
+			return Sprite.Create(tex, new Rect(0, 0, w, h), new Vector2(0.5f, 0.5f));
 		}
 	}
 }

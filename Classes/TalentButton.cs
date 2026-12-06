@@ -91,14 +91,15 @@ namespace LegendaryLoot.Classes
 			_root.name = "LLA_TalentButton";
 			var rt = (RectTransform)_root.transform;
 
-			// Below the armor readout; if the weight readout sits right under it, below that instead.
-			float step = Mathf.Max(armor.rect.height + 6f, 34f);
-			Vector2 pos = armor.anchoredPosition - new Vector2(0f, step);
+			// Under the weight readout (armor, weight, talents down the side of the inventory), one weight-to-armor
+			// spacing further down. Worked out in world space, so the readouts' anchors don't matter.
 			var weight = gui.m_weight != null ? gui.m_weight.transform.parent as RectTransform : null;
-			if (weight != null && weight.parent == armor.parent && Mathf.Abs(weight.anchoredPosition.x - armor.anchoredPosition.x) < 20f
-			    && weight.anchoredPosition.y < armor.anchoredPosition.y)
-				pos = weight.anchoredPosition - (armor.anchoredPosition - weight.anchoredPosition);
-			rt.anchoredPosition = pos;
+			Vector3 down = weight != null && weight.position.y < armor.position.y
+				? weight.position - armor.position
+				: new Vector3(0f, -armor.rect.height * 1.6f * armor.lossyScale.y, 0f);
+			rt.position = (weight != null && weight.position.y < armor.position.y ? weight.position : armor.position) + down;
+			// The weight readout may sit a little to the side of the armor one: line up under weight.
+			if (weight != null) rt.position = new Vector3(weight.position.x, rt.position.y, rt.position.z);
 
 			// The copy's number becomes your unspent points; its icon becomes your class's icon.
 			_points = null;

@@ -3,6 +3,16 @@
 (Numbering restarted at 0.0.1 after 0.9.9. The history before the restart is in OLD_CHANGELOG.md on GitHub:
 https://github.com/BhimaJenkins/LegendaryLootARPG/blob/main/OLD_CHANGELOG.md)
 
+## 0.0.74
+- New class XP bar (with 6 - Classes / Enabled on): along the very bottom of the screen and thicker, with your level
+  in a box on its left, your class name (Spectral SC Bold) and your XP (Faculty Glyphic) inside the purple bar, and a
+  light weathered texture. Three gold arrows appear on its right when a level is ready to train (textures/levelup.png).
+  "+N XP" shows briefly to its right after a kill.
+- Talent screen: a slimmer gold frame and smaller crests, more room between the frame and the title and hints, and a
+  larger talent description (and talent name) at the bottom.
+- The inventory talent button now sits under the weight readout, clear of the armor readout.
+- At a vendor, the left stick always sells what's in the sell box, whichever side has focus (and never opens talents).
+
 ## 0.0.73
 - Talent screen (with 6 - Classes / Enabled on):
   - Uses the mod's tooltip fonts (Spectral SC small caps; Faculty Glyphic for numbers).

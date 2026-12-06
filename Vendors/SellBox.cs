@@ -263,7 +263,15 @@ namespace LegendaryLoot.Vendors
 		[HarmonyPatch(typeof(InventoryGui), nameof(InventoryGui.Update))]
 		private static class Patch_Update
 		{
-			private static void Postfix(InventoryGui __instance) => UpdateUi(__instance);
+			private static void Postfix(InventoryGui __instance)
+			{
+				UpdateUi(__instance);
+				// On a controller the Sell button (left stick) sells whichever side has focus; vanilla only
+				// presses it while the box itself has focus (group 0), so do the rest here.
+				if (IsOpen && ZInput.IsGamepadActive() && __instance.m_activeGroup != 0 && ZInput.GetButtonDown("JoyLStick")
+				    && __instance.m_takeAllButton != null && __instance.m_takeAllButton.interactable)
+					__instance.OnTakeAll();
+			}
 		}
 
 		/// <summary>Equipped gear can't go in the box (vanilla would unequip it first, before the move checks run).</summary>

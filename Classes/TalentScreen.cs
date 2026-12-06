@@ -95,6 +95,7 @@ namespace LegendaryLoot.Classes
 		{
 			if (!ZInput.IsGamepadActive() || string.IsNullOrEmpty(Plugin.TalentPadButton.Value)) return false;
 			if (!InventoryGui.IsVisible() || StoreGui.IsVisible() || InventoryGui.instance == null) return false;
+			if (LegendaryLoot.Vendors.SellBox.IsOpen) return false; // at a vendor the button always sells
 			return InventoryGui.instance.m_activeGroup == 1;
 		}
 
@@ -290,7 +291,7 @@ namespace LegendaryLoot.Classes
 		/// Weathered look (0.45 .. 1, multiplied into a white image that the state color then tints): lit from the top
 		/// left, mottled like old painted metal or stone, with a few worn pits. seed varies the pattern per image.
 		/// </summary>
-		private static float Worn(int x, int y, int size, float seed)
+		internal static float Worn(int x, int y, int size, float seed)
 		{
 			float u = x / (float)size, v = y / (float)size; // v = 0 at the bottom (texture rows go up)
 			float light = Mathf.Lerp(0.72f, 1f, Mathf.Clamp01((1f - u) * 0.45f + v * 0.75f));
@@ -304,7 +305,7 @@ namespace LegendaryLoot.Classes
 		}
 
 		/// <summary>A weathered copy of an icon: the same mottling and light, and a few chipped spots in its edges.</summary>
-		private static Sprite Weather(Sprite src, string key)
+		internal static Sprite Weather(Sprite src, string key)
 		{
 			if (src == null) return null;
 			try
@@ -413,10 +414,10 @@ namespace LegendaryLoot.Classes
 			glow.pixelsPerUnitMultiplier = 0.6f;
 			glow.color = new Color(gold.r, gold.g, gold.b, 0.8f);
 
-			_title = Text("Title", _panel, new Vector2(1400f, 40f), new Vector2(0f, 455f), 30f, TextAlignmentOptions.Center, FontRole.Title);
-			_info = Text("Info", _panel, new Vector2(1500f, 110f), new Vector2(0f, -385f), 17f, TextAlignmentOptions.Top);
+			_title = Text("Title", _panel, new Vector2(1400f, 40f), new Vector2(0f, 425f), 30f, TextAlignmentOptions.Center, FontRole.Title);
+			_info = Text("Info", _panel, new Vector2(1500f, 180f), new Vector2(0f, -330f), 22f, TextAlignmentOptions.Top);
 			_info.enableWordWrapping = true;
-			var hint = Text("Hint", _panel, new Vector2(1500f, 24f), new Vector2(0f, -470f), 14f, TextAlignmentOptions.Center);
+			var hint = Text("Hint", _panel, new Vector2(1500f, 24f), new Vector2(0f, -440f), 14f, TextAlignmentOptions.Center);
 			hint.color = new Color(0.6f, 0.58f, 0.55f);
 			hint.text = "Left stick / arrows: move     A / Enter / click: spend a point     B / Esc / K: close     Reset at your trainer";
 
@@ -433,12 +434,12 @@ namespace LegendaryLoot.Classes
 			foreach (TalentNode n in tree.Nodes) Views[n.Id] = NodeFor(n);
 
 			// ...and the ornate gold frame with its crests on top, a little outside the panel.
-			var frame = Layer("Frame", -8f);
+			var frame = Layer("Frame", -4f);
 			frame.sprite = UniqueStyle.Frame();
 			frame.type = Image.Type.Sliced;
-			frame.pixelsPerUnitMultiplier = 0.75f;
+			frame.pixelsPerUnitMultiplier = 1.6f; // a slim band: the tooltip frame drawn at about 60% of its thickness
 			UniqueStyle.SetCrests(frame, true);
-			foreach (Transform crest in frame.transform) crest.localScale = new Vector3(1.8f, 1.8f, 1f);
+			foreach (Transform crest in frame.transform) crest.localScale = new Vector3(1.15f, 1.15f, 1f);
 		}
 
 		/// <summary>A full-panel image layer (inset from the edge; negative grows past it).</summary>
@@ -599,7 +600,7 @@ namespace LegendaryLoot.Classes
 			int r = ClassSystem.Rank(n.Id);
 			string kind = n.Kind == TalentKind.Major ? "Major passive" : n.Kind == TalentKind.ClassBonus ? "Class bonus" : n.Kind == TalentKind.Root ? "Class passive" : "Minor bonus";
 			string where = n.Side >= 0 ? $" ({tree.SideName(n.Side)})" : "";
-			string text = $"{TooltipFonts.Wrap(FontRole.Heading, n.Title)}   <color=#A8A8A8>{kind}{where}{(n.MaxRank > 1 ? $", {r}/{n.MaxRank} points" : "")}</color>\n";
+			string text = $"<size=125%>{TooltipFonts.Wrap(FontRole.Heading, n.Title)}</size>   <color=#A8A8A8>{kind}{where}{(n.MaxRank > 1 ? $", {r}/{n.MaxRank} points" : "")}</color>\n";
 			if (n.MaxRank > 1)
 			{
 				if (r > 0) text += $"Now: {n.Text(r)}\n";

@@ -89,7 +89,7 @@ trainers, talent trees and class abilities. It's **off by default**; turn on `6 
   train your next level for gold once its XP is banked, reset your talents, and sell gear.
 - Levels 1 to 60 (7 or 8 per biome), with 60 talent points by level 60 (one a level, two at level 2).
 - A talent tree for each class (`talents.yml`): open it with K, with the left stick while your inventory grid has
-  focus, with the talent button under your armor in the inventory, or at your trainer. Each side is a chain of class bonuses and majors; each class bonus has two minors (up to 5 points
+  focus, with the talent button under your weight in the inventory, or at your trainer. Each side is a chain of class bonuses and majors; each class bonus has two minors (up to 5 points
   each), and inside each segment the next class bonus and the major each need 5 more points on that side. Talent effects are still being built.
   Its icons are PNGs in `textures/talents` (white on transparent, named by talent: `H-A.png` for the Marksman class
   bonuses, `H-AM2.png` for Volley...); replace any with your own.

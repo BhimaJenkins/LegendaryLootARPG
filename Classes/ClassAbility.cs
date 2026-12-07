@@ -17,14 +17,15 @@ namespace LegendaryLoot.Classes
 	/// the press goes to the ability, and Keen Combat (and the game's own attack on RT) doesn't see that press at all
 	/// until the button is let go. When it isn't ready, nothing here touches the button.
 	///
-	/// Done so far: the Hunter. Instinct fills from bow, crossbow and spear hits and perfect dodges, drains slowly out
-	/// of combat. Marksman ability: Hawkeye. Tamer ability (Call of the Wild) needs the pet.
+	/// Done so far: the Hunter. Instinct fills from bow, crossbow and spear hits and perfect dodges, and never drains:
+	/// you can save it for when you need it (it's kept with the character, per class). Marksman ability: Hawkeye.
+	/// Tamer ability (Call of the Wild) needs the pet.
 	/// </summary>
 	public static class ClassAbility
 	{
 		public const float Max = 100f;
 		public const float InstinctPerHit = 4f, InstinctPerDodge = 10f;
-		private const float DrainDelay = 6f, DrainPerSecond = 4f;
+		private const string SaveKey = "LLA.resource."; // + class id, in the character's saved data
 
 		public const float HawkeyeSeconds = 10f;
 		public const string ReadySound = "hawkeyeready.ogg";   // audio folder: plays (for you) when Instinct fills
@@ -80,12 +81,30 @@ namespace LegendaryLoot.Classes
 			Sync();
 			Value = Mathf.Min(Max, Value + amount);
 			_lastGain = Time.time;
+			Save();
 		}
 
+		/// <summary>Switching class (or character) loads that class's saved resource.</summary>
 		private static void Sync()
 		{
+			Player p = Player.m_localPlayer;
 			string c = Current();
-			if (c != _for) { _for = c; Value = 0f; }
+			string who = c == null || p == null ? null : p.GetPlayerID() + c;
+			if (who == _for) return;
+			_for = who;
+			Value = 0f;
+			if (who != null && p.m_customData.TryGetValue(SaveKey + c, out string v)
+			    && float.TryParse(v, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float f))
+				Value = Mathf.Clamp(f, 0f, Max);
+			_wasReady = Value >= Max; // no "ready" cue just for logging in with a full bar
+		}
+
+		private static void Save()
+		{
+			Player p = Player.m_localPlayer;
+			string c = Current();
+			if (p == null || c == null) return;
+			p.m_customData[SaveKey + c] = Value.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture);
 		}
 
 		// ---------- filling, draining, input ----------
@@ -119,9 +138,7 @@ namespace LegendaryLoot.Classes
 		private static void Tick(Player p)
 		{
 			Sync();
-			if (ResourceName == null) { Value = 0f; Swallowing = false; return; }
-			if (Value > 0f && Time.time - _lastGain > DrainDelay)
-				Value = Mathf.Max(0f, Value - DrainPerSecond * Time.deltaTime);
+			if (ResourceName == null) { Swallowing = false; return; }
 
 			// Just became ready: the crow feathers gather in (the crow death burst, played backward) with its sound.
 			bool ready = Ready;
@@ -163,6 +180,7 @@ namespace LegendaryLoot.Classes
 		private static void Use(Player p)
 		{
 			Value = 0f;
+			Save();
 			switch (AbilityName)
 			{
 				case "Hawkeye":

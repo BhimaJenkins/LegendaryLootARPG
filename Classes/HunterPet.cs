@@ -4,42 +4,86 @@ using System.Globalization;
 using HarmonyLib;
 using LegendaryLoot.Data;
 using LegendaryLoot.Effects;
+using LegendaryLoot.Powers;
 using UnityEngine;
 
 namespace LegendaryLoot.Classes
 {
 	/// <summary>
-	/// Hunter's Bond: a Hunter always has a pet beside them.
+	/// Hunter's Bond: a Hunter always has a pet beside them (and a second one with Two of a Kind).
 	///  - Chosen at the Hunter trainer from the pets unlocked so far (one more per boss beaten; classes.yml pets).
 	///  - Its health and damage per hit come from the tier (bosses beaten) times the pet's own multipliers, the talents
-	///    (PetHealth / PetDamage %) and the Pet health / armor / damage settings. Its attacks are scaled so their
+	///    (PetHealth / PetDamage %, Alpha) and the Pet health / armor / damage settings. Its attacks are scaled so their
 	///    average hit matches, whatever the creature's vanilla numbers.
 	///  - It belongs to this session: it isn't saved in the world, and spawns again next to you when you log in.
-	///  - If it dies it comes back after 10 minutes. If you get far from it, it comes to you.
+	///  - If it dies it comes back after 10 minutes (5 with Alpha's Call). If you get far from it, it comes to you.
 	///  - Hunger: a pet is happy for 30 minutes after it spawns or eats; then it's hungry and has half its health until
-	///    you give it any food (use the food on it). A status icon and a message tell you.
-	/// The pet is spawned and run by the hunter's own game (it owns the pet), so all of this is local.
+	///    you give it any food (use the food on it). A status icon and a message tell you. Each pet has its own timer.
+	/// Survivalist talents (stat keys from talents.yml):
+	///   PetQuickReturn   comes back in half the time          PetAssist      attacks what you attack (Alpha's Call)
+	///   PetAlpha         +50% health, 30% of its hits stagger  FeralInstinct  % movement speed with a pet within 15 m
+	///   PackTactics %    you and your pets on the same enemy   PetRegen %     pet heals this much a second out of combat
+	///   PetSecond        a second pet (Two of a Kind)
+	/// Call of the Wild (the Tamer ability) summons spirit wolves for a while: SummonSpirits.
+	/// The pets are spawned and run by the hunter's own game (it owns them), so all of this is local.
 	/// </summary>
 	public static class HunterPet
 	{
 		private const string OwnerKey = "LLA_petOwner";       // on the pet: the owner's player ID
-		private const string ChoiceKey = "LLA.pet.choice";      // on the player: the chosen pet's prefab
-		private const string RespawnKey = "LLA.pet.respawnAt";  // on the player: world time the pet may come back
-		private const string HappyKey = "LLA.pet.happyUntil";   // on the player: world time it gets hungry
+		private const string SlotKey = "LLA_petSlot";         // on the pet: 0 first pet, 1 second, -1 a spirit wolf
+		private const string ChoiceKey = "LLA.pet.choice";      // on the player (+ "2" for the second pet): the chosen prefab
+		private const string RespawnKey = "LLA.pet.respawnAt";  // on the player (+ "2"): world time the pet may come back
+		private const string HappyKey = "LLA.pet.happyUntil";   // on the player (+ "2"): world time it gets hungry
 
-		private static Character _pet;
-		private static PetDef _petDef;
-		private static float _avgHit = -1f;
+		public const float AlphaHealth = 50f, AlphaStaggerChance = 30f, FeralRange = 15f, PackWindow = 5f;
+		public const float CallDamage = 50f, CallSeconds = 15f;
+
+		/// <summary>One pet slot: the first pet, or the second (Two of a Kind).</summary>
+		private class Slot
+		{
+			public int Index;
+			public Character Pet;
+			public PetDef Def;
+			public float AvgHit = -1f;
+			public bool HungryShown;
+			public float LastHurt = -100f;
+			public string Suffix => Index == 0 ? "" : "2";
+		}
+
+		private static readonly Slot[] Slots = { new Slot { Index = 0 }, new Slot { Index = 1 } };
 		private static float _nextTick;
-		private static bool _hungryShown;
 
-		public static Character Pet => _pet != null && !_pet.IsDead() ? _pet : null;
+		/// <summary>The first pet, alive, or null.</summary>
+		public static Character Pet => Alive(Slots[0].Pet);
+
+		/// <summary>Every pet of yours that's alive (not the spirit wolves).</summary>
+		public static IEnumerable<Character> Pets()
+		{
+			foreach (Slot s in Slots)
+				if (Alive(s.Pet) != null) yield return s.Pet;
+		}
+
+		private static Character Alive(Character c) => c != null && !c.IsDead() ? c : null;
+
+		private static Slot SlotOf(Character c)
+		{
+			if (c == null) return null;
+			foreach (Slot s in Slots)
+				if (s.Pet == c) return s;
+			return null;
+		}
+
+		/// <summary>True for your pets and your spirit wolves.</summary>
+		public static bool IsMine(Character c) => c != null && (SlotOf(c) != null || Spirits.Exists(w => w.C == c));
 
 		private static PetFile Data => DataStore.Classes.Pets ?? new PetFile();
 		private static double Now => ZNet.instance != null ? ZNet.instance.GetTimeSeconds() : 0d;
 
 		/// <summary>True when the local player is a Hunter with the class system on.</summary>
 		private static bool IsHunter() => ClassSystem.Enabled && ClassSystem.Current != null && ClassSystem.Current.Id == "Hunter";
+
+		/// <summary>Two of a Kind: the second pet slot is open.</summary>
+		public static bool SecondUnlocked => IsHunter() && Stat("PetSecond") > 0f;
 
 		// ---------- pets and tiers ----------
 
@@ -107,24 +151,25 @@ namespace LegendaryLoot.Classes
 			return _custom;
 		}
 
-		/// <summary>The pet the player chose (or the first unlocked one).</summary>
-		public static PetDef Chosen()
+		/// <summary>The pet the player chose for a slot (or the first unlocked one).</summary>
+		public static PetDef Chosen(int slot = 0)
 		{
 			List<PetDef> unlocked = Unlocked();
 			if (unlocked.Count == 0) return null;
 			Player p = Player.m_localPlayer;
-			if (p != null && p.m_customData.TryGetValue(ChoiceKey, out string prefab))
+			if (p != null && p.m_customData.TryGetValue(ChoiceKey + Slots[slot].Suffix, out string prefab))
 				foreach (PetDef d in unlocked)
 					if (d.Prefab == prefab) return d;
 			return unlocked[0];
 		}
 
-		public static void Choose(PetDef d)
+		public static void Choose(PetDef d, int slot = 0)
 		{
 			Player p = Player.m_localPlayer;
 			if (p == null || d == null) return;
-			p.m_customData[ChoiceKey] = d.Prefab;
-			if (Pet != null && _petDef != null && _petDef.Prefab != d.Prefab) Despawn();
+			Slot s = Slots[slot];
+			p.m_customData[ChoiceKey + s.Suffix] = d.Prefab;
+			if (Alive(s.Pet) != null && s.Def != null && s.Def.Prefab != d.Prefab) Despawn(s);
 		}
 
 		// ---------- numbers ----------
@@ -136,6 +181,7 @@ namespace LegendaryLoot.Classes
 			List<PetTier> tiers = Data.Tiers;
 			float baseHp = tiers.Count > 0 ? tiers[Mathf.Clamp(Tier(), 0, tiers.Count - 1)].Health : 100f;
 			float hp = baseHp * d.Health * (1f + Stat("PetHealth") / 100f) * ((Plugin.PetHealth?.Value ?? 100f) / 100f);
+			if (Stat("PetAlpha") > 0f) hp *= 1f + AlphaHealth / 100f;
 			if (hungry) hp *= 0.5f;
 			return Mathf.Max(1f, Mathf.Round(hp));
 		}
@@ -147,32 +193,32 @@ namespace LegendaryLoot.Classes
 			return baseDmg * d.Damage * (1f + Stat("PetDamage") / 100f) * ((Plugin.PetDamage?.Value ?? 100f) / 100f);
 		}
 
-		public static bool Hungry
+		private static bool IsHungry(Slot s)
 		{
-			get
-			{
-				Player p = Player.m_localPlayer;
-				if (p == null || !p.m_customData.TryGetValue(HappyKey, out string v)) return false;
-				return double.TryParse(v, NumberStyles.Float, CultureInfo.InvariantCulture, out double until) && Now > until;
-			}
+			Player p = Player.m_localPlayer;
+			if (p == null || !p.m_customData.TryGetValue(HappyKey + s.Suffix, out string v)) return false;
+			return double.TryParse(v, NumberStyles.Float, CultureInfo.InvariantCulture, out double until) && Now > until;
 		}
 
-		private static void MakeHappy()
+		/// <summary>True if your first pet is hungry.</summary>
+		public static bool Hungry => IsHungry(Slots[0]);
+
+		private static void MakeHappy(Slot s)
 		{
 			Player p = Player.m_localPlayer;
 			if (p == null) return;
-			p.m_customData[HappyKey] = (Now + Data.HappyMinutes * 60f).ToString("0", CultureInfo.InvariantCulture);
-			_hungryShown = false;
+			p.m_customData[HappyKey + s.Suffix] = (Now + Data.HappyMinutes * 60f).ToString("0", CultureInfo.InvariantCulture);
+			s.HungryShown = false;
 		}
 
-		private static double HappyLeft()
+		private static double HappyLeft(Slot s)
 		{
 			Player p = Player.m_localPlayer;
-			if (p == null || !p.m_customData.TryGetValue(HappyKey, out string v)) return 0d;
+			if (p == null || !p.m_customData.TryGetValue(HappyKey + s.Suffix, out string v)) return 0d;
 			return double.TryParse(v, NumberStyles.Float, CultureInfo.InvariantCulture, out double until) ? Math.Max(0d, until - Now) : 0d;
 		}
 
-		// ---------- the pet's life: spawn, follow, keep up, die, come back ----------
+		// ---------- the pets' life: spawn, follow, keep up, heal, die, come back ----------
 
 		[HarmonyPatch(typeof(Player), nameof(Player.Update))]
 		private static class Patch_Tick
@@ -181,67 +227,83 @@ namespace LegendaryLoot.Classes
 			{
 				if (__instance != Player.m_localPlayer || Time.time < _nextTick) return;
 				_nextTick = Time.time + 1f;
-				try { Tick(__instance); }
+				try
+				{
+					Tick(__instance, Slots[0]);
+					Tick(__instance, Slots[1]);
+					TickSpirits(__instance);
+					_feral = FeralBonus(__instance);
+				}
 				catch (Exception e) { Plugin.Debug($"[Pet] {e.Message}"); }
 			}
 		}
 
-		private static void Tick(Player p)
+		private static void Tick(Player p, Slot s)
 		{
-			if (_pet != null && _pet.IsDead()) _pet = null;
-			if (!IsHunter() || p.IsDead() || ZNetScene.instance == null)
+			if (s.Pet != null && s.Pet.IsDead()) s.Pet = null;
+			bool wanted = IsHunter() && (s.Index == 0 || SecondUnlocked);
+			if (!wanted || p.IsDead() || ZNetScene.instance == null)
 			{
-				if (_pet != null && !IsHunter()) Despawn();
+				if (s.Pet != null && !wanted) Despawn(s);
 				return;
 			}
-			if (_pet == null) _pet = FindMine(p);
+			if (s.Pet == null) s.Pet = FindMine(p, s);
 
-			PetDef want = Chosen();
+			PetDef want = Chosen(s.Index);
 			if (want == null) return;
-			if (_pet != null && _petDef != null && _petDef.Prefab != want.Prefab) Despawn();
+			if (s.Pet != null && s.Def != null && s.Def.Prefab != want.Prefab) Despawn(s);
 
-			if (_pet == null)
+			if (s.Pet == null)
 			{
-				if (Now < RespawnAt(p)) return;
-				Spawn(p, want);
+				if (Now < RespawnAt(p, s)) return;
+				Spawn(p, s, want);
 				return;
 			}
 
-			ZNetView nv = _pet.m_nview;
-			if (nv == null || !nv.IsValid()) { _pet = null; return; }
+			ZNetView nv = s.Pet.m_nview;
+			if (nv == null || !nv.IsValid()) { s.Pet = null; return; }
 			if (!nv.IsOwner()) nv.ClaimOwnership();
 
 			// Keep up: too far (or a portal later), it comes to you.
-			if (Vector3.Distance(_pet.transform.position, p.transform.position) > 60f)
-				_pet.transform.position = NearPlayer(p);
+			if (Vector3.Distance(s.Pet.transform.position, p.transform.position) > 60f)
+				s.Pet.transform.position = NearPlayer(p);
 
 			// Health from the tier, talents and settings; halved while hungry.
-			bool hungry = Hungry;
-			float max = MaxHealthFor(_petDef ?? want, hungry);
-			if (!Mathf.Approximately(_pet.GetMaxHealth(), max))
+			bool hungry = IsHungry(s);
+			float max = MaxHealthFor(s.Def ?? want, hungry);
+			if (!Mathf.Approximately(s.Pet.GetMaxHealth(), max))
 			{
-				float frac = _pet.GetMaxHealth() > 0f ? _pet.GetHealth() / _pet.GetMaxHealth() : 1f;
-				_pet.SetMaxHealth(max);
-				_pet.SetHealth(Mathf.Min(max, Mathf.Max(1f, frac * max)));
+				float frac = s.Pet.GetMaxHealth() > 0f ? s.Pet.GetHealth() / s.Pet.GetMaxHealth() : 1f;
+				s.Pet.SetMaxHealth(max);
+				s.Pet.SetHealth(Mathf.Min(max, Mathf.Max(1f, frac * max)));
 			}
-			HungerCue(p, hungry);
+
+			// Lick Your Wounds: out of combat (no target, not hurt for 5 s) it heals a share of its health each second.
+			float regen = Stat("PetRegen");
+			if (regen > 0f && Time.time - s.LastHurt > 5f && s.Pet.GetHealth() < max)
+			{
+				MonsterAI ai = s.Pet.GetComponent<MonsterAI>();
+				if (ai == null || ai.GetTargetCreature() == null) s.Pet.Heal(max * regen / 100f, false);
+			}
+			HungerCue(p, s, hungry);
 		}
 
-		private static double RespawnAt(Player p) =>
-			p.m_customData.TryGetValue(RespawnKey, out string v) && double.TryParse(v, NumberStyles.Float, CultureInfo.InvariantCulture, out double t) ? t : 0d;
+		private static double RespawnAt(Player p, Slot s) =>
+			p.m_customData.TryGetValue(RespawnKey + s.Suffix, out string v) && double.TryParse(v, NumberStyles.Float, CultureInfo.InvariantCulture, out double t) ? t : 0d;
 
 		/// <summary>A pet of ours already in the world (after a reload, or when another script lost track of it).</summary>
-		private static Character FindMine(Player p)
+		private static Character FindMine(Player p, Slot s)
 		{
 			long id = p.GetPlayerID();
 			foreach (Character c in Character.GetAllCharacters())
 			{
 				if (c == null || c.IsPlayer() || c.IsDead() || c.m_nview == null || !c.m_nview.IsValid()) continue;
-				if (c.m_nview.GetZDO().GetLong(OwnerKey) != id) continue;
-				_petDef = null;
+				ZDO z = c.m_nview.GetZDO();
+				if (z.GetLong(OwnerKey) != id || z.GetInt(SlotKey) != s.Index) continue;
+				s.Def = null;
 				foreach (PetDef d in AllPets())
-					if (Utils.GetPrefabName(c.gameObject) == d.Prefab) _petDef = d;
-				_avgHit = AverageHit(c);
+					if (Utils.GetPrefabName(c.gameObject) == d.Prefab) s.Def = d;
+				s.AvgHit = AverageHit(c);
 				EnsureTameable(c);
 				return c;
 			}
@@ -256,18 +318,20 @@ namespace LegendaryLoot.Classes
 			return pos;
 		}
 
-		private static void Spawn(Player p, PetDef d)
+		/// <summary>Spawns a creature as one of ours: not saved, tamed, following you, no breeding or loot.</summary>
+		private static Character Summon(Player p, string prefabName, int slot, string name, float size)
 		{
-			GameObject prefab = ZNetScene.instance.GetPrefab(d.Prefab);
-			if (prefab == null) { Plugin.Debug($"[Pet] no prefab {d.Prefab}"); return; }
+			GameObject prefab = ZNetScene.instance.GetPrefab(prefabName);
+			if (prefab == null) { Plugin.Debug($"[Pet] no prefab {prefabName}"); return null; }
 			GameObject go = UnityEngine.Object.Instantiate(prefab, NearPlayer(p), Quaternion.LookRotation(p.transform.forward));
 			Character c = go.GetComponent<Character>();
-			if (c == null || c.m_nview == null || !c.m_nview.IsValid()) { UnityEngine.Object.Destroy(go); return; }
+			if (c == null || c.m_nview == null || !c.m_nview.IsValid()) { UnityEngine.Object.Destroy(go); return null; }
 
 			ZDO zdo = c.m_nview.GetZDO();
 			zdo.Persistent = false; // not saved in the world: it comes back with you next time
 			zdo.Set(OwnerKey, p.GetPlayerID());
-			zdo.Set(ZDOVars.s_tamedName, $"{p.GetPlayerName()}'s {d.Name}");
+			zdo.Set(SlotKey, slot);
+			zdo.Set(ZDOVars.s_tamedName, name);
 			c.SetLevel(1);
 			c.SetTamed(true);
 			if (c.GetComponent<MonsterAI>() is MonsterAI ai)
@@ -278,19 +342,27 @@ namespace LegendaryLoot.Classes
 			}
 			Procreation breed = go.GetComponent<Procreation>();
 			if (breed != null) UnityEngine.Object.Destroy(breed);
-			float size = d.Size * (Stat("PetAlpha") > 0f ? 1.25f : 1f);
+			CharacterDrop drop = go.GetComponent<CharacterDrop>();
+			if (drop != null) UnityEngine.Object.Destroy(drop); // a pet that falls drops nothing (no free meat or trophies)
 			if (!Mathf.Approximately(size, 1f)) c.m_nview.SetLocalScale(go.transform.localScale * size);
 			EnsureTameable(c);
+			return c;
+		}
 
-			_pet = c;
-			_petDef = d;
-			_avgHit = AverageHit(c);
-			MakeHappy(); // a pet spawns happy
+		private static void Spawn(Player p, Slot s, PetDef d)
+		{
+			Character c = Summon(p, d.Prefab, s.Index, $"{p.GetPlayerName()}'s {d.Name}", d.Size);
+			if (c == null) return;
+			s.Pet = c;
+			s.Def = d;
+			s.AvgHit = AverageHit(c);
+			s.LastHurt = -100f;
+			MakeHappy(s); // a pet spawns happy
 			float max = MaxHealthFor(d, false);
 			c.SetMaxHealth(max);
 			c.SetHealth(max);
-			p.m_customData.Remove(RespawnKey);
-			Plugin.Debug($"[Pet] spawned {d.Name}: {max} health, {DamageFor(d):0} per hit (its average hit was {_avgHit:0}).");
+			p.m_customData.Remove(RespawnKey + s.Suffix);
+			Plugin.Debug($"[Pet] spawned {d.Name} (pet {s.Index + 1}): {max} health, {DamageFor(d):0} per hit (its average hit was {s.AvgHit:0}).");
 		}
 
 		/// <summary>
@@ -312,15 +384,26 @@ namespace LegendaryLoot.Classes
 			}
 		}
 
+		private static void Despawn(Slot s)
+		{
+			Destroy(s.Pet);
+			s.Pet = null;
+			s.Def = null;
+		}
+
+		/// <summary>Sends every pet away (and the spirit wolves).</summary>
 		public static void Despawn()
 		{
-			if (_pet != null && _pet.m_nview != null && _pet.m_nview.IsValid())
-			{
-				if (!_pet.m_nview.IsOwner()) _pet.m_nview.ClaimOwnership();
-				ZNetScene.instance.Destroy(_pet.gameObject);
-			}
-			_pet = null;
-			_petDef = null;
+			foreach (Slot s in Slots) Despawn(s);
+			foreach (Spirit w in Spirits) Destroy(w.C);
+			Spirits.Clear();
+		}
+
+		private static void Destroy(Character c)
+		{
+			if (c == null || c.m_nview == null || !c.m_nview.IsValid()) return;
+			if (!c.m_nview.IsOwner()) c.m_nview.ClaimOwnership();
+			ZNetScene.instance.Destroy(c.gameObject);
 		}
 
 		[HarmonyPatch(typeof(Character), nameof(Character.OnDeath))]
@@ -328,17 +411,82 @@ namespace LegendaryLoot.Classes
 		{
 			private static void Prefix(Character __instance)
 			{
-				if (__instance == null || __instance != _pet) return;
+				Slot s = SlotOf(__instance);
+				if (s == null) return;
 				Player p = Player.m_localPlayer;
 				if (p == null) return;
 				float minutes = Data.RespawnMinutes * (Stat("PetQuickReturn") > 0f ? 0.5f : 1f);
-				p.m_customData[RespawnKey] = (Now + minutes * 60f).ToString("0", CultureInfo.InvariantCulture);
-				p.Message(MessageHud.MessageType.Center, $"Your {_petDef?.Name ?? "pet"} fell. It returns in {minutes:0} minutes.");
-				_pet = null;
+				p.m_customData[RespawnKey + s.Suffix] = (Now + minutes * 60f).ToString("0", CultureInfo.InvariantCulture);
+				p.Message(MessageHud.MessageType.Center, $"Your {s.Def?.Name ?? "pet"} fell. It returns in {minutes:0} minutes.");
+				s.Pet = null;
 			}
 		}
 
-		// ---------- damage: the pet's hits are scaled to its target; armor setting on hits it takes ----------
+		// ---------- Feral Instinct: faster with a pet close by ----------
+
+		private static float _feral;
+
+		private static float FeralBonus(Player p)
+		{
+			float pct = IsHunter() ? Stat("FeralInstinct") : 0f;
+			if (pct <= 0f) return 0f;
+			foreach (Character c in Pets())
+				if (Vector3.Distance(c.transform.position, p.transform.position) <= FeralRange) return pct;
+			return 0f;
+		}
+
+		[HarmonyPatch(typeof(Player), nameof(Player.GetEquipmentMovementModifier))]
+		private static class Patch_Feral
+		{
+			private static void Postfix(Player __instance, ref float __result)
+			{
+				if (_feral > 0f && __instance == Player.m_localPlayer) __result += _feral / 100f;
+			}
+		}
+
+		// ---------- fighting together: Alpha's Call, Pack Tactics ----------
+
+		private static readonly Dictionary<ZDOID, float> PlayerHits = new Dictionary<ZDOID, float>();
+		private static readonly Dictionary<ZDOID, float> PetHits = new Dictionary<ZDOID, float>();
+
+		private static void Note(Dictionary<ZDOID, float> map, Character target)
+		{
+			if (map.Count > 100) map.Clear();
+			map[target.GetZDOID()] = Time.time;
+		}
+
+		private static bool Recent(Dictionary<ZDOID, float> map, Character target) =>
+			map.TryGetValue(target.GetZDOID(), out float t) && Time.time - t <= PackWindow;
+
+		/// <summary>
+		/// The local player hit a creature (TalentEffects): Alpha's Call sends the pets after it, and the return value is
+		/// Pack Tactics' damage bonus (%) if a pet is on that enemy too.
+		/// </summary>
+		public static float OnPlayerHit(Character target)
+		{
+			if (target == null || !IsHunter() || IsMine(target) || target.IsTamed()) return 0f;
+			Note(PlayerHits, target);
+			if (Stat("PetAssist") > 0f)
+			{
+				foreach (Character c in Pets()) Attack(c, target);
+				foreach (Spirit w in Spirits) Attack(w.C, target);
+			}
+			float pack = Stat("PackTactics");
+			if (pack <= 0f) return 0f;
+			if (Recent(PetHits, target)) return pack;
+			foreach (Character c in Pets())
+				if (c.GetComponent<MonsterAI>() is MonsterAI ai && ai.GetTargetCreature() == target) return pack;
+			return 0f;
+		}
+
+		private static void Attack(Character pet, Character target)
+		{
+			if (Alive(pet) == null || !(pet.GetComponent<MonsterAI>() is MonsterAI ai) || ai.GetTargetCreature() == target) return;
+			ai.SetTarget(target);
+			ai.SetAlerted(true);
+		}
+
+		// ---------- damage: the pets' hits are scaled to their target; armor setting on hits they take ----------
 
 		/// <summary>The average total damage of the creature's attacks (its weapons), for scaling.</summary>
 		private static float AverageHit(Character c)
@@ -367,25 +515,100 @@ namespace LegendaryLoot.Classes
 		{
 			private static void Prefix(Character __instance, HitData hit)
 			{
-				if (hit == null || _pet == null) return;
-				if (__instance == _pet)
+				if (hit == null) return;
+
+				// Hits on our pets: the Pet armor setting.
+				Slot hurt = SlotOf(__instance);
+				if (hurt != null || Spirits.Exists(w => w.C == __instance))
 				{
+					if (hurt != null) hurt.LastHurt = Time.time;
 					float armor = Mathf.Clamp(Plugin.PetArmor?.Value ?? 0f, 0f, 90f);
 					if (armor > 0f) hit.m_damage.Modify(1f - armor / 100f);
 					return;
 				}
-				if (hit.GetAttacker() != _pet || _petDef == null) return;
-				float target = DamageFor(_petDef);
-				float avg = _avgHit > 0f ? _avgHit : hit.GetTotalDamage();
-				if (avg > 0f) hit.m_damage.Modify(target / avg);
+
+				Character attacker = hit.GetAttacker();
+				if (attacker == null) return;
+				Slot s = SlotOf(attacker);
+				Spirit spirit = s == null ? Spirits.Find(w => w.C == attacker) : null;
+				if (s == null && spirit == null) return;
+
+				// Scale the hit to the pet's damage per hit.
+				PetDef def = s != null ? s.Def : spirit.Def;
+				float avg = s != null ? s.AvgHit : spirit.AvgHit;
+				if (def == null) return;
+				if (avg <= 0f) avg = hit.GetTotalDamage();
+				float scale = avg > 0f ? DamageFor(def) / avg : 1f;
+
+				if (__instance.IsPlayer() || __instance.IsTamed()) { hit.m_damage.Modify(scale); return; }
+
+				float pct = 0f;
+				pct += TalentEffects.MarkedPreyBonus(__instance);          // Marked Prey: "you and your pet"
+				float pack = Stat("PackTactics");
+				if (pack > 0f && Recent(PlayerHits, __instance)) pct += pack; // Pack Tactics: you're on it too
+				if (s != null && Buffs.Has("callwild")) pct += CallDamage;  // Call of the Wild
+				hit.m_damage.Modify(scale * (1f + pct / 100f));
+				Note(PetHits, __instance);
+
+				// Alpha: some of the pet's hits stagger (not bosses).
+				if (s != null && Stat("PetAlpha") > 0f && !__instance.IsBoss() && UnityEngine.Random.value * 100f < AlphaStaggerChance)
+					__instance.Stagger(hit.m_dir);
+			}
+		}
+
+		// ---------- Call of the Wild: spirit wolves for a while ----------
+
+		private class Spirit
+		{
+			public Character C;
+			public PetDef Def;
+			public float AvgHit;
+			public float Until;
+		}
+
+		private static readonly List<Spirit> Spirits = new List<Spirit>();
+
+		/// <summary>Call of the Wild: your pets heal to full, and spirit wolves fight beside you for a while.</summary>
+		public static void CallOfTheWild(Player p, int wolves, float seconds)
+		{
+			foreach (Character c in Pets())
+			{
+				c.SetHealth(c.GetMaxHealth());
+				Fx.Play("vfx_HealthUpgrade", c.GetCenterPoint(), 1f);
+			}
+			PetDef wolf = AllPets().Find(d => d.Prefab == "Wolf") ?? new PetDef { Prefab = "Wolf", Name = "Wolf", Health = 0.8f, Damage = 1.25f };
+			for (int i = 0; i < wolves; i++)
+			{
+				Character c = Summon(p, "Wolf", -1, "Spirit Wolf", 1f);
+				if (c == null) continue;
+				float max = MaxHealthFor(wolf, false);
+				c.SetMaxHealth(max);
+				c.SetHealth(max);
+				Fx.Play("vfx_ghost_death", c.GetCenterPoint(), 1f);
+				Spirits.Add(new Spirit { C = c, Def = wolf, AvgHit = AverageHit(c), Until = Time.time + seconds });
+				// Straight into the fight if you're in one.
+				foreach (Character pet in Pets())
+					if (pet.GetComponent<MonsterAI>() is MonsterAI ai && ai.GetTargetCreature() != null) { Attack(c, ai.GetTargetCreature()); break; }
+			}
+		}
+
+		private static void TickSpirits(Player p)
+		{
+			for (int i = Spirits.Count - 1; i >= 0; i--)
+			{
+				Spirit w = Spirits[i];
+				if (Alive(w.C) != null && Time.time < w.Until && IsHunter() && !p.IsDead()) continue;
+				if (Alive(w.C) != null) Fx.Play("vfx_ghost_death", w.C.GetCenterPoint(), 1f);
+				Destroy(w.C);
+				Spirits.RemoveAt(i);
 			}
 		}
 
 		// ---------- hunger: the cue, the hover text, feeding ----------
 
-		private static void HungerCue(Player p, bool hungry)
+		private static void HungerCue(Player p, Slot s, bool hungry)
 		{
-			const string seName = "LLA_PetHungry";
+			string seName = "LLA_PetHungry" + s.Suffix;
 			int hash = seName.GetStableHashCode();
 			SEMan seman = p.GetSEMan();
 			if (hungry)
@@ -394,29 +617,26 @@ namespace LegendaryLoot.Classes
 				{
 					var se = ScriptableObject.CreateInstance<StatusEffect>();
 					se.name = seName;
-					se.m_name = "Your pet is hungry";
-					se.m_tooltip = $"Your {_petDef?.Name ?? "pet"} has half its health until it eats. Use any food on it.";
+					se.m_name = $"Your {s.Def?.Name ?? "pet"} is hungry";
+					se.m_tooltip = $"Your {s.Def?.Name ?? "pet"} has half its health until it eats. Use any food on it.";
 					se.m_ttl = 0f; // until fed
-					se.m_icon = HungryIcon();
+					se.m_icon = HungryIcon(s);
 					seman.AddStatusEffect(se, true, 0, 0f, 0);
 				}
-				if (!_hungryShown)
+				if (!s.HungryShown)
 				{
-					_hungryShown = true;
-					p.Message(MessageHud.MessageType.Center, $"Your {_petDef?.Name ?? "pet"} is hungry. Give it any food.");
+					s.HungryShown = true;
+					p.Message(MessageHud.MessageType.Center, $"Your {s.Def?.Name ?? "pet"} is hungry. Give it any food.");
 				}
 			}
 			else if (seman.HaveStatusEffect(hash)) seman.RemoveStatusEffect(hash, true);
 		}
 
-		private static Sprite _hungryIcon;
-
 		/// <summary>The icon for "hungry": the pet's trophy if it has one, else cooked meat.</summary>
-		private static Sprite HungryIcon()
+		private static Sprite HungryIcon(Slot s)
 		{
-			string trophy = _petDef != null ? Trophy(_petDef.Prefab) : null;
-			Sprite s = ItemIcon(trophy) ?? ItemIcon("CookedMeat");
-			return s ?? _hungryIcon;
+			string trophy = s.Def != null ? Trophy(s.Def.Prefab) : null;
+			return ItemIcon(trophy) ?? ItemIcon("CookedMeat");
 		}
 
 		/// <summary>The pet's trophy item name (TrophyBoar...; "moose" -> TrophyMoose).</summary>
@@ -434,25 +654,27 @@ namespace LegendaryLoot.Classes
 		public static bool IsFood(ItemDrop.ItemData item) =>
 			item != null && (item.m_shared.m_food > 0f || item.m_shared.m_foodStamina > 0f || item.m_shared.m_foodEitr > 0f);
 
-		/// <summary>Feeds the pet one of that food. True if it ate.</summary>
+		/// <summary>Feeds a pet one of that food. True if it ate.</summary>
 		public static bool Feed(Character pet, Humanoid user, ItemDrop.ItemData item)
 		{
-			if (pet == null || pet != _pet || !(user is Player p) || p != Player.m_localPlayer || !IsFood(item)) return false;
+			Slot s = SlotOf(pet);
+			if (s == null || !(user is Player p) || p != Player.m_localPlayer || !IsFood(item)) return false;
 			p.GetInventory().RemoveItem(item, 1);
-			MakeHappy();
-			p.Message(MessageHud.MessageType.Center, $"Your {_petDef?.Name ?? "pet"} is happy ({Data.HappyMinutes:0} minutes).");
+			MakeHappy(s);
+			p.Message(MessageHud.MessageType.Center, $"Your {s.Def?.Name ?? "pet"} is happy ({Data.HappyMinutes:0} minutes).");
 			Tameable t = pet.GetComponent<Tameable>();
 			if (t != null) t.m_sootheEffect.Create(pet.GetCenterPoint(), Quaternion.identity);
-			Tick(p);
+			Tick(p, s);
 			return true;
 		}
 
 		/// <summary>The pet's hover line: hungry, or how long it stays happy.</summary>
 		public static string HoverLine(Character pet)
 		{
-			if (pet == null || pet != _pet) return "";
-			if (Hungry) return "\n<color=#E0A040>Hungry: use any food on it</color>";
-			return $"\n<color=#A0D080>Happy ({Math.Ceiling(HappyLeft() / 60d):0} min)</color>";
+			Slot s = SlotOf(pet);
+			if (s == null) return "";
+			if (IsHungry(s)) return "\n<color=#E0A040>Hungry: use any food on it</color>";
+			return $"\n<color=#A0D080>Happy ({Math.Ceiling(HappyLeft(s) / 60d):0} min)</color>";
 		}
 
 		[HarmonyPatch(typeof(Tameable), nameof(Tameable.UseItem))]
@@ -461,19 +683,19 @@ namespace LegendaryLoot.Classes
 			private static bool Prefix(Tameable __instance, Humanoid user, ItemDrop.ItemData item, ref bool __result)
 			{
 				Character c = __instance.GetComponent<Character>();
-				if (c == null || c != _pet || !IsFood(item)) return true;
+				if (SlotOf(c) == null || !IsFood(item)) return true;
 				__result = Feed(c, user, item);
 				return false;
 			}
 		}
 
-		/// <summary>The game's own tame hunger doesn't apply to our pets (ours is the 30-minute happy timer).</summary>
+		/// <summary>The game's own tame hunger doesn't apply to ours (ours is the 30-minute happy timer).</summary>
 		[HarmonyPatch(typeof(Tameable), nameof(Tameable.IsHungry))]
 		private static class Patch_VanillaHunger
 		{
 			private static void Postfix(Tameable __instance, ref bool __result)
 			{
-				if (__result && _pet != null && __instance.gameObject == _pet.gameObject) __result = false;
+				if (__result && IsMine(__instance.GetComponent<Character>())) __result = false;
 			}
 		}
 
@@ -483,7 +705,7 @@ namespace LegendaryLoot.Classes
 			private static void Postfix(Tameable __instance, ref string __result)
 			{
 				Character c = __instance.GetComponent<Character>();
-				if (c != null && c == _pet) __result += HoverLine(c);
+				if (SlotOf(c) != null) __result += HoverLine(c);
 			}
 		}
 	}

@@ -19,7 +19,7 @@ namespace LegendaryLoot.Classes
 	///
 	/// Done so far: the Hunter. Instinct fills from bow, crossbow and spear hits and perfect dodges, and never drains:
 	/// you can save it for when you need it (it's kept with the character, per class). Marksman ability: Hawkeye.
-	/// Tamer ability (Call of the Wild) needs the pet.
+	/// Tamer ability: Call of the Wild (your pets heal to full and hit harder, and spirit wolves join for a while).
 	/// </summary>
 	public static class ClassAbility
 	{
@@ -33,6 +33,7 @@ namespace LegendaryLoot.Classes
 		private static bool _wasReady;
 		private static Sprite _activeIcon;
 		public const int HawkeyePierce = 2; // enemies each shot passes through
+		public const int CallWolves = 2;    // spirit wolves Call of the Wild summons
 
 		public static float Value { get; private set; }
 		private static float _lastGain = -100f;
@@ -52,8 +53,11 @@ namespace LegendaryLoot.Classes
 			}
 		}
 
-		/// <summary>True if the ability works in this build (Call of the Wild waits for pets).</summary>
-		public static bool AbilityActive => AbilityName == "Hawkeye";
+		/// <summary>True if the ability works in this build.</summary>
+		public static bool AbilityActive => AbilityName == "Hawkeye" || AbilityName == "Call of the Wild";
+
+		/// <summary>True while an ability is running (no Instinct then, so it can't chain back to back).</summary>
+		public static bool Running => Buffs.Has("hawkeye") || Buffs.Has("callwild");
 
 		public static bool Ready => AbilityActive && Value >= Max;
 
@@ -77,7 +81,7 @@ namespace LegendaryLoot.Classes
 		public static void Gain(float amount)
 		{
 			if (!ClassSystem.Enabled || ResourceName == null || AbilityName == null) return;
-			if (Buffs.Has("hawkeye")) return; // no Instinct while Hawkeye is running, so it can't chain back to back
+			if (Running) return; // no Instinct while the ability is running, so it can't chain back to back
 			Sync();
 			Value = Mathf.Min(Max, Value + amount);
 			_lastGain = Time.time;
@@ -142,7 +146,7 @@ namespace LegendaryLoot.Classes
 
 			// Just became ready: the crow feathers gather in (the crow death burst, played backward) with its sound.
 			bool ready = Ready;
-			if (ready && !_wasReady && AbilityName == "Hawkeye")
+			if (ready && !_wasReady)
 			{
 				ReverseVfx.Play("vfx_crow_death", p.GetCenterPoint(), p.transform, 1.5f, 3f); // 50% faster, without its 3 s of empty start
 				LegendaryLoot.SoundLibrary.PlayAt(ReadySound, p.GetCenterPoint(), 1f, 30f);
@@ -192,11 +196,19 @@ namespace LegendaryLoot.Classes
 					Spawn("sfx_charred_archer_bow_release", p); // the game's own sound prefab
 					ShowIcon(p, "Hawkeye", "+50% draw and reload speed, +25% spear attack speed, and your shots pierce.", HawkeyeSeconds);
 					break;
+				case "Call of the Wild":
+					Buffs.Add("callwild", 1f, HunterPet.CallSeconds, 1);
+					p.Message(MessageHud.MessageType.Center, "Call of the Wild!");
+					Spawn("sfx_wolf_haul", p); // a wolf's howl
+					HunterPet.CallOfTheWild(p, CallWolves, HunterPet.CallSeconds);
+					ShowIcon(p, "Call of the Wild", $"Your pets deal +{HunterPet.CallDamage:0}% damage, and spirit wolves fight beside you.",
+						HunterPet.CallSeconds, HunterPet.ItemIcon("TrophyWolf"));
+					break;
 			}
 		}
 
 		/// <summary>The buff icon with its countdown, top right with the game's other timed effects.</summary>
-		private static void ShowIcon(Player p, string name, string tooltip, float seconds)
+		private static void ShowIcon(Player p, string name, string tooltip, float seconds, Sprite icon = null)
 		{
 			if (_activeIcon == null) _activeIcon = LegendaryLoot.Weathering.LoadOverride(ActiveIcon, 0, quiet: true);
 			var se = ScriptableObject.CreateInstance<StatusEffect>();
@@ -204,7 +216,7 @@ namespace LegendaryLoot.Classes
 			se.m_name = name;
 			se.m_tooltip = tooltip;
 			se.m_ttl = seconds;
-			se.m_icon = _activeIcon;
+			se.m_icon = icon != null ? icon : _activeIcon;
 			p.GetSEMan().AddStatusEffect(se, true, 0, 0f, 0);
 		}
 

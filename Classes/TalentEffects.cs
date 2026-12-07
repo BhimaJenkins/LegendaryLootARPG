@@ -27,6 +27,7 @@ namespace LegendaryLoot.Classes
 	///   Volley N            every Nth shot fires 2 extra arrows in a spread
 	///   Deadeye             aim 2 s standing still: the next shot always crits
 	///   RainOfArrows %      every 30 s, a full-draw shot rains arrows where it lands (6 m, 3 s, this % of its damage)
+/// Survivalist pet talents (Alpha's Call, Alpha, Feral Instinct, Pack Tactics, Lick Your Wounds, Two of a Kind): HunterPet.
 	/// Only the local player's own talents count (each player's game runs its own).
 	/// </summary>
 	public static class TalentEffects
@@ -109,7 +110,7 @@ namespace LegendaryLoot.Classes
 				if (!(hit.GetAttacker() is Player self) || !IsLocal(self) || __instance == self || __instance.IsPlayer()) return;
 				if (!ClassSystem.Enabled) return;
 
-				float pct = 0f;
+				float pct = HunterPet.OnPlayerHit(__instance); // Alpha's Call sends the pets; Pack Tactics' bonus
 				// Marked Prey: more damage to an enemy your arrows marked (any of your hits); arrows renew the mark.
 				float marked = Stat("MarkedPrey");
 				if (marked > 0f)
@@ -142,6 +143,14 @@ namespace LegendaryLoot.Classes
 
 		private const float MarkSeconds = 8f;
 		private static readonly Dictionary<ZDOID, float> Marks = new Dictionary<ZDOID, float>();
+
+		/// <summary>Marked Prey's bonus (%) for a hit on this creature, if your arrows have marked it (your pets use it too).</summary>
+		public static float MarkedPreyBonus(Character c)
+		{
+			if (c == null || !ClassSystem.Enabled) return 0f;
+			float marked = Stat("MarkedPrey");
+			return marked > 0f && Marks.TryGetValue(c.GetZDOID(), out float until) && Time.time < until ? marked : 0f;
+		}
 
 		/// <summary>A red target reticle over a marked enemy's head while the mark lasts (your game only).</summary>
 		private static void MarkFx(Character c)

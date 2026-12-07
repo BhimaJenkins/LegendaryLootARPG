@@ -47,28 +47,28 @@ trees:
       - { id: H-B1b, name: "Forager", ranks: ["+50% from berries, mushrooms and thistle"], stats: { ForagerYield: [50] } }
       - { id: H-B1b1, ranks: ["+3 health", "+5 health", "+8 health", "+10 health", "+13 health"], stats: { IncreaseHealth: [3, 5, 8, 10, 13] } }
       - { id: H-B1b2, ranks: ["+1 Sneak", "+2 Sneak", "+3 Sneak", "+4 Sneak", "+5 Sneak"], skills: { Sneak: [1, 2, 3, 4, 5] } }
-      - { id: H-BM1, name: "Alpha's Call", ranks: ["Your pet attacks what you attack and returns after 5 minutes instead of 10"] }
+      - { id: H-BM1, name: "Alpha's Call", ranks: ["Your pet attacks what you attack and returns after 5 minutes instead of 10"], stats: { PetAssist: [1], PetQuickReturn: [1] } }
       - { id: H-B2a, name: "Hardy", ranks: ["+15 health; Armor increased by 10%"], stats: { IncreaseHealth: [15], ArmorPercent: [10] } }
       - { id: H-B2a1, ranks: ["+3% pet health", "+5% pet health", "+8% pet health", "+10% pet health", "+13% pet health"], stats: { PetHealth: [3, 5, 8, 10, 13] } }
       - { id: H-B2a2, ranks: ["+3% pet damage", "+5% pet damage", "+8% pet damage", "+10% pet damage", "+13% pet damage"], stats: { PetDamage: [3, 5, 8, 10, 13] } }
       - { id: H-B2b, name: "Trail Rations", ranks: ["Food lasts 15% longer"], stats: { FoodDuration: [15] } }
       - { id: H-B2b1, ranks: ["+3 health", "+5 health", "+8 health", "+10 health", "+13 health"], stats: { IncreaseHealth: [3, 5, 8, 10, 13] } }
       - { id: H-B2b2, ranks: ["+1 Sneak", "+2 Sneak", "+3 Sneak", "+4 Sneak", "+5 Sneak"], skills: { Sneak: [1, 2, 3, 4, 5] } }
-      - { id: H-BM2, name: "Alpha", ranks: ["Your pet becomes an alpha: 25% bigger, +50% health, and its attacks stagger"] }
-      - { id: H-B3a, name: "Feral Instinct", ranks: ["+10% movement speed while your pet is within 15 m"] }
+      - { id: H-BM2, name: "Alpha", ranks: ["Your pet becomes an alpha: +50% health, and its attacks have a 30% chance to stagger (not bosses)"], stats: { PetAlpha: [1] } }
+      - { id: H-B3a, name: "Feral Instinct", ranks: ["+10% movement speed while your pet is within 15 m"], stats: { FeralInstinct: [10] } }
       - { id: H-B3a1, ranks: ["+3% pet health and +3% pet damage", "+5% pet health and +5% pet damage", "+8% pet health and +8% pet damage", "+10% pet health and +10% pet damage", "+13% pet health and +13% pet damage"], stats: { PetHealth: [3, 5, 8, 10, 13], PetDamage: [3, 5, 8, 10, 13] } }
       - { id: H-B3a2, ranks: ["+3 Axes, Dual Axes, Dual Knives, and Fist Weapons", "+5 Axes, Dual Axes, Dual Knives, and Fist Weapons", "+8 Axes, Dual Axes, Dual Knives, and Fist Weapons", "+10 Axes, Dual Axes, Dual Knives, and Fist Weapons", "+13 Axes, Dual Axes, Dual Knives, and Fist Weapons"], skills: { Axes: [3, 5, 8, 10, 13], Knives: [3, 5, 8, 10, 13], Unarmed: [3, 5, 8, 10, 13] } }
       - { id: H-B3b, name: "Savage Claws", ranks: ["+10% Critical Strike Chance and 25% Critical Damage when using Dual Knives, Axes, Dual Axes or Fist Weapons"], stats: { ClawsCritChance: [10], ClawsCritDamage: [25] } }
       - { id: H-B3b1, ranks: ["+3 health and +1 Sneak", "+5 health and +2 Sneak", "+8 health and +3 Sneak", "+10 health and +4 Sneak", "+13 health and +5 Sneak"], stats: { IncreaseHealth: [3, 5, 8, 10, 13] }, skills: { Sneak: [1, 2, 3, 4, 5] } }
       - { id: H-B3b2, ranks: ["+0.6% Critical Strike Chance for you and your Summons", "+1.2% Critical Strike Chance for you and your Summons", "+1.8% Critical Strike Chance for you and your Summons", "+2.4% Critical Strike Chance for you and your Summons", "+3% Critical Strike Chance for you and your Summons"], stats: { CritChance: [0.6, 1.2, 1.8, 2.4, 3] } }
-      - { id: H-BM3, name: "Pack Tactics", ranks: ["You and your pet deal +20% damage to the enemy you're both fighting"] }
-      - { id: H-B4a, name: "Lick Your Wounds", ranks: ["Out of combat your pet heals 2% health per second"] }
+      - { id: H-BM3, name: "Pack Tactics", ranks: ["You and your pet deal +20% damage to the enemy you're both fighting"], stats: { PackTactics: [20] } }
+      - { id: H-B4a, name: "Lick Your Wounds", ranks: ["Out of combat your pet heals 2% health per second"], stats: { PetRegen: [2] } }
       - { id: H-B4a1, ranks: ["+3% pet health and +3% pet damage", "+5% pet health and +5% pet damage", "+8% pet health and +8% pet damage", "+10% pet health and +10% pet damage", "+13% pet health and +13% pet damage"], stats: { PetHealth: [3, 5, 8, 10, 13], PetDamage: [3, 5, 8, 10, 13] } }
       - { id: H-B4a2, ranks: ["+3% Maximum Stamina and Stamina Regeneration", "+5% Maximum Stamina and Stamina Regeneration", "+8% Maximum Stamina and Stamina Regeneration", "+10% Maximum Stamina and Stamina Regeneration", "+13% Maximum Stamina and Stamina Regeneration"], stats: { StaminaPercent: [3, 5, 8, 10, 13], ModifyStaminaRegen: [3, 5, 8, 10, 13] } }
       - { id: H-B4b, name: "Weathered", ranks: ["Immune to Cold and Wet (not Freezing)"], stats: { ImmuneCold: [1], ImmuneWet: [1] } }
       - { id: H-B4b1, ranks: ["+3 health and +1 Sneak", "+5 health and +2 Sneak", "+8 health and +3 Sneak", "+10 health and +4 Sneak", "+13 health and +5 Sneak"], stats: { IncreaseHealth: [3, 5, 8, 10, 13] }, skills: { Sneak: [1, 2, 3, 4, 5] } }
       - { id: H-B4b2, ranks: ["Reduce stamina while running by 3%", "Reduce stamina while running by 5%", "Reduce stamina while running by 8%", "Reduce stamina while running by 10%", "Reduce stamina while running by 13%"], stats: { ModifySprintStaminaUse: [3, 5, 8, 10, 13] } }
-      - { id: H-BM4, name: "Two of a Kind", ranks: ["A second pet fights beside you; choose it at your trainer from the pets you've unlocked (it can be the same kind as your first)"] }
+      - { id: H-BM4, name: "Two of a Kind", ranks: ["A second pet fights beside you; choose it at your trainer from the pets you've unlocked (it can be the same kind as your first)"], stats: { PetSecond: [1] } }
   Warrior:
     sides: ["Weapon Master", "Shieldwall"]
     nodes:

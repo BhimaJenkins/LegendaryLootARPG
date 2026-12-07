@@ -27,6 +27,10 @@ namespace LegendaryLoot.Classes
 		private const float DrainDelay = 6f, DrainPerSecond = 4f;
 
 		public const float HawkeyeSeconds = 10f;
+		public const string ReadySound = "hawkeyeready.ogg";   // audio folder: plays (for you) when Instinct fills
+		private const string ActiveIcon = "hawkeyeactive.png"; // textures folder: the buff icon while Hawkeye runs
+		private static bool _wasReady;
+		private static Sprite _activeIcon;
 		public const int HawkeyePierce = 2; // enemies each shot passes through
 
 		public static float Value { get; private set; }
@@ -72,6 +76,7 @@ namespace LegendaryLoot.Classes
 		public static void Gain(float amount)
 		{
 			if (!ClassSystem.Enabled || ResourceName == null || AbilityName == null) return;
+			if (Buffs.Has("hawkeye")) return; // no Instinct while Hawkeye is running, so it can't chain back to back
 			Sync();
 			Value = Mathf.Min(Max, Value + amount);
 			_lastGain = Time.time;
@@ -118,6 +123,15 @@ namespace LegendaryLoot.Classes
 			if (Value > 0f && Time.time - _lastGain > DrainDelay)
 				Value = Mathf.Max(0f, Value - DrainPerSecond * Time.deltaTime);
 
+			// Just became ready: the crow feathers gather in (the crow death burst, played backward) with its sound.
+			bool ready = Ready;
+			if (ready && !_wasReady && AbilityName == "Hawkeye")
+			{
+				ReverseVfx.Play("vfx_crow_death", p.GetCenterPoint(), p.transform);
+				LegendaryLoot.SoundLibrary.PlayAt(ReadySound, p.GetCenterPoint(), 1f, 30f);
+			}
+			_wasReady = ready;
+
 			float rt = ReadRightTrigger();
 			bool rtHeld = rt > 0.5f;
 			bool keyHeld = Plugin.ClassAbilityKey != null && Plugin.ClassAbilityKey.Value.IsPressed();
@@ -157,8 +171,22 @@ namespace LegendaryLoot.Classes
 					Buffs.Add("spearSpeed", 25f, HawkeyeSeconds, 1);
 					p.Message(MessageHud.MessageType.Center, "Hawkeye!");
 					Spawn("vfx_archerytarget_bullseye", p);
+					ShowIcon(p, "Hawkeye", "+50% draw and reload speed, +25% spear attack speed, and your shots pierce.", HawkeyeSeconds);
 					break;
 			}
+		}
+
+		/// <summary>The buff icon with its countdown, top right with the game's other timed effects.</summary>
+		private static void ShowIcon(Player p, string name, string tooltip, float seconds)
+		{
+			if (_activeIcon == null) _activeIcon = LegendaryLoot.Weathering.LoadOverride(ActiveIcon, 0, quiet: true);
+			var se = ScriptableObject.CreateInstance<StatusEffect>();
+			se.name = "LLA_" + name.Replace(" ", "");
+			se.m_name = name;
+			se.m_tooltip = tooltip;
+			se.m_ttl = seconds;
+			se.m_icon = _activeIcon;
+			p.GetSEMan().AddStatusEffect(se, true, 0, 0f, 0);
 		}
 
 		private static void Spawn(string name, Player p)

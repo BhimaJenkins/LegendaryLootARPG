@@ -144,7 +144,7 @@ namespace LegendaryLoot.Classes
 			bool ready = Ready;
 			if (ready && !_wasReady && AbilityName == "Hawkeye")
 			{
-				ReverseVfx.Play("vfx_crow_death", p.GetCenterPoint(), p.transform, 1.5f); // 50% faster
+				ReverseVfx.Play("vfx_crow_death", p.GetCenterPoint(), p.transform, 1.5f, 3f); // 50% faster, without its 3 s of empty start
 				LegendaryLoot.SoundLibrary.PlayAt(ReadySound, p.GetCenterPoint(), 1f, 30f);
 			}
 			_wasReady = ready;

@@ -100,7 +100,7 @@ namespace LegendaryLoot.Classes
 					? $"{(mine ? "Your pet." : $"Make the {d.Name} your pet.")}\n\n{HunterPet.MaxHealthFor(d, false):0} health, about {HunterPet.DamageFor(d):0} damage per hit" +
 					  (string.IsNullOrEmpty(d.Style) ? "" : $" ({d.Style})") + ".\n\n<color=#A8A8A8>Every pet grows stronger with each boss you beat.</color>"
 					: $"Unlocked by beating {(d.Unlock < tiers.Count ? tiers[d.Unlock].Boss : "a later boss")}.";
-				Trader.TradeItem ti = Add(list, Action.Pet, name, HunterPet.ItemIcon("Trophy" + d.Prefab) ?? fallback, 0, tip, "Hunter");
+				Trader.TradeItem ti = Add(list, Action.Pet, name, HunterPet.ItemIcon(HunterPet.Trophy(d.Prefab)) ?? fallback, 0, tip, "Hunter");
 				PetFor[ti] = d;
 			}
 		}

@@ -211,8 +211,12 @@ namespace LegendaryLoot
 				if (info == null || info.m_topic != Title || __instance.m_textArea == null) return;
 				string text = Build(p);
 				if (text == info.m_text) return;
+				// Don't redraw under a scrolling stick or wheel, and keep the reader's place when the text changes.
+				if (Mathf.Abs(ZInput.GetJoyRightStickY()) > 0.1f || Mathf.Abs(ZInput.GetMouseScrollWheel()) > 0f) { _next = Time.unscaledTime + 0.25f; return; }
+				float keep = __instance.m_rightScrollbar != null ? __instance.m_rightScrollbar.value : -1f;
 				info.m_text = text;
 				__instance.m_textArea.text = Localization.instance.Localize(text);
+				if (keep >= 0f) { Canvas.ForceUpdateCanvases(); __instance.m_rightScrollbar.value = keep; }
 			}
 		}
 

@@ -242,6 +242,7 @@ namespace LegendaryLoot.Classes
 				foreach (PetDef d in AllPets())
 					if (Utils.GetPrefabName(c.gameObject) == d.Prefab) _petDef = d;
 				_avgHit = AverageHit(c);
+				EnsureTameable(c);
 				return c;
 			}
 			return null;
@@ -279,7 +280,7 @@ namespace LegendaryLoot.Classes
 			if (breed != null) UnityEngine.Object.Destroy(breed);
 			float size = d.Size * (Stat("PetAlpha") > 0f ? 1.25f : 1f);
 			if (!Mathf.Approximately(size, 1f)) c.m_nview.SetLocalScale(go.transform.localScale * size);
-			if (c.GetComponent<Tameable>() == null) go.AddComponent<PetFeeder>(); // so it can be fed and shows its hover
+			EnsureTameable(c);
 
 			_pet = c;
 			_petDef = d;
@@ -290,6 +291,25 @@ namespace LegendaryLoot.Classes
 			c.SetHealth(max);
 			p.m_customData.Remove(RespawnKey);
 			Plugin.Debug($"[Pet] spawned {d.Name}: {max} health, {DamageFor(d):0} per hit (its average hit was {_avgHit:0}).");
+		}
+
+		/// <summary>
+		/// Creatures the game can't tame (Bear, Abomination, Seeker...) get the game's own taming component on our
+		/// side, so every pet has the same hover (Pet, Rename, hunger) and can be fed and told to follow or stay.
+		/// </summary>
+		private static void EnsureTameable(Character c)
+		{
+			if (c == null || c.GetComponent<Tameable>() != null || c.GetComponent<PetFeeder>() != null) return;
+			try
+			{
+				Tameable t = c.gameObject.AddComponent<Tameable>();
+				t.m_commandable = true;
+			}
+			catch (Exception e)
+			{
+				Plugin.Debug($"[Pet] couldn't add taming to {c.name}: {e.Message}");
+				c.gameObject.AddComponent<PetFeeder>(); // still feedable
+			}
 		}
 
 		public static void Despawn()
@@ -394,10 +414,14 @@ namespace LegendaryLoot.Classes
 		/// <summary>The icon for "hungry": the pet's trophy if it has one, else cooked meat.</summary>
 		private static Sprite HungryIcon()
 		{
-			string trophy = _petDef != null ? "Trophy" + _petDef.Prefab : null;
+			string trophy = _petDef != null ? Trophy(_petDef.Prefab) : null;
 			Sprite s = ItemIcon(trophy) ?? ItemIcon("CookedMeat");
 			return s ?? _hungryIcon;
 		}
+
+		/// <summary>The pet's trophy item name (TrophyBoar...; "moose" -> TrophyMoose).</summary>
+		public static string Trophy(string prefab) =>
+			string.IsNullOrEmpty(prefab) ? null : "Trophy" + char.ToUpperInvariant(prefab[0]) + prefab.Substring(1);
 
 		public static Sprite ItemIcon(string prefab)
 		{
@@ -440,6 +464,16 @@ namespace LegendaryLoot.Classes
 				if (c == null || c != _pet || !IsFood(item)) return true;
 				__result = Feed(c, user, item);
 				return false;
+			}
+		}
+
+		/// <summary>The game's own tame hunger doesn't apply to our pets (ours is the 30-minute happy timer).</summary>
+		[HarmonyPatch(typeof(Tameable), nameof(Tameable.IsHungry))]
+		private static class Patch_VanillaHunger
+		{
+			private static void Postfix(Tameable __instance, ref bool __result)
+			{
+				if (__result && _pet != null && __instance.gameObject == _pet.gameObject) __result = false;
 			}
 		}
 

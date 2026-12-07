@@ -43,7 +43,7 @@ namespace LegendaryLoot.Classes
 				// Only systems that aren't a child of another system get simulated (children come along).
 				if (ps.transform.parent == null || ps.transform.parent.GetComponentInParent<ParticleSystem>() == null) r._roots.Add(ps);
 			}
-			r._length = Mathf.Clamp(r._length, 0.2f, 8f);
+			r._length = Mathf.Clamp(r._length, 0.2f, 6f);
 			r._speed = Mathf.Max(0.1f, speed);
 			r._length = Mathf.Max(0.5f, r._length - skip * r._speed); // keep at least half a second of effect
 			r._start = Time.time;

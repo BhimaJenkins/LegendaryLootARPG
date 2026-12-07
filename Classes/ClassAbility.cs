@@ -189,6 +189,7 @@ namespace LegendaryLoot.Classes
 					Buffs.Add("spearSpeed", 25f, HawkeyeSeconds, 1);
 					p.Message(MessageHud.MessageType.Center, "Hawkeye!");
 					Spawn("vfx_archerytarget_bullseye", p);
+					Spawn("sfx_charred_archer_bow_release", p); // the game's own sound prefab
 					ShowIcon(p, "Hawkeye", "+50% draw and reload speed, +25% spear attack speed, and your shots pierce.", HawkeyeSeconds);
 					break;
 			}

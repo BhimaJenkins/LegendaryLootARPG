@@ -124,7 +124,10 @@ namespace LegendaryLoot.Classes
 						if (Marks.Count > 100) Marks.Clear();
 					}
 				}
-				if (IsRanged(hit.m_skill) || hit.m_skill == Skills.SkillType.Spears) ClassAbility.Gain(ClassAbility.InstinctPerHit); // Instinct
+				// Instinct: bow, crossbow, spear, knife and fist hits.
+				if (IsRanged(hit.m_skill) || hit.m_skill == Skills.SkillType.Spears || hit.m_skill == Skills.SkillType.Knives
+				    || hit.m_skill == Skills.SkillType.Unarmed)
+					ClassAbility.Gain(ClassAbility.InstinctPerHit);
 				if (IsRanged(hit.m_skill))
 				{
 					pct += Stat("RangedDamage");

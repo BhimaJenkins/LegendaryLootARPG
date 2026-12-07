@@ -17,7 +17,8 @@ namespace LegendaryLoot.Classes
 	/// the press goes to the ability, and Keen Combat (and the game's own attack on RT) doesn't see that press at all
 	/// until the button is let go. When it isn't ready, nothing here touches the button.
 	///
-	/// Done so far: the Hunter. Instinct fills from bow, crossbow and spear hits and perfect dodges, and never drains:
+	/// Done so far: the Hunter. Instinct fills from bow, crossbow, spear, knife and fist hits, perfect dodges, and (when
+	/// your ability is Call of the Wild) your pets' hits, and never drains:
 	/// you can save it for when you need it (it's kept with the character, per class). Marksman ability: Hawkeye.
 	/// Tamer ability: Call of the Wild (your pets heal to full and hit harder, and spirit wolves join for a while).
 	/// </summary>

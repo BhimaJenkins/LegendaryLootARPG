@@ -14,10 +14,11 @@ namespace LegendaryLoot.Classes
 	/// </summary>
 	public static class TrainerShop
 	{
-		private enum Action { Become, Train, Talents, Respec }
+		private enum Action { Become, Train, Talents, Respec, Pet }
 
 		private static readonly Dictionary<Trader.TradeItem, Action> Actions = new Dictionary<Trader.TradeItem, Action>();
 		private static readonly Dictionary<Trader.TradeItem, string> ClassFor = new Dictionary<Trader.TradeItem, string>();
+		private static readonly Dictionary<Trader.TradeItem, PetDef> PetFor = new Dictionary<Trader.TradeItem, PetDef>();
 
 		public static int RespecPrice() =>
 			Mathf.Max(0, Mathf.RoundToInt(ClassSystem.TrainCost(ClassSystem.Mine?.Level ?? 1) * (Plugin.RespecCostMultiplier?.Value ?? 1f)));
@@ -47,7 +48,7 @@ namespace LegendaryLoot.Classes
 		private static List<Trader.TradeItem> Entries(TrainerNpc v)
 		{
 			ClassSystem.Progress mine = ClassSystem.Mine;
-			string key = $"{v.GetInstanceID()}|{ClassSystem.Current?.Id}|{mine?.Level}|{(int)(mine?.Xp ?? 0f)}|{ClassSystem.ReadyToTrain}|{TrainPrice(mine?.Level ?? 1)}|{mine?.Talents}|{RespecPrice()}|{DataStore.Classes.GetHashCode()}";
+			string key = $"{v.GetInstanceID()}|{ClassSystem.Current?.Id}|{mine?.Level}|{(int)(mine?.Xp ?? 0f)}|{ClassSystem.ReadyToTrain}|{TrainPrice(mine?.Level ?? 1)}|{mine?.Talents}|{RespecPrice()}|{DataStore.Classes.GetHashCode()}|{HunterPet.Chosen()?.Prefab}|{HunterPet.Tier()}|{Plugin.CustomPets?.Value}";
 			if (_entries != null && key == _builtKey) return _entries;
 			_builtKey = key;
 			_entries = Build(v);
@@ -58,6 +59,7 @@ namespace LegendaryLoot.Classes
 		{
 			Actions.Clear();
 			ClassFor.Clear();
+			PetFor.Clear();
 			var list = new List<Trader.TradeItem>();
 			ClassDef c = v.Class;
 			if (c == null || !ClassSystem.Enabled || Player.m_localPlayer == null) return list;
@@ -73,6 +75,7 @@ namespace LegendaryLoot.Classes
 					$"Open your {c.Name} talent tree.\n\n<color=#A8A8A8>You can also open it anywhere with {Plugin.TalentKey.Value} (or {Plugin.TalentPadButton.Value} on a controller with the inventory open).</color>", c.Id);
 				if (spent > 0)
 					Add(list, Action.Respec, "Reset talents", icon, RespecPrice(), $"Refunds all {spent} of your {c.Name} talent points so you can spend them again.", c.Id);
+				if (c.Id == "Hunter") AddPets(list, icon);
 			}
 			else AddBecome(list, c, current, icon);
 			// Then every other class: you switch class at your trainer (and can then build that class's trainer).
@@ -80,6 +83,26 @@ namespace LegendaryLoot.Classes
 				if (other.Id != c.Id && (current == null || other.Id != current.Id))
 					AddBecome(list, other, current, Trainers.IconOf(other) ?? icon);
 			return list;
+		}
+
+		/// <summary>Hunter's Bond: every pet, the unlocked ones to choose from, the rest greyed out with their boss.</summary>
+		private static void AddPets(List<Trader.TradeItem> list, Sprite fallback)
+		{
+			PetDef chosen = HunterPet.Chosen();
+			int tier = HunterPet.Tier();
+			List<PetTier> tiers = DataStore.Classes.Pets.Tiers;
+			foreach (PetDef d in HunterPet.AllPets())
+			{
+				bool unlocked = d.Unlock <= tier;
+				bool mine = chosen != null && chosen.Prefab == d.Prefab;
+				string name = mine ? $"Pet: {d.Name} (your pet)" : $"Pet: {d.Name}";
+				string tip = unlocked
+					? $"{(mine ? "Your pet." : $"Make the {d.Name} your pet.")}\n\n{HunterPet.MaxHealthFor(d, false):0} health, about {HunterPet.DamageFor(d):0} damage per hit" +
+					  (string.IsNullOrEmpty(d.Style) ? "" : $" ({d.Style})") + ".\n\n<color=#A8A8A8>Every pet grows stronger with each boss you beat.</color>"
+					: $"Unlocked by beating {(d.Unlock < tiers.Count ? tiers[d.Unlock].Boss : "a later boss")}.";
+				Trader.TradeItem ti = Add(list, Action.Pet, name, HunterPet.ItemIcon("Trophy" + d.Prefab) ?? fallback, 0, tip, "Hunter");
+				PetFor[ti] = d;
+			}
 		}
 
 		private static void AddBecome(List<Trader.TradeItem> list, ClassDef c, ClassDef current, Sprite icon)
@@ -173,6 +196,8 @@ namespace LegendaryLoot.Classes
 			{
 				if (__result && item != null && Actions.TryGetValue(item, out Action a) && a == Action.Train && !ClassSystem.ReadyToTrain)
 					__result = false;
+				if (__result && item != null && PetFor.TryGetValue(item, out PetDef d) && d.Unlock > HunterPet.Tier())
+					__result = false; // not unlocked yet
 			}
 		}
 
@@ -190,6 +215,7 @@ namespace LegendaryLoot.Classes
 				if (a == Action.Become) Become(v, p, ClassFor.TryGetValue(ti, out string id) ? id : v.ClassId);
 				else if (a == Action.Train) Train(__instance, p);
 				else if (a == Action.Talents) { TalentScreen.Open(); return false; }
+				else if (a == Action.Pet) ChoosePet(p, PetFor.TryGetValue(ti, out PetDef d) ? d : null);
 				else Respec(__instance, p);
 				__instance.FillList();
 				return false;
@@ -204,6 +230,14 @@ namespace LegendaryLoot.Classes
 			p.Message(MessageHud.MessageType.Center, $"You are now a {c.Name} (level {pr.Level}).");
 			p.UpdateAvailablePiecesList(); // its trainer can now be built
 			v.GetComponent<Trader>()?.Say($"Welcome, {c.Name}.", "");
+		}
+
+		private static void ChoosePet(Player p, PetDef d)
+		{
+			if (d == null) return;
+			if (d.Unlock > HunterPet.Tier()) { p.Message(MessageHud.MessageType.Center, "Not unlocked yet."); return; }
+			HunterPet.Choose(d);
+			p.Message(MessageHud.MessageType.Center, $"Your pet is now a {d.Name}.");
 		}
 
 		private static void Respec(StoreGui store, Player p)

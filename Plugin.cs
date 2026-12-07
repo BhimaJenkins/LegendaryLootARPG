@@ -56,7 +56,8 @@ namespace LegendaryLoot
 		public static ConfigEntry<int> LevelCap;
 		public static ConfigEntry<float> GroupXpRange;
 		public static ConfigEntry<bool> ShowXpBar;
-		public static ConfigEntry<float> XpBarSize, XpBarOpacity;
+		public static ConfigEntry<float> XpBarSize, XpBarOpacity, PetHealth, PetArmor, PetDamage;
+		public static ConfigEntry<string> CustomPets;
 		public static ConfigEntry<float> TrainingCostMultiplier;
 		public static ConfigEntry<float> RespecCostMultiplier;
 		public static ConfigEntry<KeyboardShortcut> TalentKey, ClassAbilityKey;
@@ -169,6 +170,16 @@ namespace LegendaryLoot
 				synced: false);
 			ShowXpBar = config("6 - Classes", "Show XP bar", true,
 				"Show your class, level and XP at the bottom of the screen.", synced: false);
+			PetHealth = config("6 - Classes", "Pet health", 100f,
+				new ConfigDescription("Hunter pets' health, in % of normal.", new AcceptableValueRange<float>(25f, 300f)));
+			PetArmor = config("6 - Classes", "Pet armor", 0f,
+				new ConfigDescription("Hunter pets take this % less damage.", new AcceptableValueRange<float>(0f, 75f)));
+			PetDamage = config("6 - Classes", "Pet damage", 100f,
+				new ConfigDescription("Hunter pets' damage, in % of normal.", new AcceptableValueRange<float>(25f, 300f)));
+			CustomPets = config("6 - Classes", "Custom pets", "",
+				"Extra creatures for the Hunter trainer's pet list: Prefab:Size:Style:Unlocked by, comma-separated, e.g. " +
+				"Troll:0.5:Tank:The Elder, Hatchling:1:Fast hitter:Moder. Styles: All-rounder, Bruiser, Tank, Fast hitter. " +
+				"Unlocked by: a boss name from classes.yml's pet tiers (\"None yet\" = from the start).");
 			XpBarSize = config("6 - Classes", "XP bar size", 0.5f,
 				new ConfigDescription("The XP bar's height and text size. 1 = a 30-unit bar; 0.5 = half that.", new AcceptableValueRange<float>(0.3f, 1.5f)),
 				synced: false);

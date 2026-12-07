@@ -652,6 +652,8 @@ namespace LegendaryLoot.Data
 		/// <summary>A won world event gives this many 0-star kills' worth of its biome's XP to everyone taking part.</summary>
 		public float EventXpKills = 20f;
 		public List<ClassDef> Classes = new List<ClassDef>();
+		/// <summary>The Hunter's pets (Hunter's Bond).</summary>
+		public PetFile Pets = new PetFile();
 
 		public ClassDef Find(string id)
 		{
@@ -819,5 +821,39 @@ namespace LegendaryLoot.Data
 		}
 
 		public string Title => !string.IsNullOrEmpty(Name) ? Name : (Kind == TalentKind.Minor ? "Minor bonus" : Id);
+	}
+
+	/// <summary>classes.yml pets: the Hunter's pets, how strong they get per boss beaten, death and hunger timers.</summary>
+	public class PetFile
+	{
+		/// <summary>Minutes until a dead pet comes back (Alpha's Call halves it).</summary>
+		public float RespawnMinutes = 10f;
+		/// <summary>Minutes a pet stays happy after it spawns or eats; hungry pets have half their health.</summary>
+		public float HappyMinutes = 30f;
+		/// <summary>Tier by bosses beaten (in order): the global key, and every pet's base health and damage per hit.</summary>
+		public List<PetTier> Tiers = new List<PetTier>();
+		/// <summary>Style multipliers for custom pets (health, damage).</summary>
+		public Dictionary<string, List<float>> Styles = new Dictionary<string, List<float>>(StringComparer.OrdinalIgnoreCase);
+		public List<PetDef> Pets = new List<PetDef>();
+	}
+
+	public class PetTier
+	{
+		public string Boss = "";
+		public string Key = "";
+		public float Health;
+		public float Damage;
+	}
+
+	public class PetDef
+	{
+		public string Prefab = "";
+		public string Name = "";
+		/// <summary>Tier needed (index into tiers: 0 = from the start).</summary>
+		public int Unlock;
+		public float Size = 1f;
+		public float Health = 1f;
+		public float Damage = 1f;
+		public string Style = "";
 	}
 }

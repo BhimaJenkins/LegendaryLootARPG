@@ -46,6 +46,37 @@ eventXpKills: 20
 # trainer: the class trainer (hammer, Misc tab). gear is items by prefab name or by their in-game name
 # ("Hood of Ask"), each worn in its own slot; an item that isn't found is skipped (the log says which; lla-items
 # helps). body is male or female; hair and beard are Hair1-Hair29, Beard1-Beard30 (no beard: leave it out); colours are red, green, blue from 0 to 1.
+
+# The Hunter's pets (Hunter's Bond). Every pet's health and damage come from the tier (bosses beaten) times its own
+# multipliers, whatever the creature's vanilla numbers: its attacks are scaled so their average hit matches.
+# unlock: the tier that unlocks it (0 = from the start). size: its scale. A missing prefab is skipped.
+pets:
+  respawnMinutes: 10
+  happyMinutes: 30          # after spawning or eating; a hungry pet has half its health until fed (any food)
+  tiers:
+    - { boss: "None yet",  key: "",                    health: 60,   damage: 8 }
+    - { boss: Eikthyr,     key: defeated_eikthyr,      health: 250,  damage: 18 }
+    - { boss: The Elder,   key: defeated_gdking,       health: 450,  damage: 30 }
+    - { boss: Bonemass,    key: defeated_bonemass,     health: 650,  damage: 45 }
+    - { boss: Moder,       key: defeated_dragon,       health: 900,  damage: 60 }
+    - { boss: Yagluth,     key: defeated_goblinking,   health: 1250, damage: 80 }
+    - { boss: The Queen,   key: defeated_queen,        health: 1750, damage: 105 }
+    - { boss: Fader,       key: defeated_fader,        health: 2400, damage: 135 }
+  styles:                   # health, damage multipliers for custom pets (config: Custom pets)
+    All-rounder: [1, 1]
+    Bruiser: [1.1, 1.1]
+    Tank: [1.4, 0.85]
+    Fast hitter: [0.85, 1.2]
+  pets:
+    - { prefab: Boar,        name: Boar,        unlock: 0, size: 1.0, health: 1.0,  damage: 1.0,  style: All-rounder }
+    - { prefab: Bjorn,       name: Bear,        unlock: 1, size: 0.5, health: 1.15, damage: 1.05, style: Bruiser }
+    - { prefab: Abomination, name: Abomination, unlock: 2, size: 0.5, health: 1.4,  damage: 0.8,  style: Tank }
+    - { prefab: Wolf,        name: Wolf,        unlock: 3, size: 1.0, health: 0.8,  damage: 1.25, style: Fast hitter }
+    - { prefab: Lox,         name: Lox,         unlock: 4, size: 0.5, health: 1.5,  damage: 0.85, style: Tank }
+    - { prefab: Seeker,      name: Seeker,      unlock: 5, size: 0.7, health: 0.85, damage: 1.2,  style: Fast hitter }
+    - { prefab: Asksvin,     name: Asksvin,     unlock: 6, size: 1.0, health: 1.1,  damage: 1.1,  style: Bruiser }
+    - { prefab: Moose,       name: Moose,       unlock: 7, size: 1.0, health: 1.3,  damage: 0.95, style: Tank }
+
 classes:
   - id: Warrior
     name: Warrior

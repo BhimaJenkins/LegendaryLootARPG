@@ -22,6 +22,7 @@ namespace LegendaryLoot.Classes
 	///   ForagerYield %      more berries, mushrooms and thistle when you pick them
 	/// Hunter majors and Piercing Shots (bows and crossbows):
 	///   PierceCount         arrows and bolts pass through this many enemies
+	///   ArrowRefund %       chance to get the arrow or bolt back when you shoot
 	///   MarkedPrey %        hits mark the enemy for 8 s; your hits on a marked enemy deal this much more
 	///   Volley N            every Nth shot fires 2 extra arrows in a spread
 	///   Deadeye             aim 2 s standing still: the next shot always crits
@@ -171,6 +172,13 @@ namespace LegendaryLoot.Classes
 		public static void OnShoot(PowerContext ctx, Attack attack)
 		{
 			if (!ClassSystem.Enabled || attack?.m_weapon == null || !IsRanged(attack.m_weapon.m_shared.m_skillType)) return;
+
+			// Fletcher's Eye: a chance to get the arrow or bolt back.
+			float refund = Stat("ArrowRefund");
+			ItemDrop.ItemData ammo = attack.m_ammoItem;
+			if (refund > 0f && ammo != null && ammo.m_dropPrefab != null && UnityEngine.Random.value * 100f < refund
+			    && attack.m_character is Player shooter && shooter.GetInventory().CanAddItem(ammo.m_dropPrefab, 1))
+				shooter.GetInventory().AddItem(ammo.m_dropPrefab, 1);
 
 			int pierce = Mathf.RoundToInt(Stat("PierceCount")) + (Buffs.Has("hawkeye") ? ClassAbility.HawkeyePierce : 0);
 			if (pierce > 0)

@@ -16,7 +16,7 @@ trees:
       - { id: H-A1a, name: "Steady Draw", ranks: ["+10% bow draw speed and crossbow reload speed"], stats: { QuickDraw: [10] } }
       - { id: H-A1a1, ranks: ["+1 Bows", "+2 Bows", "+3 Bows", "+4 Bows", "+5 Bows"], skills: { Bows: [1, 2, 3, 4, 5] } }
       - { id: H-A1a2, ranks: ["+1 Crossbows", "+2 Crossbows", "+3 Crossbows", "+4 Crossbows", "+5 Crossbows"], skills: { Crossbows: [1, 2, 3, 4, 5] } }
-      - { id: H-A1b, name: "Fletcher's Eye", ranks: ["+15% arrow and bolt speed (flatter shots)"], stats: { ProjectileSpeed: [15] } }
+      - { id: H-A1b, name: "Fletcher's Eye", ranks: ["+15% arrow and bolt speed (flatter shots), and a 30% chance to get the arrow or bolt back when you shoot"], stats: { ProjectileSpeed: [15], ArrowRefund: [30] } }
       - { id: H-A1b1, ranks: ["+1% ranged damage", "+2% ranged damage", "+3% ranged damage", "+4% ranged damage", "+5% ranged damage"], stats: { RangedDamage: [1, 2, 3, 4, 5] } }
       - { id: H-A1b2, ranks: ["+1 Spears", "+2 Spears", "+3 Spears", "+4 Spears", "+5 Spears"], skills: { Spears: [1, 2, 3, 4, 5] } }
       - { id: H-AM1, name: "Marked Prey", ranks: ["Your arrows mark enemies for 8 s: you and your pet deal +15% damage to them"], stats: { MarkedPrey: [15] } }

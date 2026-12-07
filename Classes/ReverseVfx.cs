@@ -11,7 +11,7 @@ namespace LegendaryLoot.Classes
 	public class ReverseVfx : MonoBehaviour
 	{
 		private readonly List<ParticleSystem> _roots = new List<ParticleSystem>();
-		private float _length, _start;
+		private float _length, _start, _speed = 1f;
 
 		public static void Play(string prefabName, Vector3 pos, Transform follow = null, float speed = 1f)
 		{
@@ -40,7 +40,8 @@ namespace LegendaryLoot.Classes
 				// Only systems that aren't a child of another system get simulated (children come along).
 				if (ps.transform.parent == null || ps.transform.parent.GetComponentInParent<ParticleSystem>() == null) r._roots.Add(ps);
 			}
-			r._length = Mathf.Clamp(r._length / Mathf.Max(0.1f, speed), 0.2f, 4f);
+			r._length = Mathf.Clamp(r._length, 0.2f, 6f);
+			r._speed = Mathf.Max(0.1f, speed);
 			r._start = Time.time;
 			go.SetActive(true);
 			r.Step();
@@ -50,7 +51,7 @@ namespace LegendaryLoot.Classes
 
 		private void Step()
 		{
-			float t = _length - (Time.time - _start);
+			float t = _length - (Time.time - _start) * _speed; // the effect's own clock, running backward
 			if (t <= 0f) { Destroy(gameObject); return; }
 			foreach (ParticleSystem ps in _roots)
 			{

@@ -68,6 +68,7 @@ namespace LegendaryLoot.Classes
 			LastStandBelow = 0.3f, LastStandSeconds = 10f, LastStandCooldown = 180f;
 		public const int RampageStacks = 5, WarlordEvery = 4;
 		public const string RallySound = "rally.ogg"; // from the audio folder
+		public const string CounterblowFx = "vfx_frostfoundry_transform";
 
 		private static void Shockwave(Player self, Character target, HitData hit, float share)
 		{
@@ -325,7 +326,11 @@ namespace LegendaryLoot.Classes
 			{
 				if (!__result || __state < 0f) return;
 				if (Stat("BlockImmovable") > 0f) hit.m_pushForce = 0f; // Immovable: no knockback
-				if (_parried && Stat("Counterblow") > 0f) _counterUntil = Time.time + CounterSeconds;
+				if (_parried && Stat("Counterblow") > 0f)
+				{
+					_counterUntil = Time.time + CounterSeconds;
+					Fx.Broadcast(CounterblowFx, __instance.transform.position, 1f); // Counterblow is ready
+				}
 				float standHeal = Buffs.Has("laststand") ? Stat("LastStand") : 0f;
 				if (standHeal > 0f) __instance.Heal(__instance.GetMaxHealth() * standHeal / 100f, true);
 				if (attacker == null || attacker.IsDead() || attacker.IsPlayer()) return;

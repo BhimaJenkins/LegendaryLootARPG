@@ -186,6 +186,7 @@ namespace LegendaryLoot.Classes
 				case "PetDamage": return $"+{Num(v)}% pet damage";
 				case "RangedDamage": return $"+{Num(v)}% ranged damage";
 				case "SpearDamage": return $"+{Num(v)}% spear damage";
+				case "PierceDamage": return $"+{Num(v)}% pierce damage";
 				case "CritChance": return $"+{Num(v)}% critical strike chance";
 				case "StaminaPercent": return $"+{Num(v)}% maximum stamina";
 				case "ModifyStaminaRegen": return $"+{Num(v)}% stamina regeneration";

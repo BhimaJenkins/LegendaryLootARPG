@@ -28,11 +28,11 @@ trees:
       - { id: H-A2b2, ranks: ["+1% Stamina Regeneration", "+2% Stamina Regeneration", "+3% Stamina Regeneration", "+4% Stamina Regeneration", "+5% Stamina Regeneration"], stats: { ModifyStaminaRegen: [1, 2, 3, 4, 5] } }
       - { id: H-AM2, name: "Volley", ranks: ["Every 5th arrow, bolt or spear throw fires 3 in a spread"], stats: { Volley: [5] } }
       - { id: H-A3a, name: "Piercing Shots", ranks: ["Arrows and bolts pierce 1 enemy"], stats: { PierceCount: [1] } }
-      - { id: H-A3a1, ranks: ["+1 Bows", "+2 Bows", "+3 Bows", "+4 Bows", "+5 Bows"], skills: { Bows: [1, 2, 3, 4, 5] } }
-      - { id: H-A3a2, ranks: ["+1 Crossbows", "+2 Crossbows", "+3 Crossbows", "+4 Crossbows", "+5 Crossbows"], skills: { Crossbows: [1, 2, 3, 4, 5] } }
+      - { id: H-A3a1, ranks: ["+1 Bows and Crossbows", "+2 Bows and Crossbows", "+3 Bows and Crossbows", "+4 Bows and Crossbows", "+5 Bows and Crossbows"], skills: { Bows: [1, 2, 3, 4, 5], Crossbows: [1, 2, 3, 4, 5] } }
+      - { id: H-A3a2, ranks: ["+1 Spears", "+2 Spears", "+3 Spears", "+4 Spears", "+5 Spears"], skills: { Spears: [1, 2, 3, 4, 5] } }
       - { id: H-A3b, name: "Weak Spot", ranks: ["+10% crit chance against staggered enemies"], stats: { StaggeredCritChance: [10] } }
       - { id: H-A3b1, ranks: ["+1% ranged damage", "+2% ranged damage", "+3% ranged damage", "+4% ranged damage", "+5% ranged damage"], stats: { RangedDamage: [1, 2, 3, 4, 5] } }
-      - { id: H-A3b2, ranks: ["+1 Spears", "+2 Spears", "+3 Spears", "+4 Spears", "+5 Spears"], skills: { Spears: [1, 2, 3, 4, 5] } }
+      - { id: H-A3b2, ranks: ["+0.5% pierce damage", "+1% pierce damage", "+1.5% pierce damage", "+2% pierce damage", "+2.5% pierce damage"], stats: { PierceDamage: [0.5, 1, 1.5, 2, 2.5] } }
       - { id: H-AM3, name: "Deadeye", ranks: ["Aim for 2 s while standing still (with a spear: hold it ready): your next shot or throw has a 100% Critical Strike Chance"], stats: { Deadeye: [1] } }
       - { id: H-A4a, name: "Long Shot", ranks: ["Arrows, bolts and thrown spears: +1% damage for every 2 m to the target, up to +20%"], stats: { LongShot: [20] } }
       - { id: H-A4a1, ranks: ["+2 Bows and Crossbows", "+4 Bows and Crossbows", "+6 Bows and Crossbows", "+8 Bows and Crossbows", "+10 Bows and Crossbows"], skills: { Bows: [2, 4, 6, 8, 10], Crossbows: [2, 4, 6, 8, 10] } }

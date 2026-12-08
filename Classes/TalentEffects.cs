@@ -13,6 +13,7 @@ namespace LegendaryLoot.Classes
 	/// join the gear totals (PlayerStats), so the usual keys just work (CritChance, IncreaseHealth, QuickDraw,
 	/// ModifyStaminaRegen, ImmuneCold...). The talent-only keys are handled here:
 	///   RangedDamage %      bow and crossbow hits          SpearDamage %        spear hits (thrust or throw)
+	///   PierceDamage %      more pierce damage (the pierce part of any hit)
 	///   LongShot %          max bonus: +1% per 2 m to the target (bows and crossbows)
 	///   StaggeredCritChance crit chance vs staggered enemies (Powers/Crits.cs)
 	///   ClawsCritChance / ClawsCritDamage   crit with knives, axes or fists (Powers/Crits.cs)
@@ -147,6 +148,8 @@ namespace LegendaryLoot.Classes
 				if (IsRanged(hit.m_skill)) pct += Stat("RangedDamage");
 				else if (hit.m_skill == Skills.SkillType.Spears) pct += Stat("SpearDamage");
 				if (pct > 0f) hit.m_damage.Modify(1f + pct / 100f);
+				float pierceDmg = Stat("PierceDamage"); // the pierce part of any hit (arrows, bolts, spears, knives...)
+				if (pierceDmg > 0f) hit.m_damage.m_pierce *= 1f + pierceDmg / 100f;
 			}
 		}
 

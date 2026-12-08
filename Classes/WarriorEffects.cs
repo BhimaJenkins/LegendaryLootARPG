@@ -29,7 +29,7 @@ namespace LegendaryLoot.Classes
 	///   Rampage %             each kill: this much more damage for 10 s, stacking 5 times
 	///   ExecuteBonus %        more damage to enemies below 30% health (Executioner)
 	///   BattleCry %           a melee power attack roars: enemies within 6 m stagger, you deal this much more for 8 s (45 s)
-	///   Warlord %             every 4th melee swing that lands sends a shockwave: this % of the hit to enemies within 4 m
+	///   Warlord %             every 4th melee swing that lands sends a shockwave: this % of the hit to enemies in a 4 m, 90° cone ahead
 	///   Counterblow %         after a parry, your next hit deals this much more (within 5 s)
 	///   Rally %               a power attack with a shield taunts enemies within 10 m; you take this much less for 8 s (60 s)
 	///   LastStand %           dropping below 30% health: for 10 s blocking is free and each block heals this % (3 min)
@@ -64,26 +64,36 @@ namespace LegendaryLoot.Classes
 		private static int _swings, _lastSwing;
 		private static float _counterUntil;
 		public const float ExecuteBelow = 0.3f, RampageSeconds = 10f, BattleCrySeconds = 8f, BattleCryCooldown = 45f,
-			BattleCryRange = 6f, WarlordRange = 4f, CounterSeconds = 5f, RallySeconds = 8f, RallyCooldown = 60f, RallyRange = 10f,
+			BattleCryRange = 6f, WarlordRange = 4f, WarlordAngle = 90f, CounterSeconds = 5f, RallySeconds = 8f, RallyCooldown = 60f, RallyRange = 10f,
 			LastStandBelow = 0.3f, LastStandSeconds = 10f, LastStandCooldown = 180f;
 		public const int RampageStacks = 5, WarlordEvery = 4;
 		public const string RallySound = "rally.ogg"; // from the audio folder
+		private static readonly Color WarlordColor = new Color(1f, 0.92f, 0.8f, 0.75f); // warm dusty white
 		public const string CounterblowFx = "vfx_frostfoundry_transform";
 		public const string LastStandFx = "vfx_offering";         // on you, following you, in orange
 		private static readonly Color LastStandColor = new Color(1f, 0.55f, 0.15f);
 		public const string LastStandSound = "sfx_fader_bit_pre";
 
+		/// <summary>Warlord: a shockwave rolls out in a cone in front of you, hitting everyone in it but the enemy you just hit.</summary>
 		private static void Shockwave(Player self, Character target, HitData hit, float share)
 		{
 			HitData.DamageTypes d = hit.m_damage.Clone();
 			d.Modify(share);
-			Vector3 at = target.transform.position;
-			Fx.Broadcast("stomp", at, 1f);
+			Vector3 from = self.transform.position;
+			Vector3 fwd = self.transform.forward;
+			fwd.y = 0f;
+			fwd.Normalize();
+			ConeWave.Play(from, fwd, WarlordRange, WarlordAngle, WarlordColor);
 			_shockwave = true;
 			try
 			{
-				foreach (Character c in Areas.EnemiesNear(self, at, WarlordRange, target))
-					Areas.HitOne(self, c, d, at, 0f, hit.m_skill);
+				foreach (Character c in Areas.EnemiesNear(self, from, WarlordRange, target))
+				{
+					Vector3 to = c.transform.position - from;
+					to.y = 0f;
+					if (to.sqrMagnitude > 0.25f && Vector3.Angle(fwd, to) > WarlordAngle * 0.5f) continue; // outside the cone
+					Areas.HitOne(self, c, d, from, 0f, hit.m_skill);
+				}
 			}
 			finally { _shockwave = false; }
 		}

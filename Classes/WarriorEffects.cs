@@ -67,6 +67,7 @@ namespace LegendaryLoot.Classes
 			BattleCryRange = 6f, WarlordRange = 4f, CounterSeconds = 5f, RallySeconds = 8f, RallyCooldown = 60f, RallyRange = 10f,
 			LastStandBelow = 0.3f, LastStandSeconds = 10f, LastStandCooldown = 180f;
 		public const int RampageStacks = 5, WarlordEvery = 4;
+		public const string RallySound = "rally.ogg"; // from the audio folder
 
 		private static void Shockwave(Player self, Character target, HitData hit, float share)
 		{
@@ -120,6 +121,7 @@ namespace LegendaryLoot.Classes
 					TalentTimers.Use("W-BM3", RallyCooldown, RallySeconds);
 					Buffs.Add("rally", rally, RallySeconds, 1);
 					p.Message(MessageHud.MessageType.Center, "Rally! Enemies turn on you.");
+					RavenSound.Broadcast(RallySound, p.transform.position); // everyone nearby hears it
 					Fx.Play("fx_perfectdodge", p.transform.position, 1.5f);
 					foreach (Character c in Areas.EnemiesNear(p, p.transform.position, RallyRange))
 					{

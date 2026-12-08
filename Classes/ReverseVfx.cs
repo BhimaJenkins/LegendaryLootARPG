@@ -84,9 +84,9 @@ namespace LegendaryLoot.Classes
 
 		/// <summary>
 		/// Plays an effect forward, riding along with a character (its particles move with them), optionally recolored:
-		/// tint turns it into that color (keeping its brightness). Removes itself after maxSeconds if the effect doesn't.
+		/// tint turns it into that color (keeping its brightness), scale sizes it. Removes itself after maxSeconds if the effect doesn't.
 		/// </summary>
-		public static GameObject PlayAttached(string prefabName, Transform follow, Color? tint = null, float maxSeconds = 12f)
+		public static GameObject PlayAttached(string prefabName, Transform follow, Color? tint = null, float maxSeconds = 12f, float scale = 1f)
 		{
 			GameObject prefab = ZNetScene.instance != null ? ZNetScene.instance.GetPrefab(prefabName) : null;
 			if (prefab == null || follow == null) { Plugin.Debug($"[Vfx] {prefabName} not found"); return null; }
@@ -103,7 +103,9 @@ namespace LegendaryLoot.Classes
 				main.emitterVelocity = Vector3.zero;
 				ParticleSystem.InheritVelocityModule inherit = ps.inheritVelocity;
 				inherit.enabled = false;
+				if (!Mathf.Approximately(scale, 1f)) main.scalingMode = ParticleSystemScalingMode.Hierarchy; // so the size below applies
 			}
+			if (!Mathf.Approximately(scale, 1f)) go.transform.localScale *= scale;
 			if (tint != null) Recolor(go, true, 1f, tint);
 			go.SetActive(true);
 			Destroy(go, maxSeconds);

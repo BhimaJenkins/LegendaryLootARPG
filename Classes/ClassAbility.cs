@@ -69,7 +69,7 @@ namespace LegendaryLoot.Classes
 		}
 
 		/// <summary>0 = side A, 1 = side B, -1 = no ability yet (no first major).</summary>
-		private static int AbilitySide()
+		public static int AbilitySide()
 		{
 			TalentTree tree = ClassSystem.Tree;
 			if (tree == null) return -1;

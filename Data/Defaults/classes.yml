@@ -83,6 +83,10 @@ classes:
     description: "Front-line fighter: big weapons or a shield wall."
     skills: { Swords: 10, Axes: 10, Clubs: 10, Polearms: 10, Blocking: 10 }
     stats: { IncreaseHealth: 15, IncreaseStamina: 15 }
+    resource: { name: Wrath, fills: "Hits you deal and hits you take; bigger hits give more.", empties: "Drains slowly after 5 s out of combat; the ability spends all of it." }
+    abilities:
+      - { side: 0, name: "Blitz", text: "A large frontal cone swing (8 m, 120°, 250% weapon damage), then +30% attack speed for 10 s and 30% of your max health healed over 6 s.", built: false }
+      - { side: 1, name: "Unbroken", text: "For 8 s you take 50% less damage, every block counts as a parry and enemies within 10 m attack you; it ends with a shield slam that staggers them.", built: false }
     trainer:
       name: "Warrior Trainer"
       description: "Trains Warriors: choose the class, train your levels, sell your spare gear."
@@ -98,6 +102,10 @@ classes:
     description: "Spellcaster: elemental staffs or blood magic and summons."
     skills: { ElementalMagic: 10, BloodMagic: 10 }
     stats: { IncreaseEitr: 25, ModifyEitrRegen: 20 }
+    resource: { name: Ether, fills: "Spending Eitr (1 Ether per 2 Eitr spent).", empties: "Drains slowly out of combat; the ability spends all of it." }
+    abilities:
+      - { side: 0, name: "Tempest", text: "For 8 s spells cost no Eitr and cast 30% faster.", built: false }
+      - { side: 1, name: "Army of the Dead", text: "Your summons heal to full and deal +30% damage for 15 s, and 2 skeletons rise beside you.", built: false }
     trainer:
       name: "Mage Trainer"
       description: "Trains Mages: choose the class, train your levels, sell your spare gear."
@@ -112,6 +120,10 @@ classes:
     description: "Ranged fighter with a pet that's always at their side."
     skills: { Bows: 10, Crossbows: 10, Spears: 10 }
     stats: { IncreaseStamina: 15 }
+    resource: { name: Instinct, fills: "Bow, crossbow, spear, knife, fist and axe hits (4 each); perfect dodges (10); your pet's hits (4 each) when your ability is Call of the Wild. Nothing while an ability is running.", empties: "Never drains: it's kept with your character until you use it; the ability spends all of it." }
+    abilities:
+      - { side: 0, name: "Hawkeye", text: "For 10 s: +50% bow and crossbow draw and reload speed, +25% spear attack speed, and your arrows and bolts pierce 2 more enemies.", built: true }
+      - { side: 1, name: "Call of the Wild", text: "Your pets heal to full and deal +50% damage for 15 s, and 2 spirit wolves fight beside you for 15 s.", built: true }
     trainer:
       name: "Hunter Trainer"
       description: "Trains Hunters: choose the class, train your levels, sell your spare gear."
@@ -127,6 +139,10 @@ classes:
     description: "Fast and daring: knives, crits, sneak attacks, or a swashbuckling duelist."
     skills: { Knives: 10, Swords: 10, Axes: 10, Sneak: 10 }
     stats: { IncreaseStamina: 15, ModifyMovementSpeed: 5 }
+    resource: { name: Guile, fills: "Crits, sneak attacks and dodges.", empties: "Drains slowly out of combat; the ability spends all of it." }
+    abilities:
+      - { side: 0, name: "Shadow Dance", text: "Invisible for 6 s; every hit counts as a sneak attack.", built: false }
+      - { side: 1, name: "Reaver's Cross", text: "A long-range magical X slash (12 m, 300% weapon damage), then +30% run speed and +30% armor for 10 s.", built: false }
     trainer:
       name: "Rogue Trainer"
       description: "Trains Rogues: choose the class, train your levels, sell your spare gear."

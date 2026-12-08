@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
+using LegendaryLoot.Classes;
 using HarmonyLib;
 using LegendaryLoot.Core;
 using LegendaryLoot.Data;
@@ -47,6 +48,9 @@ namespace LegendaryLoot
 				if (zone > 0f) Line(sb, "Circle of power", "+" + Pct(zone) + " damage");
 				if (Specials.Feathers > 0) Line(sb, "Raven Mantle feathers", Specials.Feathers.ToString());
 			}
+
+			// Class ---------------------------------------------------------------------------------
+			ClassSection(sb, p);
 
 			// Offense ------------------------------------------------------------------------------
 			Section(sb, "Offense");
@@ -185,13 +189,18 @@ namespace LegendaryLoot
 				case "critDamage": return "Critical strike damage";
 				case "immune": return "Immune to damage";
 				case "berserk": return "Berserk";
+				case "drawSpeed": return "Draw and reload speed";
+				case "spearSpeed": return "Spear attack speed";
+				case "frenzy": return "Frenzied Slashes (attack speed)";
+				case "hawkeye": return "Hawkeye";
+				case "callwild": return "Call of the Wild";
 				default: return stat;
 			}
 		}
 
 		private static string BuffValue(string stat, float v)
 		{
-			if (stat == "immune" || stat == "berserk") return "active";
+			if (stat == "immune" || stat == "berserk" || stat == "hawkeye" || stat == "callwild") return "active";
 			return (v >= 0f ? "+" : "") + Pct(v);
 		}
 
@@ -218,6 +227,33 @@ namespace LegendaryLoot
 				__instance.m_textArea.text = Localization.instance.Localize(text);
 				if (keep >= 0f) { Canvas.ForceUpdateCanvases(); __instance.m_rightScrollbar.value = keep; }
 			}
+		}
+
+		/// <summary>Your class, specialization, resource and ability, the class's own bonuses and your talents.</summary>
+		private static void ClassSection(StringBuilder sb, Player p)
+		{
+			ClassDef c = ClassSystem.Enabled ? ClassSystem.Current : null;
+			if (c == null) return;
+			ClassSystem.Progress pr = ClassSystem.Mine;
+			Section(sb, "Class");
+			Line(sb, "Class", $"{c.Name}, level {pr?.Level ?? 1}");
+			Line(sb, "Specialization", ClassInfo.Specialization(c));
+			if (ClassAbility.ResourceName != null)
+			{
+				string ability = ClassAbility.AbilityName;
+				Line(sb, ClassAbility.ResourceName, $"{ClassAbility.Value:0} / {ClassAbility.Max:0}" +
+					(ability != null ? $" <color={Muted}>({ability}{(ClassAbility.Ready ? ": ready" : "")})</color>" : $" <color={Muted}>(no ability yet)</color>"));
+			}
+			sb.AppendLine($"<color={Muted}>Class bonuses:</color> " + TrainerShop.Bonuses(c).Replace("\n", ", "));
+			TalentNode root = ClassInfo.Root(c);
+			if (root != null) Line(sb, root.Title, root.Text(1));
+
+			var named = ClassInfo.NamedTalents();
+			var minors = ClassInfo.MinorTotals();
+			if (named.Count == 0 && minors.Count == 0) return;
+			Section(sb, "Talents");
+			foreach (var kv in named) Line(sb, kv.Key, kv.Value);
+			if (minors.Count > 0) sb.AppendLine($"<color={Muted}>Minor bonuses:</color> " + string.Join(", ", minors));
 		}
 
 		private static void Section(StringBuilder sb, string title)

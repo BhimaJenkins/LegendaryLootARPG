@@ -119,6 +119,8 @@ namespace LegendaryLoot.Classes
 			var tip = new StringBuilder();
 			if (!string.IsNullOrEmpty(c.Description)) tip.Append(c.Description).Append("\n\n");
 			tip.Append(Bonuses(c));
+			string more = ClassInfo.ForTrainer(c);
+			if (!string.IsNullOrEmpty(more)) tip.Append("\n\n").Append(more);
 			if (pr != null) tip.Append($"\n\nYour {c.Name} is level {pr.Level}.");
 			if (current != null)
 			{
@@ -144,7 +146,7 @@ namespace LegendaryLoot.Classes
 			Add(list, Action.Train, $"Train level {pr.Level + 1}", icon, TrainPrice(pr.Level), tip, c.Id);
 		}
 
-		private static string Bonuses(ClassDef c)
+		internal static string Bonuses(ClassDef c)
 		{
 			var sb = new StringBuilder();
 			foreach (KeyValuePair<string, float> kv in c.Skills)
@@ -167,7 +169,7 @@ namespace LegendaryLoot.Classes
 			}
 		}
 
-		private static string Pretty(string s)
+		internal static string Pretty(string s)
 		{
 			var sb = new StringBuilder();
 			for (int i = 0; i < s.Length; i++)

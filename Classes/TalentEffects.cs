@@ -91,6 +91,9 @@ namespace LegendaryLoot.Classes
 		private static float Stat(string key) => PlayerStats.Get(Player.m_localPlayer, key);
 		private static bool IsRanged(Skills.SkillType s) => s == Skills.SkillType.Bows || s == Skills.SkillType.Crossbows;
 
+		/// <summary>A thrown spear's hit (not a thrust).</summary>
+		private static bool ThrownSpear(HitData hit) => hit.m_skill == Skills.SkillType.Spears && Projectiles.InHit;
+
 		private static bool HoldingRanged(Humanoid h)
 		{
 			ItemDrop.ItemData w = h != null ? h.GetCurrentWeapon() : null;
@@ -118,7 +121,7 @@ namespace LegendaryLoot.Classes
 				{
 					ZDOID id = __instance.GetZDOID();
 					if (Marks.TryGetValue(id, out float until) && Time.time < until) pct += marked;
-					if (IsRanged(hit.m_skill))
+					if (IsRanged(hit.m_skill) || ThrownSpear(hit))
 					{
 						MarkFx(__instance); // shows it, or restarts its timer
 						Marks[id] = Time.time + MarkSeconds;
@@ -133,15 +136,15 @@ namespace LegendaryLoot.Classes
 				float frenzy = Stat("FrenziedSlashes");
 				if (frenzy > 0f && (hit.m_skill == Skills.SkillType.Knives || hit.m_skill == Skills.SkillType.Axes || hit.m_skill == Skills.SkillType.Unarmed))
 					Buffs.Add("frenzy", frenzy, FrenzySeconds, FrenzyStacks);
-				if (IsRanged(hit.m_skill))
+				if (IsRanged(hit.m_skill) || ThrownSpear(hit))
 				{
-					pct += Stat("RangedDamage");
-					float longShot = Stat("LongShot");
+					float longShot = Stat("LongShot"); // arrows, bolts and thrown spears
 					if (longShot > 0f)
 						pct += Mathf.Min(longShot, Vector3.Distance(self.transform.position, __instance.transform.position) / 2f);
 					_lastShotTarget = __instance.GetZDOID();
 					_lastShotTime = Time.time;
 				}
+				if (IsRanged(hit.m_skill)) pct += Stat("RangedDamage");
 				else if (hit.m_skill == Skills.SkillType.Spears) pct += Stat("SpearDamage");
 				if (pct > 0f) hit.m_damage.Modify(1f + pct / 100f);
 			}
@@ -191,16 +194,19 @@ namespace LegendaryLoot.Classes
 		/// <summary>Called as the local player fires (Projectiles.Patch_Fire), after the gear powers have had their say.</summary>
 		public static void OnShoot(PowerContext ctx, Attack attack)
 		{
-			if (!ClassSystem.Enabled || attack?.m_weapon == null || !IsRanged(attack.m_weapon.m_shared.m_skillType)) return;
+			if (!ClassSystem.Enabled || attack?.m_weapon == null) return;
+			bool ranged = IsRanged(attack.m_weapon.m_shared.m_skillType);
+			bool spear = attack.m_weapon.m_shared.m_skillType == Skills.SkillType.Spears && attack.m_attackType == Attack.AttackType.Projectile;
+			if (!ranged && !spear) return; // Volley, Deadeye and Rain of Arrows also work with thrown spears
 
 			// Fletcher's Eye: a chance to get the arrow or bolt back.
 			float refund = Stat("ArrowRefund");
 			ItemDrop.ItemData ammo = attack.m_ammoItem;
-			if (refund > 0f && ammo != null && ammo.m_dropPrefab != null && UnityEngine.Random.value * 100f < refund
+			if (ranged && refund > 0f && ammo != null && ammo.m_dropPrefab != null && UnityEngine.Random.value * 100f < refund
 			    && attack.m_character is Player shooter && shooter.GetInventory().CanAddItem(ammo.m_dropPrefab, 1))
 				shooter.GetInventory().AddItem(ammo.m_dropPrefab, 1);
 
-			int pierce = Mathf.RoundToInt(Stat("PierceCount")) + (Buffs.Has("hawkeye") ? ClassAbility.HawkeyePierce : 0);
+			int pierce = !ranged ? 0 : Mathf.RoundToInt(Stat("PierceCount")) + (Buffs.Has("hawkeye") ? ClassAbility.HawkeyePierce : 0);
 			if (pierce > 0)
 			{
 				if (!ctx.Pierce) { ctx.Pierce = true; ctx.PierceMax = pierce; }
@@ -243,17 +249,18 @@ namespace LegendaryLoot.Classes
 				ItemDrop.ItemData w = __instance.GetCurrentWeapon();
 				bool bow = w != null && w.m_shared.m_skillType == Skills.SkillType.Bows;
 				bool crossbow = w != null && w.m_shared.m_skillType == Skills.SkillType.Crossbows;
-				bool aiming = (bow && __instance.IsDrawingBow()) || (crossbow && !__instance.InAttack());
+				bool spear = w != null && w.m_shared.m_skillType == Skills.SkillType.Spears;
+				bool aiming = (bow && __instance.IsDrawingBow()) || ((crossbow || spear) && !__instance.InAttack());
 				bool still = __instance.GetVelocity().magnitude < 0.5f;
 				// Moving, or not holding a bow or crossbow, loses it. Once ready it waits for the shot (releasing the
 				// draw fires a moment later, so not drawing doesn't cancel it).
-				if (!still || (!bow && !crossbow)) { _aim = 0f; _deadeyeReady = false; return; }
+				if (!still || (!bow && !crossbow && !spear)) { _aim = 0f; _deadeyeReady = false; return; }
 				if (!aiming) { _aim = 0f; return; }
 				_aim += Time.deltaTime;
 				if (!_deadeyeReady && _aim >= DeadeyeAim)
 				{
 					_deadeyeReady = true;
-					__instance.Message(MessageHud.MessageType.TopLeft, "Deadeye: your next shot will crit");
+					__instance.Message(MessageHud.MessageType.TopLeft, spear ? "Deadeye: your next throw will crit" : "Deadeye: your next shot will crit");
 					Vfx("vfx_archerytarget_bullseye", __instance.GetCenterPoint(), Quaternion.identity, __instance.transform);
 				}
 			}

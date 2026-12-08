@@ -19,28 +19,28 @@ trees:
       - { id: H-A1b, name: "Fletcher's Eye", ranks: ["+15% arrow and bolt speed (flatter shots), and a 30% chance to get the arrow or bolt back when you shoot"], stats: { ProjectileSpeed: [15], ArrowRefund: [30] } }
       - { id: H-A1b1, ranks: ["+1% ranged damage", "+2% ranged damage", "+3% ranged damage", "+4% ranged damage", "+5% ranged damage"], stats: { RangedDamage: [1, 2, 3, 4, 5] } }
       - { id: H-A1b2, ranks: ["+1 Spears", "+2 Spears", "+3 Spears", "+4 Spears", "+5 Spears"], skills: { Spears: [1, 2, 3, 4, 5] } }
-      - { id: H-AM1, name: "Marked Prey", ranks: ["Your arrows mark enemies for 8 s: you and your pet deal +15% damage to them"], stats: { MarkedPrey: [15] } }
+      - { id: H-AM1, name: "Marked Prey", ranks: ["Your arrows, bolts and thrown spears mark enemies for 8 s: you and your pet deal +10% damage to them"], stats: { MarkedPrey: [10] } }
       - { id: H-A2a, name: "Spearman's Reach", ranks: ["+15% spear damage; thrown spears cost 30% less stamina and Recall back to you."], stats: { SpearDamage: [15], SpearThrowStamina: [30], RecallWeapon: [1] } }
       - { id: H-A2a1, ranks: ["+2 Bows", "+3 Bows", "+5 Bows", "+6 Bows", "+8 Bows"], skills: { Bows: [2, 3, 5, 6, 8] } }
       - { id: H-A2a2, ranks: ["+2 Crossbows", "+3 Crossbows", "+5 Crossbows", "+6 Crossbows", "+8 Crossbows"], skills: { Crossbows: [2, 3, 5, 6, 8] } }
       - { id: H-A2b, name: "Light Quiver", ranks: ["Bows and crossbows cost 20% less stamina"], stats: { RangedStaminaUse: [20] } }
       - { id: H-A2b1, ranks: ["+0.6% Critical Strike Chance", "+1.2% Critical Strike Chance", "+1.8% Critical Strike Chance", "+2.4% Critical Strike Chance", "+3% Critical Strike Chance"], stats: { CritChance: [0.6, 1.2, 1.8, 2.4, 3] } }
       - { id: H-A2b2, ranks: ["+1 Spears", "+2 Spears", "+3 Spears", "+4 Spears", "+5 Spears"], skills: { Spears: [1, 2, 3, 4, 5] } }
-      - { id: H-AM2, name: "Volley", ranks: ["Every 5th arrow fires 3 arrows in a spread"], stats: { Volley: [5] } }
+      - { id: H-AM2, name: "Volley", ranks: ["Every 5th arrow, bolt or spear throw fires 3 in a spread"], stats: { Volley: [5] } }
       - { id: H-A3a, name: "Piercing Shots", ranks: ["Arrows and bolts pierce 1 enemy"], stats: { PierceCount: [1] } }
       - { id: H-A3a1, ranks: ["+1 Bows", "+2 Bows", "+3 Bows", "+4 Bows", "+5 Bows"], skills: { Bows: [1, 2, 3, 4, 5] } }
       - { id: H-A3a2, ranks: ["+1 Crossbows", "+2 Crossbows", "+3 Crossbows", "+4 Crossbows", "+5 Crossbows"], skills: { Crossbows: [1, 2, 3, 4, 5] } }
       - { id: H-A3b, name: "Weak Spot", ranks: ["+10% crit chance against staggered enemies"], stats: { StaggeredCritChance: [10] } }
       - { id: H-A3b1, ranks: ["+1% ranged damage", "+2% ranged damage", "+3% ranged damage", "+4% ranged damage", "+5% ranged damage"], stats: { RangedDamage: [1, 2, 3, 4, 5] } }
       - { id: H-A3b2, ranks: ["+1 Spears", "+2 Spears", "+3 Spears", "+4 Spears", "+5 Spears"], skills: { Spears: [1, 2, 3, 4, 5] } }
-      - { id: H-AM3, name: "Deadeye", ranks: ["Aim for 2 s while standing still: your next shot has a 100% Critical Strike Chance"], stats: { Deadeye: [1] } }
-      - { id: H-A4a, name: "Long Shot", ranks: ["+1% damage for every 2 m to the target, up to +30%"], stats: { LongShot: [30] } }
+      - { id: H-AM3, name: "Deadeye", ranks: ["Aim for 2 s while standing still (with a spear: hold it ready): your next shot or throw has a 100% Critical Strike Chance"], stats: { Deadeye: [1] } }
+      - { id: H-A4a, name: "Long Shot", ranks: ["Arrows, bolts and thrown spears: +1% damage for every 2 m to the target, up to +20%"], stats: { LongShot: [20] } }
       - { id: H-A4a1, ranks: ["+2 Bows and Crossbows", "+4 Bows and Crossbows", "+6 Bows and Crossbows", "+8 Bows and Crossbows", "+10 Bows and Crossbows"], skills: { Bows: [2, 4, 6, 8, 10], Crossbows: [2, 4, 6, 8, 10] } }
       - { id: H-A4a2, ranks: ["+0.6% Critical Strike Chance", "+1.2% Critical Strike Chance", "+1.8% Critical Strike Chance", "+2.4% Critical Strike Chance", "+3% Critical Strike Chance"], stats: { CritChance: [0.6, 1.2, 1.8, 2.4, 3] } }
       - { id: H-A4b, name: "Kill Rhythm", ranks: ["Projectile kills refund 10 stamina and give +15% draw speed for 5 s"], stats: { KillRhythm: [10] } }
       - { id: H-A4b1, ranks: ["+1% ranged damage", "+2% ranged damage", "+3% ranged damage", "+4% ranged damage", "+5% ranged damage"], stats: { RangedDamage: [1, 2, 3, 4, 5] } }
       - { id: H-A4b2, ranks: ["+2 Spears", "+4 Spears", "+6 Spears", "+8 Spears", "+10 Spears"], skills: { Spears: [2, 4, 6, 8, 10] } }
-      - { id: H-AM4, name: "Rain of Arrows", ranks: ["Every 30 s, your next full-draw shot rains arrows on a 6 m area for 3 s (150% weapon damage)"], stats: { RainOfArrows: [150] } }
+      - { id: H-AM4, name: "Rain of Arrows", ranks: ["Every 30 s, your next full-draw shot or spear throw rains arrows on a 6 m area for 3 s (150% weapon damage)"], stats: { RainOfArrows: [150] } }
       - { id: H-B1a, name: "Pack Bond", ranks: ["Your pet has +20% health"], stats: { PetHealth: [20] } }
       - { id: H-B1a1, ranks: ["+3% pet health", "+5% pet health", "+8% pet health", "+10% pet health", "+13% pet health"], stats: { PetHealth: [3, 5, 8, 10, 13] } }
       - { id: H-B1a2, ranks: ["+3% pet damage", "+5% pet damage", "+8% pet damage", "+10% pet damage", "+13% pet damage"], stats: { PetDamage: [3, 5, 8, 10, 13] } }

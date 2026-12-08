@@ -34,6 +34,9 @@ namespace LegendaryLoot.Classes
 		private static bool _closeArmed; // B pressed once with unconfirmed points: the next press discards them
 		private static GameObject _confirm;
 		private static TextMeshProUGUI _confirmText;
+		private static GameObject _classPage;       // the Class page: starting bonuses, passive, resource, abilities
+		private static TextMeshProUGUI _classText;
+		private static bool PageOpen => _classPage != null && _classPage.activeSelf;
 
 		/// <summary>Learned points plus the pending ones.</summary>
 		private static Dictionary<string, int> Plan()
@@ -84,6 +87,7 @@ namespace LegendaryLoot.Classes
 			_message = null;
 			Pending.Clear();
 			_closeArmed = false;
+			if (_classPage != null) _classPage.SetActive(false);
 			if (_selected == null || !Views.ContainsKey(_selected)) _selected = ClassSystem.Current.Id[0] + "-R";
 			if (!Views.ContainsKey(_selected)) foreach (string k in Views.Keys) { _selected = k; break; }
 			Refresh();
@@ -212,6 +216,15 @@ namespace LegendaryLoot.Classes
 		{
 			if (Player.m_localPlayer == null || Player.m_localPlayer.IsDead() || ClassSystem.Tree == null) { Close(); return; }
 			if (Time.unscaledTime - _openedAt < 0.15f) return; // the key that opened it
+			bool pageKey = Input.GetKeyDown(KeyCode.Tab) || ZInput.GetButtonDown("JoyTabLeft") || ZInput.GetButtonDown("JoyLBumper");
+			if (PageOpen)
+			{
+				// The Class page sits over the tree: Tab / LB, B or Esc go back to the tree; the talent key closes it all.
+				if (Plugin.TalentKey.Value.IsDown()) { Close(); return; }
+				if (pageKey || Input.GetKeyDown(KeyCode.Escape) || ZInput.GetButtonDown("JoyButtonB")) ShowClassPage(false);
+				return;
+			}
+			if (pageKey) { ShowClassPage(true); return; }
 			if (Input.GetKeyDown(KeyCode.Escape) || ZInput.GetButtonDown("JoyButtonB") || Plugin.TalentKey.Value.IsDown())
 			{
 				// Unconfirmed points: the first press warns, the second throws them away and closes.
@@ -532,7 +545,24 @@ namespace LegendaryLoot.Classes
 			_info.enableWordWrapping = true;
 			var hint = Text("Hint", _panel, new Vector2(1500f, 24f), new Vector2(0f, -440f), 14f, TextAlignmentOptions.Center);
 			hint.color = new Color(0.6f, 0.58f, 0.55f);
-			hint.text = "Left stick / arrows: move     A / Enter / click: add a point     X / Backspace / right-click: remove     Y / F: confirm     B / Esc / K: close";
+			hint.text = "Left stick / arrows: move     A / Enter / click: add a point     X / Backspace / right-click: remove     Y / F: confirm     LB / Tab: class info     B / Esc / K: close";
+
+			// The Class info button, top left: opens the Class page.
+			RectTransform ib = NewRect("ClassInfo", _panel, new Vector2(230f, 42f), new Vector2(-770f, 425f));
+			var iimg = ib.gameObject.AddComponent<Image>();
+			iimg.sprite = UniqueStyle.Frame();
+			iimg.type = Image.Type.Sliced;
+			iimg.pixelsPerUnitMultiplier = 2.2f;
+			iimg.color = new Color(1f, 0.9f, 0.6f, 1f);
+			var ifill = NewRect("Fill", ib, new Vector2(216f, 28f), Vector2.zero).gameObject.AddComponent<Image>();
+			ifill.color = new Color(0.12f, 0.1f, 0.07f, 0.95f);
+			ifill.raycastTarget = false;
+			var ilabel = Text("Label", ib, new Vector2(220f, 36f), Vector2.zero, 17f, TextAlignmentOptions.Center, FontRole.Heading);
+			ilabel.text = "Class info  <size=75%><color=#C8C0B0>(LB / Tab)</color></size>";
+			var itrig = ib.gameObject.AddComponent<EventTrigger>();
+			var iclick = new EventTrigger.Entry { eventID = EventTriggerType.PointerClick };
+			iclick.callback.AddListener(_ => ShowClassPage(!PageOpen));
+			itrig.triggers.Add(iclick);
 
 			// The Confirm button, bottom right: shows while there are unconfirmed points.
 			RectTransform cr = NewRect("Confirm", _panel, new Vector2(210f, 46f), new Vector2(775f, -432f));
@@ -572,6 +602,38 @@ namespace LegendaryLoot.Classes
 			frame.pixelsPerUnitMultiplier = 1.6f; // a slim band: the tooltip frame drawn at about 60% of its thickness
 			UniqueStyle.SetCrests(frame, true);
 			foreach (Transform crest in frame.transform) crest.localScale = new Vector3(1.15f, 1.15f, 1f);
+		}
+
+		/// <summary>The Class page: drawn over the tree (built with the screen, the first time it's shown).</summary>
+		private static void ShowClassPage(bool show)
+		{
+			if (_panel == null) return;
+			if (_classPage == null || _classPage.transform.parent != _panel)
+			{
+				RectTransform r = NewRect("ClassPage", _panel, new Vector2(1600f, 800f), new Vector2(0f, 10f));
+				_classPage = r.gameObject;
+				var bg = _classPage.AddComponent<Image>();
+				bg.color = new Color(0.05f, 0.045f, 0.035f, 0.97f);
+				bg.raycastTarget = true; // clicks don't reach the nodes underneath
+				var edge = NewRect("Edge", r, new Vector2(1600f, 800f), Vector2.zero).gameObject.AddComponent<Image>();
+				edge.sprite = UniqueStyle.Frame();
+				edge.type = Image.Type.Sliced;
+				edge.pixelsPerUnitMultiplier = 2.4f;
+				edge.color = new Color(1f, 0.9f, 0.6f, 0.8f);
+				edge.raycastTarget = false;
+				_classText = Text("Text", r, new Vector2(1500f, 740f), Vector2.zero, 21f, TextAlignmentOptions.TopLeft, FontRole.Description);
+				_classText.enableWordWrapping = true;
+				var back = Text("Back", r, new Vector2(1500f, 24f), new Vector2(0f, -378f), 14f, TextAlignmentOptions.Center);
+				back.color = new Color(0.6f, 0.58f, 0.55f);
+				back.text = "LB / Tab / B / Esc / click: back to the talents";
+				var trig = _classPage.AddComponent<EventTrigger>();
+				var click = new EventTrigger.Entry { eventID = EventTriggerType.PointerClick };
+				click.callback.AddListener(_ => ShowClassPage(false));
+				trig.triggers.Add(click);
+			}
+			if (show && ClassSystem.Current != null) _classText.text = ClassInfo.Overview(ClassSystem.Current);
+			_classPage.SetActive(show);
+			_classPage.transform.SetAsLastSibling();
 		}
 
 		/// <summary>A full-panel image layer (inset from the edge; negative grows past it).</summary>
@@ -772,6 +834,8 @@ namespace LegendaryLoot.Classes
 			if (r > had) text += $"\n<color=#FFD040>{r - had} unconfirmed here.</color> <color=#A8A8A8>X / right-click: remove one.   Y / F: confirm all.</color>";
 			if (!n.Active)
 				text += "\n<size=85%><color=#808080>Not active yet: this talent's effect arrives in a later build.</color></size>";
+			if (n.Kind == TalentKind.Root)
+				text += "\n<color=#C8C0B0>LB / Tab: your class's starting bonuses, its resource and its abilities.</color>";
 			_info.text = text;
 		}
 

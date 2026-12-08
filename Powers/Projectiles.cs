@@ -47,12 +47,24 @@ namespace LegendaryLoot.Powers
 		/// <summary>The tagged projectile whose hit is being dealt right now (null otherwise).</summary>
 		public static Tag Current;
 
+		/// <summary>True while any projectile's hit is being dealt (arrows, bolts, thrown spears...).</summary>
+		public static bool InHit;
+
 		[HarmonyPatch(typeof(Projectile), nameof(Projectile.OnHit))]
 		private static class Patch_Current
 		{
 			[HarmonyPriority(Priority.First)]
-			private static void Prefix(Projectile __instance) => Current = __instance.GetComponent<Tag>();
-			private static void Finalizer() => Current = null;
+			private static void Prefix(Projectile __instance)
+			{
+				Current = __instance.GetComponent<Tag>();
+				InHit = true;
+			}
+
+			private static void Finalizer()
+			{
+				Current = null;
+				InHit = false;
+			}
 		}
 
 		// The volley being fired right now (set just before vanilla spawns its projectiles).
@@ -120,8 +132,10 @@ namespace LegendaryLoot.Powers
 				if (v == null) return;
 				int i = _shotIndex++;
 
-				if (v.ExtraProjectiles > 0 && _shotCount > 1 && v.ExtraPercent < 100f && i != (_shotCount - 1) / 2)
-					__instance.m_damage.Modify(v.ExtraPercent / 100f); // the middle one is the original, at full damage
+				bool extra = v.ExtraProjectiles > 0 && _shotCount > 1 && i != (_shotCount - 1) / 2; // the middle one is the original
+				if (extra && v.ExtraPercent < 100f) __instance.m_damage.Modify(v.ExtraPercent / 100f);
+				// A thrown weapon is one item: only the original drops (or returns); the extra spears vanish where they land.
+				if (extra) __instance.m_spawnItem = null;
 				if (v.ExtraProjectiles > 0 && _shotCount > 1)
 				{
 					float spread = Mathf.Max(2f, v.Spread);
@@ -141,7 +155,7 @@ namespace LegendaryLoot.Powers
 					tag.Skill = hitData.m_skill;
 				}
 				if (v.SplitCount > 0) { tag.SplitCount = v.SplitCount; tag.SplitPercent = v.SplitPercent; }
-				if (v.Recall) tag.Recall = true;
+				if (v.Recall && !extra) tag.Recall = true;
 				if (v.Pierce)
 				{
 					__instance.m_onlyStopOnTerrain = true;

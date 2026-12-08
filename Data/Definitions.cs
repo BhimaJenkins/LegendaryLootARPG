@@ -688,6 +688,26 @@ namespace LegendaryLoot.Data
 		/// <summary>Stats, by affix ID: IncreaseHealth, IncreaseStamina, IncreaseEitr, ModifyEitrRegen, ModifyMovementSpeed...</summary>
 		public Dictionary<string, float> Stats = new Dictionary<string, float>();
 		public TrainerDef Trainer = new TrainerDef();
+		/// <summary>The class resource (Instinct...): shown on the talent screen's Class page, the trainer and the Character Sheet.</summary>
+		public ResourceDef Resource = new ResourceDef();
+		/// <summary>The class's two abilities, one per tree side.</summary>
+		public List<AbilityDef> Abilities = new List<AbilityDef>();
+	}
+
+	public class ResourceDef
+	{
+		public string Name = "";
+		/// <summary>How it fills and how it empties, in a sentence or two each.</summary>
+		public string Fills = "", Empties = "";
+	}
+
+	public class AbilityDef
+	{
+		/// <summary>0 = tree side A, 1 = side B.</summary>
+		public int Side;
+		public string Name = "", Text = "";
+		/// <summary>False until the ability works in game (shown as coming later).</summary>
+		public bool Built;
 	}
 
 	/// <summary>A class trainer: a Viking in the class's gear, placed with the hammer (Misc tab).</summary>

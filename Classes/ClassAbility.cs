@@ -37,6 +37,8 @@ namespace LegendaryLoot.Classes
 
 		public const float HawkeyeSeconds = 10f;
 		public const string ReadySound = "hawkeyeready.ogg";   // audio folder: plays (for you) when Instinct fills
+		public const string WarriorReadyFx = "vfx_archerytarget_bullseye_quint";
+		public const string WarriorReadySound = "sfx_bear_claw_attack slash";  // the prefab's name has a space in it
 		private const string ActiveIcon = "hawkeyeactive.png"; // textures folder: the buff icon while Hawkeye runs
 		private static bool _wasReady, _wasFull;
 		private static Sprite _activeIcon;
@@ -200,8 +202,17 @@ namespace LegendaryLoot.Classes
 			bool ready = Ready, full = Ready && Full;
 			if ((ready && !_wasReady) || (full && !_wasFull))
 			{
-				ReverseVfx.Play("vfx_crow_death", p.GetCenterPoint(), p.transform, 1.5f, 3f); // 50% faster, without its 3 s of empty start
-				LegendaryLoot.SoundLibrary.PlayAt(ReadySound, p.GetCenterPoint(), 1f, 30f);
+				if (Current() == "Warrior")
+				{
+					// Wrath at 50 and at 100: a half-size bullseye played backward, and a claw slash.
+					ReverseVfx.Play(WarriorReadyFx, p.GetCenterPoint(), p.transform, 1f, 0f, scale: 0.5f);
+					Spawn(WarriorReadySound, p);
+				}
+				else
+				{
+					ReverseVfx.Play("vfx_crow_death", p.GetCenterPoint(), p.transform, 1.5f, 3f); // 50% faster, without its 3 s of empty start
+					LegendaryLoot.SoundLibrary.PlayAt(ReadySound, p.GetCenterPoint(), 1f, 30f);
+				}
 			}
 			_wasReady = ready;
 			_wasFull = full;

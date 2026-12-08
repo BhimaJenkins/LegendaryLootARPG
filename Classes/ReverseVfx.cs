@@ -20,10 +20,11 @@ namespace LegendaryLoot.Classes
 		/// to that many seconds before it). The whole effect is used, however long, and looping effects are made to end.</param>
 		/// <param name="grey">Turn its colors to greyscale (keeping brightness and transparency).</param>
 		/// <param name="tint">With grey: the grey is colored this way (orange, say), keeping its brightness.</param>
+		/// <param name="scale">Its size: 0.5 = half.</param>
 		/// <param name="opacity">0 to 1: how see-through the whole effect is (1 = as the game made it).</param>
 		/// <returns>The playing effect (gone when it ends), or null.</returns>
 		public static ReverseVfx Play(string prefabName, Vector3 pos, Transform follow = null, float speed = 1f, float skip = 0f,
-			float last = 0f, bool grey = false, float opacity = 1f, Color? tint = null)
+			float last = 0f, bool grey = false, float opacity = 1f, Color? tint = null, float scale = 1f)
 		{
 			GameObject prefab = ZNetScene.instance != null ? ZNetScene.instance.GetPrefab(prefabName) : null;
 			if (prefab == null) { Plugin.Debug($"[Vfx] {prefabName} not found"); return null; }
@@ -77,6 +78,16 @@ namespace LegendaryLoot.Classes
 			}
 			r._start = Time.time;
 			if (grey || opacity < 1f) Recolor(go, grey, Mathf.Clamp01(opacity), tint);
+			if (!Mathf.Approximately(scale, 1f))
+			{
+				// Particles follow the object's size only in Hierarchy scaling mode.
+				foreach (ParticleSystem ps in go.GetComponentsInChildren<ParticleSystem>(true))
+				{
+					ParticleSystem.MainModule m = ps.main;
+					m.scalingMode = ParticleSystemScalingMode.Hierarchy;
+				}
+				go.transform.localScale *= scale;
+			}
 			go.SetActive(true);
 			r.Step();
 			return r;

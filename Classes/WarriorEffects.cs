@@ -70,6 +70,7 @@ namespace LegendaryLoot.Classes
 		public const string RallySound = "rally.ogg"; // from the audio folder
 		public const string BattleCrySound = "sfx_charred_alert";
 		public const string BattleCryFx = "vfx_MeadStrength";
+		public const string WarlordSound = "sfx_asksvin_bite";
 		private static readonly Color WarlordColor = new Color(1f, 0.92f, 0.8f, 0.75f); // warm dusty white
 		public const string CounterblowFx = "vfx_frostfoundry_transform";
 		public const string LastStandFx = "vfx_offering";         // on you, following you, in orange
@@ -86,6 +87,7 @@ namespace LegendaryLoot.Classes
 			fwd.y = 0f;
 			fwd.Normalize();
 			ConeWave.Play(from, fwd, WarlordRange, WarlordAngle, WarlordColor);
+			Fx.Broadcast(WarlordSound, from, 1f); // everyone nearby hears it
 			_shockwave = true;
 			try
 			{

@@ -163,13 +163,14 @@ namespace LegendaryLoot.Classes
 		private const string FrenzyVfx = "vfx_Potion_eitr_minor";
 		private const float FrenzyFxSeconds = 3f;  // of the effect's own time: at double speed, 1.5 s on screen
 		private const float FrenzyFxSpeed = 2f;
+		private const float FrenzyFxOpacity = 0.7f;
 		private const float FrenzyFxSkip = 1f; // the effect's last second is empty: start from a second before its end
 		private static ReverseVfx _frenzyFx;
 
 		private static void FrenzyFx(Player p)
 		{
 			if (p == null || _frenzyFx != null) return; // one at a time: a new one starts once the last has played
-			try { _frenzyFx = ReverseVfx.Play(FrenzyVfx, p.transform.position, p.transform, FrenzyFxSpeed, FrenzyFxSkip, last: FrenzyFxSeconds, grey: true); }
+			try { _frenzyFx = ReverseVfx.Play(FrenzyVfx, p.transform.position, p.transform, FrenzyFxSpeed, FrenzyFxSkip, last: FrenzyFxSeconds, grey: true, opacity: FrenzyFxOpacity); }
 			catch (System.Exception e) { Plugin.Debug($"[Talents] frenzy fx: {e.Message}"); }
 		}
 

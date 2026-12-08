@@ -19,9 +19,10 @@ namespace LegendaryLoot.Classes
 		/// <param name="last">If above 0: play only the effect's last this-many seconds (backward: from its end, less skip,
 		/// to that many seconds before it). The whole effect is used, however long, and looping effects are made to end.</param>
 		/// <param name="grey">Turn its colors to greyscale (keeping brightness and transparency).</param>
+		/// <param name="opacity">0 to 1: how see-through the whole effect is (1 = as the game made it).</param>
 		/// <returns>The playing effect (gone when it ends), or null.</returns>
 		public static ReverseVfx Play(string prefabName, Vector3 pos, Transform follow = null, float speed = 1f, float skip = 0f,
-			float last = 0f, bool grey = false)
+			float last = 0f, bool grey = false, float opacity = 1f)
 		{
 			GameObject prefab = ZNetScene.instance != null ? ZNetScene.instance.GetPrefab(prefabName) : null;
 			if (prefab == null) { Plugin.Debug($"[Vfx] {prefabName} not found"); return null; }
@@ -74,7 +75,7 @@ namespace LegendaryLoot.Classes
 				r._length = Mathf.Max(0.5f, r._length - skip * r._speed); // keep at least half a second of effect
 			}
 			r._start = Time.time;
-			if (grey) Greyscale(go);
+			if (grey || opacity < 1f) Recolor(go, grey, Mathf.Clamp01(opacity));
 			go.SetActive(true);
 			r.Step();
 			return r;
@@ -84,9 +85,14 @@ namespace LegendaryLoot.Classes
 
 		private static readonly string[] ColorProps = { "_Color", "_TintColor", "_EmissionColor", "_MainColor", "_BaseColor" };
 
-		/// <summary>Every color of an effect (particles, trails, materials, lights) turned grey.</summary>
-		public static void Greyscale(GameObject go)
+		private static bool _grey;
+		private static float _alpha = 1f;
+
+		/// <summary>Every color of an effect (particles, trails, materials, lights) turned grey and/or more see-through.</summary>
+		public static void Recolor(GameObject go, bool grey, float opacity)
 		{
+			_grey = grey;
+			_alpha = opacity;
 			foreach (ParticleSystem ps in go.GetComponentsInChildren<ParticleSystem>(true))
 			{
 				ParticleSystem.MainModule main = ps.main;
@@ -109,14 +115,21 @@ namespace LegendaryLoot.Classes
 					foreach (string prop in ColorProps)
 						if (m.HasProperty(prop)) m.SetColor(prop, Grey(m.GetColor(prop)));
 				}
-			foreach (Light l in go.GetComponentsInChildren<Light>(true)) l.color = Grey(l.color);
+			foreach (Light l in go.GetComponentsInChildren<Light>(true))
+			{
+				l.color = Grey(l.color);
+				l.intensity *= _alpha;
+			}
+			_grey = false;
+			_alpha = 1f;
 		}
 
 		private static Color Grey(Color c)
 		{
+			if (!_grey) return new Color(c.r, c.g, c.b, c.a * _alpha);
 			// Brightness-preserving grey (a little lifted, since purple reads dark once its color is gone).
 			float v = Mathf.Clamp(Mathf.Max(c.r, c.g, c.b) * 0.6f + (0.299f * c.r + 0.587f * c.g + 0.114f * c.b) * 0.4f, 0f, 16f);
-			return new Color(v, v, v, c.a);
+			return new Color(v, v, v, c.a * _alpha);
 		}
 
 		private static Gradient Grey(Gradient g)
@@ -124,8 +137,10 @@ namespace LegendaryLoot.Classes
 			if (g == null) return null;
 			var keys = g.colorKeys;
 			for (int i = 0; i < keys.Length; i++) keys[i].color = Grey(keys[i].color);
+			var alphas = g.alphaKeys;
+			for (int i = 0; i < alphas.Length; i++) alphas[i].alpha *= _alpha;
 			var copy = new Gradient { mode = g.mode };
-			copy.SetKeys(keys, g.alphaKeys);
+			copy.SetKeys(keys, alphas);
 			return copy;
 		}
 

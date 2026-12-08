@@ -70,7 +70,7 @@ namespace LegendaryLoot.Classes
 		public const string RallySound = "rally.ogg"; // from the audio folder
 		public const string BattleCrySound = "sfx_charred_alert";
 		public const string BattleCryFx = "vfx_MeadStrength";
-		public const string WarlordSound = "sfx_asksvin_bite";
+		public const string WarlordSound = "sfx_asksvin_alert";
 		private static readonly Color WarlordColor = new Color(1f, 1f, 1f, 1f); // the wave's colors are in its texture (orange)
 		public const string CounterblowFx = "vfx_frostfoundry_transform";
 		public const string LastStandFx = "vfx_offering";         // on you, following you, in orange

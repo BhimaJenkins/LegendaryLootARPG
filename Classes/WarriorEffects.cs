@@ -7,8 +7,12 @@ using UnityEngine;
 namespace LegendaryLoot.Classes
 {
 	/// <summary>
-	/// The Warrior's talent-only keys (the rest are the usual gear keys: ModifyArmor, ModifyBlockPower,
-	/// ModifyBlockStaminaUse, IncreaseHealth, IncreaseStamina, ModifyStaminaRegen, CritChance, CritDamage...):
+	/// The Warrior's talent-only keys (the rest are the usual gear keys: ModifyBlockStaminaUse, IncreaseHealth,
+	/// IncreaseStamina, ModifyStaminaRegen, CritChance, CritDamage...):
+	///   TalentArmor           flat armor                      TalentBlockPower %   block armor of what you block with
+	///   TwoHandedBlock %      two-handed weapons: more block armor and parry bonus (Giant's Grip)
+	///   BlockImmovable        no knockback or stagger while blocking
+	///   ParryWindow %         a longer parry window (the game's is a quarter second)
 	///   MeleeDamage %         melee hits (swords, axes, clubs, polearms, knives, spear thrusts, fists)
 	///   TwoHandedDamage %     hits with a two-handed weapon
 	///   TwoHandedSpeed %      two-handed weapons attack faster (Powers/AttackSpeed.cs)
@@ -129,17 +133,81 @@ namespace LegendaryLoot.Classes
 			}
 		}
 
-		// ---------- blocking: Retaliation ----------
+		// ---------- blocking: block armor, parry, Immovable, Retaliation ----------
+
+		[HarmonyPatch(typeof(ItemDrop.ItemData), nameof(ItemDrop.ItemData.GetBaseBlockPower), typeof(int))]
+		private static class Patch_BlockPower
+		{
+			private static void Postfix(ItemDrop.ItemData __instance, ref float __result)
+			{
+				Player p = Player.m_localPlayer;
+				if (!ClassSystem.Enabled || p == null || !p.IsItemEquiped(__instance)) return;
+				float pct = Stat("TalentBlockPower");
+				if (IsTwoHanded(__instance)) pct += Stat("TwoHandedBlock"); // Giant's Grip
+				if (pct != 0f) __result *= 1f + pct / 100f;
+			}
+		}
+
+		[HarmonyPatch(typeof(Player), nameof(Player.GetBodyArmor))]
+		private static class Patch_Armor
+		{
+			[HarmonyPriority(Priority.High)] // flat armor before any % (Hunter's Hardy)
+			private static void Postfix(Player __instance, ref float __result)
+			{
+				if (ClassSystem.Enabled && __instance == Player.m_localPlayer) __result += Stat("TalentArmor");
+			}
+		}
+
+		private static bool _blocking;        // inside the local player's BlockAttack (for Immovable's stagger check)
+		private static ItemDrop.ItemData _parryItem;
+		private static float _parryWas;
+		private static float _timerWas = -1f;
 
 		[HarmonyPatch(typeof(Humanoid), nameof(Humanoid.BlockAttack))]
 		private static class Patch_Block
 		{
-			private static void Prefix(Humanoid __instance, HitData hit, out float __state) =>
-				__state = __instance == Player.m_localPlayer && hit != null ? hit.GetTotalDamage() : -1f;
+			private static void Prefix(Humanoid __instance, HitData hit, out float __state)
+			{
+				__state = -1f;
+				if (__instance != Player.m_localPlayer || hit == null || !ClassSystem.Enabled) return;
+				__state = hit.GetTotalDamage();
+				_blocking = Stat("BlockImmovable") > 0f;
+
+				// Parry window: the game counts a parry when the block started less than 0.25 s ago.
+				float window = Stat("ParryWindow");
+				if (window > 0f && __instance.m_blockTimer >= 0.25f && __instance.m_blockTimer < 0.25f * (1f + window / 100f))
+				{
+					_timerWas = __instance.m_blockTimer;
+					__instance.m_blockTimer = 0.249f;
+				}
+
+				// Giant's Grip: a two-handed weapon's parry bonus, for this block only.
+				ItemDrop.ItemData blocker = __instance.GetCurrentBlocker();
+				float twoHanded = Stat("TwoHandedBlock");
+				if (twoHanded > 0f && IsTwoHanded(blocker))
+				{
+					_parryItem = blocker;
+					_parryWas = blocker.m_shared.m_timedBlockBonus;
+					blocker.m_shared.m_timedBlockBonus *= 1f + twoHanded / 100f;
+				}
+			}
+
+			private static void Finalizer(Humanoid __instance)
+			{
+				_blocking = false;
+				if (_parryItem != null) { _parryItem.m_shared.m_timedBlockBonus = _parryWas; _parryItem = null; }
+				if (_timerWas >= 0f && __instance != null)
+				{
+					if (Mathf.Approximately(__instance.m_blockTimer, 0.249f)) __instance.m_blockTimer = _timerWas;
+					_timerWas = -1f;
+				}
+			}
 
 			private static void Postfix(Humanoid __instance, HitData hit, Character attacker, bool __result, float __state)
 			{
-				if (!__result || __state < 0f || attacker == null || attacker.IsDead() || attacker.IsPlayer() || !ClassSystem.Enabled) return;
+				if (!__result || __state < 0f) return;
+				if (Stat("BlockImmovable") > 0f) hit.m_pushForce = 0f; // Immovable: no knockback
+				if (attacker == null || attacker.IsDead() || attacker.IsPlayer()) return;
 				float reflect = Stat("BlockReflect");
 				if (reflect <= 0f) return;
 				float blocked = __state - hit.GetTotalDamage();
@@ -153,6 +221,18 @@ namespace LegendaryLoot.Classes
 				};
 				back.m_damage.m_damage = blocked * reflect / 100f; // straight damage: no armor or resistances
 				attacker.Damage(back);
+			}
+		}
+
+		/// <summary>Immovable: blocking doesn't stagger you.</summary>
+		[HarmonyPatch(typeof(Character), nameof(Character.AddStaggerDamage))]
+		private static class Patch_NoBlockStagger
+		{
+			private static bool Prefix(Character __instance, ref bool __result)
+			{
+				if (!_blocking || __instance != Player.m_localPlayer) return true;
+				__result = false;
+				return false;
 			}
 		}
 

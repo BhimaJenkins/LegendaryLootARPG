@@ -62,7 +62,7 @@ namespace LegendaryLoot.Classes
 		private static ReverseVfx _momentumFx;
 		private static bool _shockwave;
 		private static int _swings, _lastSwing;
-		private static float _counterUntil, _battleCryReady, _rallyReady, _lastStandReady;
+		private static float _counterUntil;
 		public const float ExecuteBelow = 0.3f, RampageSeconds = 10f, BattleCrySeconds = 8f, BattleCryCooldown = 45f,
 			BattleCryRange = 6f, WarlordRange = 4f, CounterSeconds = 5f, RallySeconds = 8f, RallyCooldown = 60f, RallyRange = 10f,
 			LastStandBelow = 0.3f, LastStandSeconds = 10f, LastStandCooldown = 180f;
@@ -103,9 +103,9 @@ namespace LegendaryLoot.Classes
 				if (w == null || !IsMelee(w.m_shared.m_skillType)) return;
 
 				float cry = Stat("BattleCry");
-				if (cry > 0f && Time.time >= _battleCryReady)
+				if (cry > 0f && TalentTimers.IsReady("W-AM3"))
 				{
-					_battleCryReady = Time.time + BattleCryCooldown;
+					TalentTimers.Use("W-AM3", BattleCryCooldown, BattleCrySeconds);
 					Buffs.Add("battlecry", cry, BattleCrySeconds, 1);
 					Fx.Broadcast("stomp", p.transform.position, 1.2f);
 					p.Message(MessageHud.MessageType.Center, "Battle Cry!");
@@ -115,9 +115,9 @@ namespace LegendaryLoot.Classes
 
 				bool shield = p.m_leftItem != null && p.m_leftItem.m_shared.m_itemType == ItemDrop.ItemData.ItemType.Shield;
 				float rally = Stat("Rally");
-				if (shield && rally > 0f && Time.time >= _rallyReady)
+				if (shield && rally > 0f && TalentTimers.IsReady("W-BM3"))
 				{
-					_rallyReady = Time.time + RallyCooldown;
+					TalentTimers.Use("W-BM3", RallyCooldown, RallySeconds);
 					Buffs.Add("rally", rally, RallySeconds, 1);
 					p.Message(MessageHud.MessageType.Center, "Rally! Enemies turn on you.");
 					Fx.Play("fx_perfectdodge", p.transform.position, 1.5f);
@@ -384,8 +384,8 @@ namespace LegendaryLoot.Classes
 			private static void Postfix(Character __instance)
 			{
 				if (!(__instance is Player p) || p != Player.m_localPlayer || p.IsDead() || !ClassSystem.Enabled) return;
-				if (Stat("LastStand") <= 0f || Time.time < _lastStandReady || p.GetHealth() >= p.GetMaxHealth() * LastStandBelow) return;
-				_lastStandReady = Time.time + LastStandCooldown;
+				if (Stat("LastStand") <= 0f || !TalentTimers.IsReady("W-BM4") || p.GetHealth() >= p.GetMaxHealth() * LastStandBelow) return;
+				TalentTimers.Use("W-BM4", LastStandCooldown, LastStandSeconds);
 				Buffs.Add("laststand", 1f, LastStandSeconds, 1);
 				p.Message(MessageHud.MessageType.Center, "Last Stand! Blocking is free and heals you.");
 				Fx.Play("vfx_HealthUpgrade", p.GetCenterPoint(), 1f);

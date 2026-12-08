@@ -107,6 +107,10 @@ namespace LegendaryLoot.Classes
 				}
 				else _resValue.text = $"{ClassAbility.Value:0} / {ClassAbility.Max:0}";
 			}
+
+			// Talent cooldown icons, just above the resource bar (or the XP bar when there's no resource bar).
+			float above = showRes ? Border * 2f + 2f * K + Mathf.Max(6f, Height * 0.6f) + Border + 5f * K : Border + 5f * K;
+			TalentTimers.Refresh(_root.transform, K, above);
 		}
 
 		// ---------- building ----------

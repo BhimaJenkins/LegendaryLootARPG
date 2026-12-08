@@ -205,7 +205,6 @@ namespace LegendaryLoot.Classes
 		private static int _volleyCount;
 		private static float _aim;
 		private static bool _deadeyeReady;
-		private static float _rainReadyAt;
 		private const float RainCooldown = 30f;
 		private const float DeadeyeAim = 2f; // seconds of standing still while aiming
 
@@ -259,10 +258,10 @@ namespace LegendaryLoot.Classes
 
 			float rain = Stat("RainOfArrows");
 			bool fullDraw = !attack.m_bowDraw || attack.m_attackDrawPercentage >= 0.95f; // crossbows always count
-			if (rain > 0f && fullDraw && Time.time >= _rainReadyAt)
+			if (rain > 0f && fullDraw && TalentTimers.IsReady("H-AM4"))
 			{
 				ctx.RainPercent = rain;
-				_rainReadyAt = Time.time + RainCooldown;
+				TalentTimers.Use("H-AM4", RainCooldown, 3f); // the rain lasts 3 s
 			}
 		}
 

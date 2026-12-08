@@ -28,10 +28,10 @@ namespace LegendaryLoot.Classes
 	/// Majors:
 	///   Rampage %             each kill: this much more damage for 10 s, stacking 5 times
 	///   ExecuteBonus %        more damage to enemies below 30% health (Executioner)
-	///   BattleCry %           a melee power attack roars: enemies within 6 m stagger, you deal this much more for 8 s (45 s)
+	///   BattleCry %           a melee heavy attack roars: enemies within 6 m stagger, you deal this much more for 8 s (45 s)
 	///   Warlord %             every 4th melee swing that lands sends a shockwave: this % of the hit to enemies in a 4 m, 90° cone ahead
 	///   Counterblow %         after a parry, your next hit deals this much more (within 5 s)
-	///   Rally %               a power attack with a shield taunts enemies within 10 m; you take this much less for 8 s (60 s)
+	///   Rally %               a heavy attack with a shield taunts enemies within 10 m; you take this much less for 8 s (60 s)
 	///   LastStand %           dropping below 30% health: for 10 s blocking is free and each block heals this % (3 min)
 	/// Only the local player's own talents count.
 	/// </summary>
@@ -110,7 +110,7 @@ namespace LegendaryLoot.Classes
 			if (rampage > 0f) Buffs.Add("rampage", rampage, RampageSeconds, RampageStacks);
 		}
 
-		// ---------- power attacks: Battle Cry, Rally ----------
+		// ---------- heavy attacks: Battle Cry, Rally ----------
 
 		[HarmonyPatch(typeof(Humanoid), nameof(Humanoid.StartAttack))]
 		private static class Patch_PowerAttack

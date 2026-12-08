@@ -93,7 +93,7 @@ trees:
       - { id: W-A3b, name: "Momentum", ranks: ["Each melee hit gives +5% movement speed for 5 s, stacking 3 times"], stats: { Momentum: [5] } }
       - { id: W-A3b1, ranks: ["+3 stamina", "+5 stamina", "+8 stamina", "+10 stamina", "+13 stamina"], stats: { IncreaseStamina: [3, 5, 8, 10, 13] } }
       - { id: W-A3b2, ranks: ["+1% melee damage", "+2% melee damage", "+3% melee damage", "+4% melee damage", "+5% melee damage"], stats: { MeleeDamage: [1, 2, 3, 4, 5] } }
-      - { id: W-AM3, name: "Battle Cry", ranks: ["Power attacks let out a roar: nearby enemies stagger and you deal +15% damage for 8 s (45 s cooldown)"], stats: { BattleCry: [15] } }
+      - { id: W-AM3, name: "Battle Cry", ranks: ["Heavy attacks let out a roar: nearby enemies stagger and you deal +15% damage for 8 s (45 s cooldown)"], stats: { BattleCry: [15] } }
       - { id: W-A4a, name: "Relentless", ranks: ["+25% stamina regeneration in combat"], stats: { CombatStaminaRegen: [25] } }
       - { id: W-A4a1, ranks: ["+8% Wrath Generation", "+16% Wrath Generation", "+24% Wrath Generation", "+32% Wrath Generation", "+40% Wrath Generation"] }
       - { id: W-A4a2, ranks: ["+2.6% Critical Strike Damage", "+5.2% Critical Strike Damage", "+7.8% Critical Strike Damage", "+10.4% Critical Strike Damage", "+13% Critical Strike Damage"], stats: { CritDamage: [2.6, 5.2, 7.8, 10.4, 13] } }
@@ -121,7 +121,7 @@ trees:
       - { id: W-B3b, name: "Endurance", ranks: ["+15 stamina"], stats: { IncreaseStamina: [15] } }
       - { id: W-B3b1, ranks: ["+1 armor", "+2 armor", "+3 armor", "+4 armor", "+5 armor"], stats: { TalentArmor: [1, 2, 3, 4, 5] } }
       - { id: W-B3b2, ranks: ["+2% block power", "+3% block power", "+5% block power", "+6% block power", "+8% block power"], stats: { TalentBlockPower: [2, 3, 5, 6, 8] } }
-      - { id: W-BM3, name: "Rally", ranks: ["Power attacks with a shield taunt enemies within 10 m; you take -20% damage for 8 s (60 s cooldown)"], stats: { Rally: [20] } }
+      - { id: W-BM3, name: "Rally", ranks: ["Heavy attacks with a shield taunt enemies within 10 m; you take -20% damage for 8 s (60 s cooldown)"], stats: { Rally: [20] } }
       - { id: W-B4a, name: "Iron Will", ranks: ["-10% damage taken while above 50% health"], stats: { IronWill: [10] } }
       - { id: W-B4a1, ranks: ["+1 Blocking", "+2 Blocking", "+3 Blocking", "+4 Blocking", "+5 Blocking"], skills: { Blocking: [1, 2, 3, 4, 5] } }
       - { id: W-B4a2, ranks: ["+3 health", "+5 health", "+8 health", "+10 health", "+13 health"], stats: { IncreaseHealth: [3, 5, 8, 10, 13] } }

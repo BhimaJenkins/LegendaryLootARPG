@@ -21,11 +21,11 @@ trees:
       - { id: H-A1b2, ranks: ["+1 Spears", "+2 Spears", "+3 Spears", "+4 Spears", "+5 Spears"], skills: { Spears: [1, 2, 3, 4, 5] } }
       - { id: H-AM1, name: "Marked Prey", ranks: ["Your arrows, bolts and thrown spears mark enemies for 8 s: you and your pet deal +10% damage to them"], stats: { MarkedPrey: [10] } }
       - { id: H-A2a, name: "Spearman's Reach", ranks: ["+15% spear damage; thrown spears cost 30% less stamina and Recall back to you."], stats: { SpearDamage: [15], SpearThrowStamina: [30], RecallWeapon: [1] } }
-      - { id: H-A2a1, ranks: ["+2 Bows", "+3 Bows", "+5 Bows", "+6 Bows", "+8 Bows"], skills: { Bows: [2, 3, 5, 6, 8] } }
-      - { id: H-A2a2, ranks: ["+2 Crossbows", "+3 Crossbows", "+5 Crossbows", "+6 Crossbows", "+8 Crossbows"], skills: { Crossbows: [2, 3, 5, 6, 8] } }
+      - { id: H-A2a1, ranks: ["+2 Bows and Crossbows", "+3 Bows and Crossbows", "+5 Bows and Crossbows", "+6 Bows and Crossbows", "+8 Bows and Crossbows"], skills: { Bows: [2, 3, 5, 6, 8], Crossbows: [2, 3, 5, 6, 8] } }
+      - { id: H-A2a2, ranks: ["+2 Spears", "+3 Spears", "+5 Spears", "+6 Spears", "+8 Spears"], skills: { Spears: [2, 3, 5, 6, 8] } }
       - { id: H-A2b, name: "Light Quiver", ranks: ["Bows and crossbows cost 20% less stamina"], stats: { RangedStaminaUse: [20] } }
       - { id: H-A2b1, ranks: ["+0.6% Critical Strike Chance", "+1.2% Critical Strike Chance", "+1.8% Critical Strike Chance", "+2.4% Critical Strike Chance", "+3% Critical Strike Chance"], stats: { CritChance: [0.6, 1.2, 1.8, 2.4, 3] } }
-      - { id: H-A2b2, ranks: ["+1 Spears", "+2 Spears", "+3 Spears", "+4 Spears", "+5 Spears"], skills: { Spears: [1, 2, 3, 4, 5] } }
+      - { id: H-A2b2, ranks: ["+1% Stamina Regeneration", "+2% Stamina Regeneration", "+3% Stamina Regeneration", "+4% Stamina Regeneration", "+5% Stamina Regeneration"], stats: { ModifyStaminaRegen: [1, 2, 3, 4, 5] } }
       - { id: H-AM2, name: "Volley", ranks: ["Every 5th arrow, bolt or spear throw fires 3 in a spread"], stats: { Volley: [5] } }
       - { id: H-A3a, name: "Piercing Shots", ranks: ["Arrows and bolts pierce 1 enemy"], stats: { PierceCount: [1] } }
       - { id: H-A3a1, ranks: ["+1 Bows", "+2 Bows", "+3 Bows", "+4 Bows", "+5 Bows"], skills: { Bows: [1, 2, 3, 4, 5] } }

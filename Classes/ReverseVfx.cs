@@ -42,6 +42,17 @@ namespace LegendaryLoot.Classes
 				ParticleSystem.MainModule main = ps.main;
 				main.playOnAwake = false;
 				if (last > 0f) main.loop = false; // so the effect has an end to start from
+				if (follow != null)
+				{
+					// It rides along with whoever it follows. Re-simulating from the start every frame while they move makes
+					// world-space particles take in a huge "emitter speed" and fling or stretch across the screen, so the
+					// particles live in the follower's space and take no speed from the movement.
+					main.simulationSpace = ParticleSystemSimulationSpace.Local;
+					main.emitterVelocityMode = ParticleSystemEmitterVelocityMode.Custom;
+					main.emitterVelocity = Vector3.zero;
+					ParticleSystem.InheritVelocityModule inherit = ps.inheritVelocity;
+					inherit.enabled = false;
+				}
 				ps.useAutoRandomSeed = false;
 				ps.randomSeed = 12345;
 				float life = main.startLifetime.mode == ParticleSystemCurveMode.Constant ? main.startLifetime.constant : main.startLifetime.constantMax;

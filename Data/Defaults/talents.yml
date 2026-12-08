@@ -100,7 +100,7 @@ trees:
       - { id: W-A4b, name: "Giant's Grip", ranks: ["Two-handed weapons get +50% block armor and +50% parry bonus (Krom: 52 block armor and 2x parry become 78 and 3x)"], stats: { TwoHandedBlock: [50] } }
       - { id: W-A4b1, ranks: ["+3 stamina", "+5 stamina", "+8 stamina", "+10 stamina", "+13 stamina"], stats: { IncreaseStamina: [3, 5, 8, 10, 13] } }
       - { id: W-A4b2, ranks: ["+1% melee damage", "+2% melee damage", "+3% melee damage", "+4% melee damage", "+5% melee damage"], stats: { MeleeDamage: [1, 2, 3, 4, 5] } }
-      - { id: W-AM4, name: "Warlord", ranks: ["Every 4th melee hit sends a shockwave rolling ahead of you: 100% of that hit to enemies in a 4 m cone"], stats: { Warlord: [100] } }
+      - { id: W-AM4, name: "Warlord", ranks: ["Every 4th melee hit sends a shockwave rolling ahead of you: 50% of that hit to enemies in a 4 m cone"], stats: { Warlord: [50] } }
       - { id: W-B1a, name: "Shield Training", ranks: ["+15% block power"], stats: { TalentBlockPower: [15] } }
       - { id: W-B1a1, ranks: ["+1 Blocking", "+2 Blocking", "+3 Blocking", "+4 Blocking", "+5 Blocking"], skills: { Blocking: [1, 2, 3, 4, 5] } }
       - { id: W-B1a2, ranks: ["+3 health", "+5 health", "+8 health", "+10 health", "+13 health"], stats: { IncreaseHealth: [3, 5, 8, 10, 13] } }

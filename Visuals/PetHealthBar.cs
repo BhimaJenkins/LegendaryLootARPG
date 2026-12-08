@@ -63,11 +63,16 @@ namespace LegendaryLoot
 			tmp.enableAutoSizing = false;
 			tmp.fontSize = FontSize;
 			tmp.color = Color.white;
-			tmp.outlineWidth = 0.3f;
-			tmp.outlineColor = new Color32(0, 0, 0, 255);
 			tmp.enableWordWrapping = false;
 			tmp.overflowMode = TextOverflowModes.Overflow;
 			tmp.raycastTarget = false;
+			// The outline needs the text's material, which a hud still being set up may not have yet: then it goes without.
+			try
+			{
+				tmp.outlineWidth = 0.3f;
+				tmp.outlineColor = new Color32(0, 0, 0, 255);
+			}
+			catch (System.Exception) { }
 			return tmp;
 		}
 	}

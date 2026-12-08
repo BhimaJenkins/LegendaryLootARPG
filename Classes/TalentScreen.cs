@@ -35,7 +35,6 @@ namespace LegendaryLoot.Classes
 		private static GameObject _confirm;
 		private static TextMeshProUGUI _confirmText;
 		private static GameObject _classPage;       // the Class page: starting bonuses, passive, resource, abilities
-		private static TextMeshProUGUI _classText;
 		private static bool PageOpen => _classPage != null && _classPage.activeSelf;
 
 		/// <summary>Learned points plus the pending ones.</summary>
@@ -604,36 +603,230 @@ namespace LegendaryLoot.Classes
 			foreach (Transform crest in frame.transform) crest.localScale = new Vector3(1.15f, 1.15f, 1f);
 		}
 
-		/// <summary>The Class page: drawn over the tree (built with the screen, the first time it's shown).</summary>
+		/// <summary>
+		/// The Class page, drawn over the tree like a game's class screen: the class portrait on the left
+		/// (textures/classes/&lt;Class&gt;.png, a framed placeholder until there is one), and on the right the starting
+		/// bonuses, the class passive, the resource with its bar, and the two abilities as cards (yours lit up).
+		/// Rebuilt each time it opens, so it's always current.
+		/// </summary>
 		private static void ShowClassPage(bool show)
 		{
 			if (_panel == null) return;
-			if (_classPage == null || _classPage.transform.parent != _panel)
+			if (_classPage != null) UnityEngine.Object.Destroy(_classPage);
+			_classPage = null;
+			if (!show || ClassSystem.Current == null) return;
+			try { BuildClassPage(ClassSystem.Current); }
+			catch (Exception e) { Plugin.Debug($"[Talents] class page: {e}"); }
+		}
+
+		private static readonly Dictionary<string, Sprite> Portraits = new Dictionary<string, Sprite>(StringComparer.OrdinalIgnoreCase);
+
+		private static Sprite PortraitFor(string classId)
+		{
+			if (!Portraits.TryGetValue(classId, out Sprite sp))
 			{
-				RectTransform r = NewRect("ClassPage", _panel, new Vector2(1600f, 800f), new Vector2(0f, 10f));
-				_classPage = r.gameObject;
-				var bg = _classPage.AddComponent<Image>();
-				bg.color = new Color(0.05f, 0.045f, 0.035f, 0.97f);
-				bg.raycastTarget = true; // clicks don't reach the nodes underneath
-				var edge = NewRect("Edge", r, new Vector2(1600f, 800f), Vector2.zero).gameObject.AddComponent<Image>();
-				edge.sprite = UniqueStyle.Frame();
-				edge.type = Image.Type.Sliced;
-				edge.pixelsPerUnitMultiplier = 2.4f;
-				edge.color = new Color(1f, 0.9f, 0.6f, 0.8f);
-				edge.raycastTarget = false;
-				_classText = Text("Text", r, new Vector2(1500f, 740f), Vector2.zero, 21f, TextAlignmentOptions.TopLeft, FontRole.Description);
-				_classText.enableWordWrapping = true;
-				var back = Text("Back", r, new Vector2(1500f, 24f), new Vector2(0f, -378f), 14f, TextAlignmentOptions.Center);
-				back.color = new Color(0.6f, 0.58f, 0.55f);
-				back.text = "LB / Tab / B / Esc / click: back to the talents";
-				var trig = _classPage.AddComponent<EventTrigger>();
-				var click = new EventTrigger.Entry { eventID = EventTriggerType.PointerClick };
-				click.callback.AddListener(_ => ShowClassPage(false));
-				trig.triggers.Add(click);
+				sp = LegendaryLoot.Weathering.LoadOverride(System.IO.Path.Combine("classes", classId + ".png"), 0, quiet: true);
+				Portraits[classId] = sp;
 			}
-			if (show && ClassSystem.Current != null) _classText.text = ClassInfo.Overview(ClassSystem.Current);
-			_classPage.SetActive(show);
+			return sp;
+		}
+
+		private const string PageGold = "#FFD040", PageMuted = "#A8A8A8", PageHead = "#FFB21E";
+
+		private static void BuildClassPage(ClassDef c)
+		{
+			Palette pal = PaletteFor(c.Id);
+			Color gold = Tiers.GetColor(Tier.Unique);
+			TalentTree tree = ClassSystem.Tree;
+			ClassSystem.Progress pr = ClassSystem.Mine;
+
+			RectTransform page = NewRect("ClassPage", _panel, new Vector2(1600f, 800f), new Vector2(0f, 10f));
+			_classPage = page.gameObject;
+			var bg = _classPage.AddComponent<Image>();
+			bg.color = new Color(0.045f, 0.04f, 0.03f, 0.98f);
+			bg.raycastTarget = true; // clicks don't reach the nodes underneath
+			var wash = NewRect("Wash", page, new Vector2(1600f, 800f), Vector2.zero).gameObject.AddComponent<Image>();
+			wash.sprite = LegendaryLoot.Weathering.TooltipWash();
+			wash.color = new Color(pal.Dark.r * 0.6f, pal.Dark.g * 0.6f, pal.Dark.b * 0.6f, 0.9f);
+			wash.raycastTarget = false;
+			Frame(page, new Vector2(1600f, 800f), Vector2.zero, 2.4f, new Color(1f, 0.9f, 0.6f, 0.8f));
+
+			// ---- left: the portrait, the name, the tagline ----
+			var portraitPos = new Vector2(-545f, 50f);
+			var portraitSize = new Vector2(450f, 600f);
+			RectTransform pbox = NewRect("Portrait", page, portraitSize, portraitPos);
+			var pfill = pbox.gameObject.AddComponent<Image>();
+			pfill.raycastTarget = false;
+			Sprite art = PortraitFor(c.Id);
+			if (art != null)
+			{
+				pfill.color = Color.black;
+				var img = NewRect("Art", pbox, portraitSize, Vector2.zero).gameObject.AddComponent<Image>();
+				img.sprite = art;
+				img.preserveAspect = true;
+				img.raycastTarget = false;
+			}
+			else
+			{
+				// Placeholder: the class colors, its crest and a note.
+				pfill.color = Color.Lerp(pal.Dark, Color.black, 0.35f);
+				var crest = NewRect("Crest", pbox, new Vector2(200f, 200f), new Vector2(0f, 40f)).gameObject.AddComponent<Image>();
+				TalentNode crestNode = ClassInfo.Root(c);
+				crest.sprite = crestNode != null ? IconFor(crestNode) : null;
+				crest.preserveAspect = true;
+				crest.color = new Color(pal.Light.r, pal.Light.g, pal.Light.b, crest.sprite != null ? 0.55f : 0f);
+				crest.raycastTarget = false;
+				var note = Text("Note", pbox, new Vector2(400f, 60f), new Vector2(0f, -120f), 16f, TextAlignmentOptions.Center, FontRole.Description);
+				note.text = $"<color={PageMuted}>Class art goes here\n<size=80%>textures/classes/{c.Id}.png (3:4)</size></color>";
+			}
+			// A dark vignette so any picture fades into the page, then the gold frame.
+			var vig = NewRect("Vignette", pbox, portraitSize, Vector2.zero).gameObject.AddComponent<Image>();
+			vig.sprite = LegendaryLoot.Weathering.InnerGlow();
+			vig.type = Image.Type.Sliced;
+			vig.pixelsPerUnitMultiplier = 0.35f;
+			vig.color = new Color(0f, 0f, 0f, 0.85f);
+			vig.raycastTarget = false;
+			Frame(pbox, portraitSize + new Vector2(14f, 14f), Vector2.zero, 1.8f, new Color(gold.r, gold.g, gold.b, 1f));
+
+			var name = Text("Name", page, new Vector2(470f, 50f), new Vector2(-545f, -285f), 40f, TextAlignmentOptions.Center, FontRole.Title);
+			name.text = $"<color={PageHead}>{c.Name}</color>";
+			var tag = Text("Tagline", page, new Vector2(470f, 60f), new Vector2(-545f, -330f), 17f, TextAlignmentOptions.Top, FontRole.Description);
+			tag.enableWordWrapping = true;
+			tag.text = $"<color=#D8D0C0><i>{c.Description}</i></color>";
+
+			// ---- right: level and specialization ----
+			const float RX = 255f, RW = 1010f;
+			var head = Text("Head", page, new Vector2(RW, 32f), new Vector2(RX, 352f), 20f, TextAlignmentOptions.Left, FontRole.Heading);
+			head.text = $"Level <color={PageGold}>{pr?.Level ?? 1}</color>     Specialization: <color={PageGold}>{ClassInfo.Specialization(c)}</color>";
+
+			// Starting bonuses.
+			RectTransform b1 = Box(page, new Vector2(RW, 92f), new Vector2(RX, 283f));
+			BoxTitle(b1, RW, 92f, "Starting bonuses", $"always on while you're a {c.Name}");
+			var bon = Text("Body", b1, new Vector2(RW - 40f, 40f), new Vector2(0f, -14f), 18f, TextAlignmentOptions.Left, FontRole.Description);
+			bon.text = TrainerShop.Bonuses(c).Replace("\n", $"   <color={PageMuted}>|</color>   ");
+
+			// The class passive (the tree's root), with its crest.
+			TalentNode root = ClassInfo.Root(c);
+			RectTransform b2 = Box(page, new Vector2(RW, 112f), new Vector2(RX, 170f));
+			var rootIcon = NewRect("Icon", b2, new Vector2(78f, 78f), new Vector2(-RW / 2f + 56f, -4f)).gameObject.AddComponent<Image>();
+			rootIcon.sprite = root != null ? IconFor(root) : null;
+			rootIcon.preserveAspect = true;
+			rootIcon.color = rootIcon.sprite != null ? pal.Light : Color.clear;
+			rootIcon.raycastTarget = false;
+			var rt = Text("Title", b2, new Vector2(RW - 150f, 28f), new Vector2(55f, 34f), 20f, TextAlignmentOptions.Left, FontRole.Heading);
+			rt.text = $"<color={PageHead}>Class passive:</color> {(root != null ? root.Title : "-")}";
+			var rtext = Text("Body", b2, new Vector2(RW - 150f, 60f), new Vector2(55f, -16f), 17f, TextAlignmentOptions.TopLeft, FontRole.Description);
+			rtext.enableWordWrapping = true;
+			rtext.text = root != null ? root.Text(1) : "";
+
+			// The resource: its bar (your current value) and how it fills.
+			ResourceDef res = c.Resource;
+			RectTransform b3 = Box(page, new Vector2(RW, 132f), new Vector2(RX, 39f));
+			if (res != null && !string.IsNullOrEmpty(res.Name))
+			{
+				string key = ZInput.IsGamepadActive() ? "RT" : (Plugin.ClassAbilityKey != null ? Plugin.ClassAbilityKey.Value.MainKey.ToString() : "Z");
+				BoxTitle(b3, RW, 132f, res.Name, $"class resource, 0 to 100: when it's full, {key} uses your ability");
+				bool mine = ClassAbility.ResourceName == res.Name;
+				float frac = mine ? Mathf.Clamp01(ClassAbility.Value / ClassAbility.Max) : 0f;
+				RectTransform barBg = NewRect("Bar", b3, new Vector2(300f, 14f), new Vector2(RW / 2f - 175f, 43f));
+				barBg.gameObject.AddComponent<Image>().color = new Color(0f, 0f, 0f, 0.7f);
+				RectTransform barFill = NewRect("Fill", barBg, Vector2.zero, Vector2.zero);
+				barFill.anchorMin = Vector2.zero;
+				barFill.anchorMax = new Vector2(frac, 1f);
+				barFill.offsetMin = barFill.offsetMax = Vector2.zero;
+				barFill.gameObject.AddComponent<Image>().color = pal.Mid;
+				var barText = Text("Value", barBg, new Vector2(300f, 20f), new Vector2(0f, -18f), 13f, TextAlignmentOptions.Center, FontRole.Value);
+				barText.text = mine ? $"{ClassAbility.Value:0} / {ClassAbility.Max:0}" : "";
+				var fills = Text("Body", b3, new Vector2(RW - 40f, 80f), new Vector2(0f, -20f), 17f, TextAlignmentOptions.TopLeft, FontRole.Description);
+				fills.enableWordWrapping = true;
+				fills.text = $"<color={PageGold}>Fills from</color> {Lower(res.Fills)}\n<color={PageGold}>Empties:</color> {Lower(res.Empties)}";
+			}
+
+			// The two abilities, as cards side by side: yours lit up, the other dimmed.
+			int yours = ClassInfo.SpecSide(c);
+			float cw = (RW - 20f) / 2f, ch = 262f;
+			if (c.Abilities != null)
+				foreach (AbilityDef a in c.Abilities)
+				{
+					float x = RX + (a.Side == 0 ? -1f : 1f) * (cw / 2f + 10f);
+					bool lit = yours == a.Side;
+					bool dim = yours >= 0 && !lit;
+					RectTransform card = Box(page, new Vector2(cw, ch), new Vector2(x, -170f), lit ? pal.Light : (Color?)null);
+					if (lit)
+					{
+						var glow = NewRect("Glow", card, new Vector2(cw, ch), Vector2.zero).gameObject.AddComponent<Image>();
+						glow.sprite = LegendaryLoot.Weathering.InnerGlow();
+						glow.type = Image.Type.Sliced;
+						glow.pixelsPerUnitMultiplier = 0.6f;
+						glow.color = new Color(pal.Light.r, pal.Light.g, pal.Light.b, 0.6f);
+						glow.raycastTarget = false;
+					}
+					string sideName = tree != null ? tree.SideName(a.Side) : "";
+					TalentNode sideNode = null;
+					if (tree != null)
+						foreach (TalentNode n in tree.Nodes)
+							if (n.Kind == TalentKind.ClassBonus && n.Side == a.Side) { sideNode = n; break; }
+					var icon = NewRect("Icon", card, new Vector2(70f, 70f), new Vector2(-cw / 2f + 55f, ch / 2f - 55f)).gameObject.AddComponent<Image>();
+					icon.sprite = sideNode != null ? IconFor(sideNode) : null;
+					icon.preserveAspect = true;
+					icon.color = icon.sprite == null ? Color.clear : lit ? pal.Light : new Color(0.75f, 0.72f, 0.68f);
+					icon.raycastTarget = false;
+					var an = Text("Name", card, new Vector2(cw - 130f, 32f), new Vector2(45f, ch / 2f - 40f), 24f, TextAlignmentOptions.Left, FontRole.Title);
+					an.text = $"<color={PageHead}>{a.Name}</color>";
+					var asd = Text("Side", card, new Vector2(cw - 130f, 24f), new Vector2(45f, ch / 2f - 70f), 15f, TextAlignmentOptions.Left, FontRole.Heading);
+					asd.text = $"<color={PageMuted}>{sideName} ability</color>" +
+					           (lit ? $"   <color={PageGold}>Yours</color>" : "") +
+					           (!a.Built ? "   <color=#808080>Coming in a later build</color>" : "");
+					var at = Text("Body", card, new Vector2(cw - 40f, ch - 120f), new Vector2(0f, -45f), 17f, TextAlignmentOptions.TopLeft, FontRole.Description);
+					at.enableWordWrapping = true;
+					at.text = a.Text;
+					if (dim) card.gameObject.AddComponent<CanvasGroup>().alpha = 0.55f;
+				}
+
+			var rule = Text("Rule", page, new Vector2(RW, 40f), new Vector2(RX, -325f), 14f, TextAlignmentOptions.Top, FontRole.Description);
+			rule.enableWordWrapping = true;
+			rule.text = $"<color={PageMuted}>You get the ability of the side whose first major talent you take. With both, the side you've spent more points on" +
+			            $" (a tie goes to {(tree != null ? tree.SideName(0) : "side A")}).</color>";
+			var back = Text("Back", page, new Vector2(1500f, 24f), new Vector2(0f, -378f), 14f, TextAlignmentOptions.Center);
+			back.color = new Color(0.6f, 0.58f, 0.55f);
+			back.text = "LB / Tab / B / Esc / click: back to the talents";
+
+			var trig = _classPage.AddComponent<EventTrigger>();
+			var click = new EventTrigger.Entry { eventID = EventTriggerType.PointerClick };
+			click.callback.AddListener(_ => ShowClassPage(false));
+			trig.triggers.Add(click);
 			_classPage.transform.SetAsLastSibling();
+		}
+
+		private static string Lower(string s) => string.IsNullOrEmpty(s) ? "" : char.ToLowerInvariant(s[0]) + s.Substring(1);
+
+		/// <summary>A thin gold frame (the Unique frame, sliced) around a rect.</summary>
+		private static void Frame(RectTransform parent, Vector2 size, Vector2 pos, float thinness, Color color)
+		{
+			var f = NewRect("Frame", parent, size, pos).gameObject.AddComponent<Image>();
+			f.sprite = UniqueStyle.Frame();
+			f.type = Image.Type.Sliced;
+			f.pixelsPerUnitMultiplier = thinness;
+			f.color = color;
+			f.raycastTarget = false;
+		}
+
+		/// <summary>A dark box with a thin frame (gold, or the given color).</summary>
+		private static RectTransform Box(RectTransform parent, Vector2 size, Vector2 pos, Color? edge = null)
+		{
+			RectTransform r = NewRect("Box", parent, size, pos);
+			var fill = r.gameObject.AddComponent<Image>();
+			fill.color = new Color(0.08f, 0.07f, 0.055f, 0.92f);
+			fill.raycastTarget = false;
+			Color e = edge ?? new Color(1f, 0.85f, 0.5f, 0.45f);
+			Frame(r, size, Vector2.zero, 3.2f, e);
+			return r;
+		}
+
+		private static void BoxTitle(RectTransform box, float w, float h, string title, string note)
+		{
+			var t = Text("Title", box, new Vector2(w - 40f, 28f), new Vector2(0f, h / 2f - 22f), 20f, TextAlignmentOptions.Left, FontRole.Heading);
+			t.text = $"<color={PageHead}>{title}</color>" + (string.IsNullOrEmpty(note) ? "" : $"   <size=75%><color={PageMuted}>{note}</color></size>");
 		}
 
 		/// <summary>A full-panel image layer (inset from the edge; negative grows past it).</summary>

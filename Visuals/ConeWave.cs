@@ -105,47 +105,60 @@ namespace LegendaryLoot
 				if (!on) continue;
 				float ease = 1f - (1f - bt) * (1f - bt);       // fast out, slowing at the edge
 				float dist = Mathf.Lerp(0.6f, _range, ease);
-				float height = Mathf.Lerp(1.5f, 0.7f, ease) * (1f - i * 0.2f);
+				float height = Mathf.Lerp(1.2f, 0.6f, ease) * (1f - i * 0.2f);
+				float lean = Mathf.Lerp(0.9f, 0.5f, ease); // how far the crest runs ahead of the foot
 				for (int k = 0; k <= Segments; k++)
 				{
-					float a = Mathf.Lerp(-_halfAngle, _halfAngle, k / (float)Segments);
+					float f = k / (float)Segments;
+					float a = Mathf.Lerp(-_halfAngle, _halfAngle, f);
 					Vector3 dir = Quaternion.Euler(0f, a, 0f) * _forward;
-					Vector3 p = _origin + dir * dist;
+					Vector3 p = _origin + dir * (dist - lean);
 					p.y = ZoneSystem.instance != null && ZoneSystem.instance.GetGroundHeight(p, out float h) ? h : _origin.y;
-					// The curtain leans outward a little, like a wave front.
-					b.Verts[k * 2] = p - dir * 0.1f;
-					b.Verts[k * 2 + 1] = p + dir * 0.35f + Vector3.up * height;
+					// The crest undulates like a sound wave: ripples running along it, a little up and down and in and out.
+					float ripple = Mathf.Sin(f * 14f - Time.time * 22f + i * 1.7f);
+					float ends = Mathf.Sin(f * Mathf.PI);                   // lower and thinner toward the cone's sides
+					b.Verts[k * 2] = p;
+					b.Verts[k * 2 + 1] = p + dir * (lean + ripple * 0.12f) + Vector3.up * (height * (0.55f + 0.45f * ends) + ripple * 0.08f);
 				}
 				b.Mesh.vertices = b.Verts;
 				b.Mesh.RecalculateBounds();
-				float alpha = _color.a * (1f - bt) * (1f - i * 0.3f);
+				float alpha = _color.a * (1f - bt * bt * bt) * (1f - i * 0.3f); // stays strong as it rolls out, fading only at the end
 				var block = new MaterialPropertyBlock();
-				block.SetColor("_TintColor", new Color(_color.r * 0.5f, _color.g * 0.5f, _color.b * 0.5f, alpha * 0.5f));
+				block.SetColor("_TintColor", new Color(_color.r * 0.5f, _color.g * 0.5f, _color.b * 0.5f, Mathf.Min(1f, alpha * 0.75f)));
 				block.SetColor("_Color", new Color(_color.r, _color.g, _color.b, alpha));
 				b.Dust.SetPropertyBlock(block);
 			}
 		}
 
-		/// <summary>A soft, mottled curtain: densest near the ground, wisping away toward the top, ragged at the ends.</summary>
+		/// <summary>
+		/// The wave: wispy and see-through at its foot, building to a bright crest along its leading (top) edge, in
+		/// fiery orange (deep red-orange low, hot yellow-orange at the crest), with fine streaks running up it.
+		/// </summary>
 		private static Material Dust()
 		{
 			if (_dust != null) return _dust;
-			const int W = 128, H = 64;
+			const int W = 256, H = 64;
 			var tex = new Texture2D(W, H, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Repeat, filterMode = FilterMode.Bilinear };
 			tex.wrapModeV = TextureWrapMode.Clamp;
 			var px = new Color32[W * H];
+			var low = new Color(0.85f, 0.25f, 0.04f);
+			var crest = new Color(1f, 0.68f, 0.18f);
 			for (int x = 0; x < W; x++)
 			{
 				float ang = x / (float)W * Mathf.PI * 2f;
 				float cx = Mathf.Cos(ang), sy = Mathf.Sin(ang);
 				for (int y = 0; y < H; y++)
 				{
-					float v = (y + 0.5f) / H;                                       // 0 ground .. 1 top
-					float rise = Mathf.Clamp01(v / 0.08f) * Mathf.Pow(1f - v, 1.6f); // soft at the ground line, fading up
-					float n = Mathf.PerlinNoise(3f + cx * 2.5f, 7f + sy * 2.5f + v * 2.2f);
-					float fine = Mathf.PerlinNoise(11f + cx * 8f, 5f + sy * 8f + v * 5f);
-					float a = Mathf.Clamp01(rise * Mathf.Lerp(0.35f, 1.15f, n) * Mathf.Lerp(0.65f, 1f, fine));
-					px[y * W + x] = new Color32(255, 255, 255, (byte)(a * 255f));
+					float v = (y + 0.5f) / H;                                         // 0 foot .. 1 crest
+					float body = Mathf.Pow(v, 2.4f) * 0.45f;                          // faint below, building up
+					float peak = Mathf.Exp(-Mathf.Pow((v - 0.88f) / 0.07f, 2f));      // the bright crest line
+					float top = Mathf.Clamp01((1f - v) / 0.05f);                      // soft cut at the very edge
+					// Streaks running up the wave (fast across, slow up), and broader blotches.
+					float streak = Mathf.PerlinNoise(cx * 22f + 40f, sy * 22f + v * 1.5f);
+					float blotch = Mathf.PerlinNoise(3f + cx * 2.5f, 7f + sy * 2.5f + v * 1.2f);
+					float a = (body + peak) * top * Mathf.Lerp(0.45f, 1.1f, streak) * Mathf.Lerp(0.6f, 1.1f, blotch);
+					Color c = Color.Lerp(low, crest, Mathf.Clamp01(v * 0.6f + peak * 0.6f));
+					px[y * W + x] = new Color32((byte)(c.r * 255f), (byte)(c.g * 255f), (byte)(c.b * 255f), (byte)(Mathf.Clamp01(a) * 255f));
 				}
 			}
 			tex.SetPixels32(px);

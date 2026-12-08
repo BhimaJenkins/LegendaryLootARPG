@@ -193,6 +193,10 @@ namespace LegendaryLoot
 				case "spearSpeed": return "Spear attack speed";
 				case "frenzy": return "Frenzied Slashes (attack speed)";
 				case "momentum": return "Momentum (movement speed)";
+				case "rampage": return "Rampage (damage)";
+				case "battlecry": return "Battle Cry (damage)";
+				case "rally": return "Rally (less damage taken)";
+				case "laststand": return "Last Stand";
 				case "hawkeye": return "Hawkeye";
 				case "callwild": return "Call of the Wild";
 				default: return stat;
@@ -201,7 +205,7 @@ namespace LegendaryLoot
 
 		private static string BuffValue(string stat, float v)
 		{
-			if (stat == "immune" || stat == "berserk" || stat == "hawkeye" || stat == "callwild") return "active";
+			if (stat == "immune" || stat == "berserk" || stat == "hawkeye" || stat == "callwild" || stat == "laststand") return "active";
 			return (v >= 0f ? "+" : "") + Pct(v);
 		}
 

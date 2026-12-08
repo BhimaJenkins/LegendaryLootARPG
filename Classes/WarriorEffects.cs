@@ -25,6 +25,14 @@ namespace LegendaryLoot.Classes
 	///   IronWill %            take less damage while above half health
 	///   Guardian %            other players within 10 m take less damage (they need the mod too)
 	///   WrathGain %           more Wrath (the Warrior's resource: with the abilities, later)
+	/// Majors:
+	///   Rampage %             each kill: this much more damage for 10 s, stacking 5 times
+	///   ExecuteBonus %        more damage to enemies below 30% health (Executioner)
+	///   BattleCry %           a melee power attack roars: enemies within 6 m stagger, you deal this much more for 8 s (45 s)
+	///   Warlord %             every 4th melee swing that lands sends a shockwave: this % of the hit to enemies within 4 m
+	///   Counterblow %         after a parry, your next hit deals this much more (within 5 s)
+	///   Rally %               a power attack with a shield taunts enemies within 10 m; you take this much less for 8 s (60 s)
+	///   LastStand %           dropping below 30% health: for 10 s blocking is free and each block heals this % (3 min)
 	/// Only the local player's own talents count.
 	/// </summary>
 	public static class WarriorEffects
@@ -52,6 +60,77 @@ namespace LegendaryLoot.Classes
 		private class SunderMark { public int Stacks; public float Until; }
 		private static readonly Dictionary<ZDOID, SunderMark> Sundered = new Dictionary<ZDOID, SunderMark>();
 		private static ReverseVfx _momentumFx;
+		private static bool _shockwave;
+		private static int _swings, _lastSwing;
+		private static float _counterUntil, _battleCryReady, _rallyReady, _lastStandReady;
+		public const float ExecuteBelow = 0.3f, RampageSeconds = 10f, BattleCrySeconds = 8f, BattleCryCooldown = 45f,
+			BattleCryRange = 6f, WarlordRange = 4f, CounterSeconds = 5f, RallySeconds = 8f, RallyCooldown = 60f, RallyRange = 10f,
+			LastStandBelow = 0.3f, LastStandSeconds = 10f, LastStandCooldown = 180f;
+		public const int RampageStacks = 5, WarlordEvery = 4;
+
+		private static void Shockwave(Player self, Character target, HitData hit, float share)
+		{
+			HitData.DamageTypes d = hit.m_damage.Clone();
+			d.Modify(share);
+			Vector3 at = target.transform.position;
+			Fx.Broadcast("stomp", at, 1f);
+			_shockwave = true;
+			try
+			{
+				foreach (Character c in Areas.EnemiesNear(self, at, WarlordRange, target))
+					Areas.HitOne(self, c, d, at, 0f, hit.m_skill);
+			}
+			finally { _shockwave = false; }
+		}
+
+		/// <summary>You killed something (ClassXp): Rampage.</summary>
+		public static void Killed()
+		{
+			if (!ClassSystem.Enabled) return;
+			float rampage = Stat("Rampage");
+			if (rampage > 0f) Buffs.Add("rampage", rampage, RampageSeconds, RampageStacks);
+		}
+
+		// ---------- power attacks: Battle Cry, Rally ----------
+
+		[HarmonyPatch(typeof(Humanoid), nameof(Humanoid.StartAttack))]
+		private static class Patch_PowerAttack
+		{
+			private static void Postfix(Humanoid __instance, bool secondaryAttack, bool __result)
+			{
+				if (!__result || !secondaryAttack || !(__instance is Player p) || p != Player.m_localPlayer || !ClassSystem.Enabled) return;
+				ItemDrop.ItemData w = p.GetCurrentWeapon();
+				if (w == null || !IsMelee(w.m_shared.m_skillType)) return;
+
+				float cry = Stat("BattleCry");
+				if (cry > 0f && Time.time >= _battleCryReady)
+				{
+					_battleCryReady = Time.time + BattleCryCooldown;
+					Buffs.Add("battlecry", cry, BattleCrySeconds, 1);
+					Fx.Broadcast("stomp", p.transform.position, 1.2f);
+					p.Message(MessageHud.MessageType.Center, "Battle Cry!");
+					foreach (Character c in Areas.EnemiesNear(p, p.transform.position, BattleCryRange))
+						if (!c.IsBoss()) Areas.HitOne(p, c, new HitData.DamageTypes(), p.transform.position, 1f, Skills.SkillType.None);
+				}
+
+				bool shield = p.m_leftItem != null && p.m_leftItem.m_shared.m_itemType == ItemDrop.ItemData.ItemType.Shield;
+				float rally = Stat("Rally");
+				if (shield && rally > 0f && Time.time >= _rallyReady)
+				{
+					_rallyReady = Time.time + RallyCooldown;
+					Buffs.Add("rally", rally, RallySeconds, 1);
+					p.Message(MessageHud.MessageType.Center, "Rally! Enemies turn on you.");
+					Fx.Play("fx_perfectdodge", p.transform.position, 1.5f);
+					foreach (Character c in Areas.EnemiesNear(p, p.transform.position, RallyRange))
+					{
+						if (!(c.GetComponent<MonsterAI>() is MonsterAI ai)) continue;
+						if (c.m_nview != null && c.m_nview.IsValid() && !c.m_nview.IsOwner()) c.m_nview.ClaimOwnership(); // so the taunt sticks
+						ai.SetTarget(p);
+						ai.SetAlerted(true);
+					}
+				}
+			}
+		}
 		private static readonly Color MomentumColor = new Color(1f, 0.55f, 0.15f);
 
 		[HarmonyPatch(typeof(Character), nameof(Character.Damage))]
@@ -62,13 +141,24 @@ namespace LegendaryLoot.Classes
 				Player self = Player.m_localPlayer;
 				if (hit == null || self == null || __instance == self || !ClassSystem.Enabled) return;
 				if (hit.GetAttacker() != self) return;
-				if (__instance.IsPlayer() || HunterPet.IsAnyPet(__instance)) return;
+				if (__instance.IsPlayer() || HunterPet.IsAnyPet(__instance) || _shockwave) return;
 				_lastCombat = Time.time;
-				if (!IsMelee(hit.m_skill) || Projectiles.InHit) return; // melee only: not thrown spears or arrows
+
+				// Every hit of yours: Rampage, Executioner, Battle Cry, Counterblow.
+				float all = Buffs.Get("rampage") + Buffs.Get("battlecry");
+				float execute = Stat("ExecuteBonus");
+				if (execute > 0f && __instance.GetHealth() < __instance.GetMaxHealth() * ExecuteBelow) all += execute;
+				if (Time.time < _counterUntil) { all += Stat("Counterblow"); _counterUntil = 0f; }
+
+				if (!IsMelee(hit.m_skill) || Projectiles.InHit) // melee only from here: not thrown spears or arrows
+				{
+					if (all != 0f) hit.m_damage.Modify(1f + all / 100f);
+					return;
+				}
 
 				ItemDrop.ItemData w = self.GetCurrentWeapon();
 				bool twoHanded = IsTwoHanded(w);
-				float pct = Stat("MeleeDamage");
+				float pct = all + Stat("MeleeDamage");
 				if (twoHanded) pct += Stat("TwoHandedDamage");
 
 				// Momentum: each hit gives movement speed for a while (stacking), with an orange swirl.
@@ -93,6 +183,23 @@ namespace LegendaryLoot.Classes
 				}
 
 				if (pct != 0f) hit.m_damage.Modify(1f + pct / 100f);
+
+				// Warlord: every 4th swing that lands sends a shockwave around the enemy it hit.
+				float warlord = Stat("Warlord");
+				if (warlord > 0f)
+				{
+					Attack a = self.m_currentAttack;
+					int id = a != null ? a.GetHashCode() : 0;
+					if (id != _lastSwing)
+					{
+						_lastSwing = id;
+						if (++_swings >= WarlordEvery)
+						{
+							_swings = 0;
+							Shockwave(self, __instance, hit, warlord / 100f);
+						}
+					}
+				}
 
 				// Bloodlust: health back per hit.
 				float heal = twoHanded ? Stat("TwoHandedHeal") : 0f;
@@ -162,6 +269,8 @@ namespace LegendaryLoot.Classes
 		}
 
 		private static bool _blocking;        // inside the local player's BlockAttack (for Immovable's stagger check)
+		private static bool _freeBlock;       // Last Stand: this block costs no stamina
+		private static bool _parried;         // this block is a parry (Counterblow)
 		private static ItemDrop.ItemData _parryItem;
 		private static float _parryWas;
 		private static float _timerWas = -1f;
@@ -184,8 +293,11 @@ namespace LegendaryLoot.Classes
 					__instance.m_blockTimer = 0.249f;
 				}
 
+				_freeBlock = Buffs.Has("laststand");
+
 				// Giant's Grip: a two-handed weapon's parry bonus, for this block only.
 				ItemDrop.ItemData blocker = __instance.GetCurrentBlocker();
+				_parried = blocker != null && blocker.m_shared.m_timedBlockBonus > 1f && __instance.m_blockTimer >= 0f && __instance.m_blockTimer < 0.25f;
 				float twoHanded = Stat("TwoHandedBlock");
 				if (twoHanded > 0f && IsTwoHanded(blocker))
 				{
@@ -198,6 +310,7 @@ namespace LegendaryLoot.Classes
 			private static void Finalizer(Humanoid __instance)
 			{
 				_blocking = false;
+				_freeBlock = false;
 				if (_parryItem != null) { _parryItem.m_shared.m_timedBlockBonus = _parryWas; _parryItem = null; }
 				if (_timerWas >= 0f && __instance != null)
 				{
@@ -210,6 +323,9 @@ namespace LegendaryLoot.Classes
 			{
 				if (!__result || __state < 0f) return;
 				if (Stat("BlockImmovable") > 0f) hit.m_pushForce = 0f; // Immovable: no knockback
+				if (_parried && Stat("Counterblow") > 0f) _counterUntil = Time.time + CounterSeconds;
+				float standHeal = Buffs.Has("laststand") ? Stat("LastStand") : 0f;
+				if (standHeal > 0f) __instance.Heal(__instance.GetMaxHealth() * standHeal / 100f, true);
 				if (attacker == null || attacker.IsDead() || attacker.IsPlayer()) return;
 				float reflect = Stat("BlockReflect");
 				if (reflect <= 0f) return;
@@ -239,7 +355,14 @@ namespace LegendaryLoot.Classes
 			}
 		}
 
-		// ---------- damage you take: Iron Will, Guardian ----------
+		/// <summary>Last Stand: blocking is free.</summary>
+		[HarmonyPatch(typeof(Character), nameof(Character.UseStamina))]
+		private static class Patch_FreeBlock
+		{
+			private static bool Prefix(Character __instance) => !(_freeBlock && __instance == Player.m_localPlayer);
+		}
+
+		// ---------- damage you take: Iron Will, Guardian, Rally, Last Stand ----------
 
 		[HarmonyPatch(typeof(Character), nameof(Character.RPC_Damage))]
 		private static class Patch_Taken
@@ -254,8 +377,18 @@ namespace LegendaryLoot.Classes
 					float iron = Stat("IronWill");
 					if (iron > 0f && p.GetHealth() > p.GetMaxHealth() * 0.5f) less += iron;
 				}
-				less += GuardianNear(p);
+				less += GuardianNear(p) + Buffs.Get("rally");
 				if (less > 0f) hit.m_damage.Modify(Mathf.Max(0.1f, 1f - less / 100f));
+			}
+
+			private static void Postfix(Character __instance)
+			{
+				if (!(__instance is Player p) || p != Player.m_localPlayer || p.IsDead() || !ClassSystem.Enabled) return;
+				if (Stat("LastStand") <= 0f || Time.time < _lastStandReady || p.GetHealth() >= p.GetMaxHealth() * LastStandBelow) return;
+				_lastStandReady = Time.time + LastStandCooldown;
+				Buffs.Add("laststand", 1f, LastStandSeconds, 1);
+				p.Message(MessageHud.MessageType.Center, "Last Stand! Blocking is free and heals you.");
+				Fx.Play("vfx_HealthUpgrade", p.GetCenterPoint(), 1f);
 			}
 		}
 

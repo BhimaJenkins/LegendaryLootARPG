@@ -79,35 +79,35 @@ trees:
       - { id: W-A1b, name: "Iron Lungs", ranks: ["Melee attacks cost 10% less stamina"], stats: { MeleeStaminaUse: [10] } }
       - { id: W-A1b1, ranks: ["+3 stamina", "+5 stamina", "+8 stamina", "+10 stamina", "+13 stamina"], stats: { IncreaseStamina: [3, 5, 8, 10, 13] } }
       - { id: W-A1b2, ranks: ["+0.6% Critical Strike Chance", "+1.2% Critical Strike Chance", "+1.8% Critical Strike Chance", "+2.4% Critical Strike Chance", "+3% Critical Strike Chance"], stats: { CritChance: [0.6, 1.2, 1.8, 2.4, 3] } }
-      - { id: W-AM1, name: "Rampage", ranks: ["Each kill gives +5% damage for 10 s, stacking up to 5 times"] }
+      - { id: W-AM1, name: "Rampage", ranks: ["Each kill gives +5% damage for 10 s, stacking up to 5 times"], stats: { Rampage: [5] } }
       - { id: W-A2a, name: "Adrenal Impact", ranks: ["Two-handed weapons attack 15% faster"], stats: { TwoHandedSpeed: [15] } }
       - { id: W-A2a1, ranks: ["+2 Melee weapons", "+3 Melee weapons", "+5 Melee weapons", "+6 Melee weapons", "+8 Melee weapons"], skills: { Swords: [2, 3, 5, 6, 8], Axes: [2, 3, 5, 6, 8], Clubs: [2, 3, 5, 6, 8], Polearms: [2, 3, 5, 6, 8], Knives: [2, 3, 5, 6, 8], Spears: [2, 3, 5, 6, 8], Unarmed: [2, 3, 5, 6, 8] } }
       - { id: W-A2a2, ranks: ["Reduce stamina usage while attacking with melee weapons by 1%", "Reduce stamina usage while attacking with melee weapons by 2%", "Reduce stamina usage while attacking with melee weapons by 3%", "Reduce stamina usage while attacking with melee weapons by 4%", "Reduce stamina usage while attacking with melee weapons by 5%"], stats: { MeleeStaminaUse: [1, 2, 3, 4, 5] } }
       - { id: W-A2b, name: "Bloodlust", ranks: ["Melee hits heal you 3 health / two-handed melee hits heal you 5 health"], stats: { MeleeHeal: [3], TwoHandedHeal: [5] } }
       - { id: W-A2b1, ranks: ["+3 stamina", "+5 stamina", "+8 stamina", "+10 stamina", "+13 stamina"], stats: { IncreaseStamina: [3, 5, 8, 10, 13] } }
       - { id: W-A2b2, ranks: ["+1% melee damage", "+2% melee damage", "+3% melee damage", "+4% melee damage", "+5% melee damage"], stats: { MeleeDamage: [1, 2, 3, 4, 5] } }
-      - { id: W-AM2, name: "Executioner", ranks: ["+20% damage to enemies below 30% health"] }
+      - { id: W-AM2, name: "Executioner", ranks: ["+20% damage to enemies below 30% health"], stats: { ExecuteBonus: [20] } }
       - { id: W-A3a, name: "Sunder", ranks: ["Hits make the enemy take +5% damage for 5 s, stacking 3 times"], stats: { Sunder: [5] } }
       - { id: W-A3a1, ranks: ["+2 Melee Weapons", "+4 Melee Weapons", "+6 Melee Weapons", "+8 Melee Weapons", "+10 Melee Weapons"], skills: { Swords: [2, 4, 6, 8, 10], Axes: [2, 4, 6, 8, 10], Clubs: [2, 4, 6, 8, 10], Polearms: [2, 4, 6, 8, 10], Knives: [2, 4, 6, 8, 10], Spears: [2, 4, 6, 8, 10], Unarmed: [2, 4, 6, 8, 10] } }
       - { id: W-A3a2, ranks: ["Reduce stamina usage while attacking with melee weapons by 1%", "Reduce stamina usage while attacking with melee weapons by 2%", "Reduce stamina usage while attacking with melee weapons by 3%", "Reduce stamina usage while attacking with melee weapons by 4%", "Reduce stamina usage while attacking with melee weapons by 5%"], stats: { MeleeStaminaUse: [1, 2, 3, 4, 5] } }
       - { id: W-A3b, name: "Momentum", ranks: ["Each melee hit gives +5% movement speed for 5 s, stacking 3 times"], stats: { Momentum: [5] } }
       - { id: W-A3b1, ranks: ["+3 stamina", "+5 stamina", "+8 stamina", "+10 stamina", "+13 stamina"], stats: { IncreaseStamina: [3, 5, 8, 10, 13] } }
       - { id: W-A3b2, ranks: ["+1% melee damage", "+2% melee damage", "+3% melee damage", "+4% melee damage", "+5% melee damage"], stats: { MeleeDamage: [1, 2, 3, 4, 5] } }
-      - { id: W-AM3, name: "Battle Cry", ranks: ["Power attacks let out a roar: nearby enemies stagger and you deal +15% damage for 8 s (45 s cooldown)"] }
+      - { id: W-AM3, name: "Battle Cry", ranks: ["Power attacks let out a roar: nearby enemies stagger and you deal +15% damage for 8 s (45 s cooldown)"], stats: { BattleCry: [15] } }
       - { id: W-A4a, name: "Relentless", ranks: ["+25% stamina regeneration in combat"], stats: { CombatStaminaRegen: [25] } }
       - { id: W-A4a1, ranks: ["+8% Wrath Generation", "+16% Wrath Generation", "+24% Wrath Generation", "+32% Wrath Generation", "+40% Wrath Generation"] }
       - { id: W-A4a2, ranks: ["+2.6% Critical Strike Damage", "+5.2% Critical Strike Damage", "+7.8% Critical Strike Damage", "+10.4% Critical Strike Damage", "+13% Critical Strike Damage"], stats: { CritDamage: [2.6, 5.2, 7.8, 10.4, 13] } }
       - { id: W-A4b, name: "Giant's Grip", ranks: ["Two-handed weapons get +50% block armor and +50% parry bonus (Krom: 52 block armor and 2x parry become 78 and 3x)"], stats: { TwoHandedBlock: [50] } }
       - { id: W-A4b1, ranks: ["+3 stamina", "+5 stamina", "+8 stamina", "+10 stamina", "+13 stamina"], stats: { IncreaseStamina: [3, 5, 8, 10, 13] } }
       - { id: W-A4b2, ranks: ["+1% melee damage", "+2% melee damage", "+3% melee damage", "+4% melee damage", "+5% melee damage"], stats: { MeleeDamage: [1, 2, 3, 4, 5] } }
-      - { id: W-AM4, name: "Warlord", ranks: ["Every 4th hit sends out a shockwave: 100% weapon damage within 4 m"] }
+      - { id: W-AM4, name: "Warlord", ranks: ["Every 4th hit sends out a shockwave: 100% weapon damage within 4 m"], stats: { Warlord: [100] } }
       - { id: W-B1a, name: "Shield Training", ranks: ["+15% block power"], stats: { TalentBlockPower: [15] } }
       - { id: W-B1a1, ranks: ["+1 Blocking", "+2 Blocking", "+3 Blocking", "+4 Blocking", "+5 Blocking"], skills: { Blocking: [1, 2, 3, 4, 5] } }
       - { id: W-B1a2, ranks: ["+3 health", "+5 health", "+8 health", "+10 health", "+13 health"], stats: { IncreaseHealth: [3, 5, 8, 10, 13] } }
       - { id: W-B1b, name: "Thick Skin", ranks: ["+5 armor"], stats: { TalentArmor: [5] } }
       - { id: W-B1b1, ranks: ["+1% armor", "+2% armor", "+3% armor", "+4% armor", "+5% armor"], stats: { ArmorPercent: [1, 2, 3, 4, 5] } }
       - { id: W-B1b2, ranks: ["+2% block power", "+3% block power", "+5% block power", "+6% block power", "+8% block power"], stats: { TalentBlockPower: [2, 3, 5, 6, 8] } }
-      - { id: W-BM1, name: "Counterblow", ranks: ["After a parry, your next hit deals +30% damage"] }
+      - { id: W-BM1, name: "Counterblow", ranks: ["After a parry, your next hit deals +30% damage"], stats: { Counterblow: [30] } }
       - { id: W-B2a, name: "Steady Guard", ranks: ["Blocking costs 20% less stamina"], stats: { ModifyBlockStaminaUse: [20] } }
       - { id: W-B2a1, ranks: ["+1 Blocking", "+2 Blocking", "+3 Blocking", "+4 Blocking", "+5 Blocking"], skills: { Blocking: [1, 2, 3, 4, 5] } }
       - { id: W-B2a2, ranks: ["+3 health", "+5 health", "+8 health", "+10 health", "+13 health"], stats: { IncreaseHealth: [3, 5, 8, 10, 13] } }
@@ -121,14 +121,14 @@ trees:
       - { id: W-B3b, name: "Endurance", ranks: ["+15 stamina"], stats: { IncreaseStamina: [15] } }
       - { id: W-B3b1, ranks: ["+1 armor", "+2 armor", "+3 armor", "+4 armor", "+5 armor"], stats: { TalentArmor: [1, 2, 3, 4, 5] } }
       - { id: W-B3b2, ranks: ["+2% block power", "+3% block power", "+5% block power", "+6% block power", "+8% block power"], stats: { TalentBlockPower: [2, 3, 5, 6, 8] } }
-      - { id: W-BM3, name: "Rally", ranks: ["Power attacks with a shield taunt enemies within 10 m; you take -20% damage for 8 s (60 s cooldown)"] }
+      - { id: W-BM3, name: "Rally", ranks: ["Power attacks with a shield taunt enemies within 10 m; you take -20% damage for 8 s (60 s cooldown)"], stats: { Rally: [20] } }
       - { id: W-B4a, name: "Iron Will", ranks: ["-10% damage taken while above 50% health"], stats: { IronWill: [10] } }
       - { id: W-B4a1, ranks: ["+1 Blocking", "+2 Blocking", "+3 Blocking", "+4 Blocking", "+5 Blocking"], skills: { Blocking: [1, 2, 3, 4, 5] } }
       - { id: W-B4a2, ranks: ["+3 health", "+5 health", "+8 health", "+10 health", "+13 health"], stats: { IncreaseHealth: [3, 5, 8, 10, 13] } }
       - { id: W-B4b, name: "Guardian", ranks: ["Allies within 10 m take -10% damage"], stats: { Guardian: [10] } }
       - { id: W-B4b1, ranks: ["+1 armor", "+2 armor", "+3 armor", "+4 armor", "+5 armor"], stats: { TalentArmor: [1, 2, 3, 4, 5] } }
       - { id: W-B4b2, ranks: ["+2% block power", "+3% block power", "+5% block power", "+6% block power", "+8% block power"], stats: { TalentBlockPower: [2, 3, 5, 6, 8] } }
-      - { id: W-BM4, name: "Last Stand", ranks: ["Below 30% health: blocking is free and each block heals 5% health for 10 s (3 min cooldown)"] }
+      - { id: W-BM4, name: "Last Stand", ranks: ["Below 30% health: blocking is free and each block heals 5% health for 10 s (3 min cooldown)"], stats: { LastStand: [5] } }
   Mage:
     sides: ["Elementalist", "Seidr"]
     nodes:

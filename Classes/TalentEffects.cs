@@ -296,6 +296,7 @@ namespace LegendaryLoot.Classes
 		/// <summary>Kill Rhythm: a creature you just shot died (called from the class XP kill message).</summary>
 		public static void Killed(Vector3 pos)
 		{
+			WarriorEffects.Killed();
 			Player p = Player.m_localPlayer;
 			if (p == null || Time.time - _lastShotTime > 1.5f) return;
 			float refund = Stat("KillRhythm");

@@ -11,15 +11,20 @@ namespace LegendaryLoot.Classes
 	public class ReverseVfx : MonoBehaviour
 	{
 		private readonly List<ParticleSystem> _roots = new List<ParticleSystem>();
-		private float _length, _start, _speed = 1f;
+		private float _length, _start, _speed = 1f, _stop;
 
 		/// <param name="speed">1 = the effect's own pace; 1.5 = 50% faster.</param>
 		/// <param name="skip">Seconds (as you'd see them, at that speed) cut from the start of the reversed effect:
 		/// most bursts end with a stretch of nothing, which would play first.</param>
-		public static void Play(string prefabName, Vector3 pos, Transform follow = null, float speed = 1f, float skip = 0f)
+		/// <param name="last">If above 0: play only the effect's last this-many seconds (backward: from its very end to
+		/// that many seconds before it). The whole effect is used, however long, and looping effects are made to end.</param>
+		/// <param name="grey">Turn its colors to greyscale (keeping brightness and transparency).</param>
+		/// <returns>The playing effect (gone when it ends), or null.</returns>
+		public static ReverseVfx Play(string prefabName, Vector3 pos, Transform follow = null, float speed = 1f, float skip = 0f,
+			float last = 0f, bool grey = false)
 		{
 			GameObject prefab = ZNetScene.instance != null ? ZNetScene.instance.GetPrefab(prefabName) : null;
-			if (prefab == null) { Plugin.Debug($"[Vfx] {prefabName} not found"); return; }
+			if (prefab == null) { Plugin.Debug($"[Vfx] {prefabName} not found"); return null; }
 
 			bool was = prefab.activeSelf;
 			prefab.SetActive(false);
@@ -36,6 +41,7 @@ namespace LegendaryLoot.Classes
 			{
 				ParticleSystem.MainModule main = ps.main;
 				main.playOnAwake = false;
+				if (last > 0f) main.loop = false; // so the effect has an end to start from
 				ps.useAutoRandomSeed = false;
 				ps.randomSeed = 12345;
 				float life = main.startLifetime.mode == ParticleSystemCurveMode.Constant ? main.startLifetime.constant : main.startLifetime.constantMax;
@@ -43,12 +49,93 @@ namespace LegendaryLoot.Classes
 				// Only systems that aren't a child of another system get simulated (children come along).
 				if (ps.transform.parent == null || ps.transform.parent.GetComponentInParent<ParticleSystem>() == null) r._roots.Add(ps);
 			}
-			r._length = Mathf.Clamp(r._length, 0.2f, 6f);
 			r._speed = Mathf.Max(0.1f, speed);
-			r._length = Mathf.Max(0.5f, r._length - skip * r._speed); // keep at least half a second of effect
+			if (last > 0f)
+			{
+				r._length = Mathf.Clamp(r._length, 0.2f, 30f);
+				r._stop = Mathf.Max(0f, r._length - last);
+				Plugin.Debug($"[Vfx] {prefabName}: {r._length:0.0} s long, playing {r._length:0.0} -> {r._stop:0.0} backward");
+			}
+			else
+			{
+				r._length = Mathf.Clamp(r._length, 0.2f, 6f);
+				r._length = Mathf.Max(0.5f, r._length - skip * r._speed); // keep at least half a second of effect
+			}
 			r._start = Time.time;
+			if (grey) Greyscale(go);
 			go.SetActive(true);
 			r.Step();
+			return r;
+		}
+
+		// ---------- greyscale ----------
+
+		private static readonly string[] ColorProps = { "_Color", "_TintColor", "_EmissionColor", "_MainColor", "_BaseColor" };
+
+		/// <summary>Every color of an effect (particles, trails, materials, lights) turned grey.</summary>
+		public static void Greyscale(GameObject go)
+		{
+			foreach (ParticleSystem ps in go.GetComponentsInChildren<ParticleSystem>(true))
+			{
+				ParticleSystem.MainModule main = ps.main;
+				main.startColor = Grey(main.startColor);
+				ParticleSystem.ColorOverLifetimeModule col = ps.colorOverLifetime;
+				if (col.enabled) col.color = Grey(col.color);
+				ParticleSystem.ColorBySpeedModule speed = ps.colorBySpeed;
+				if (speed.enabled) speed.color = Grey(speed.color);
+				ParticleSystem.TrailModule trails = ps.trails;
+				if (trails.enabled)
+				{
+					trails.colorOverLifetime = Grey(trails.colorOverLifetime);
+					trails.colorOverTrail = Grey(trails.colorOverTrail);
+				}
+			}
+			foreach (Renderer rd in go.GetComponentsInChildren<Renderer>(true))
+				foreach (Material m in rd.materials) // instances: the game's own materials stay as they are
+				{
+					if (m == null) continue;
+					foreach (string prop in ColorProps)
+						if (m.HasProperty(prop)) m.SetColor(prop, Grey(m.GetColor(prop)));
+				}
+			foreach (Light l in go.GetComponentsInChildren<Light>(true)) l.color = Grey(l.color);
+		}
+
+		private static Color Grey(Color c)
+		{
+			// Brightness-preserving grey (a little lifted, since purple reads dark once its color is gone).
+			float v = Mathf.Clamp(Mathf.Max(c.r, c.g, c.b) * 0.6f + (0.299f * c.r + 0.587f * c.g + 0.114f * c.b) * 0.4f, 0f, 16f);
+			return new Color(v, v, v, c.a);
+		}
+
+		private static Gradient Grey(Gradient g)
+		{
+			if (g == null) return null;
+			var keys = g.colorKeys;
+			for (int i = 0; i < keys.Length; i++) keys[i].color = Grey(keys[i].color);
+			var copy = new Gradient { mode = g.mode };
+			copy.SetKeys(keys, g.alphaKeys);
+			return copy;
+		}
+
+		private static ParticleSystem.MinMaxGradient Grey(ParticleSystem.MinMaxGradient m)
+		{
+			switch (m.mode)
+			{
+				case ParticleSystemGradientMode.Color: return new ParticleSystem.MinMaxGradient(Grey(m.color));
+				case ParticleSystemGradientMode.TwoColors: return new ParticleSystem.MinMaxGradient(Grey(m.colorMin), Grey(m.colorMax));
+				case ParticleSystemGradientMode.Gradient:
+				{
+					var r = new ParticleSystem.MinMaxGradient(Grey(m.gradient));
+					return r;
+				}
+				case ParticleSystemGradientMode.TwoGradients: return new ParticleSystem.MinMaxGradient(Grey(m.gradientMin), Grey(m.gradientMax));
+				case ParticleSystemGradientMode.RandomColor:
+				{
+					var r = new ParticleSystem.MinMaxGradient(Grey(m.gradient)) { mode = ParticleSystemGradientMode.RandomColor };
+					return r;
+				}
+				default: return m;
+			}
 		}
 
 		private void Update() => Step();
@@ -56,7 +143,7 @@ namespace LegendaryLoot.Classes
 		private void Step()
 		{
 			float t = _length - (Time.time - _start) * _speed; // the effect's own clock, running backward
-			if (t <= 0f) { Destroy(gameObject); return; }
+			if (t <= _stop) { Destroy(gameObject); return; }
 			foreach (ParticleSystem ps in _roots)
 			{
 				if (ps == null) continue;

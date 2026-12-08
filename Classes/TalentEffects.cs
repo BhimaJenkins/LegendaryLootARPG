@@ -136,7 +136,10 @@ namespace LegendaryLoot.Classes
 				// Frenzied Slashes: claw-weapon hits (knives, axes, fists) stack attack speed.
 				float frenzy = Stat("FrenziedSlashes");
 				if (frenzy > 0f && (hit.m_skill == Skills.SkillType.Knives || hit.m_skill == Skills.SkillType.Axes || hit.m_skill == Skills.SkillType.Unarmed))
+				{
 					Buffs.Add("frenzy", frenzy, FrenzySeconds, FrenzyStacks);
+					FrenzyFx(self);
+				}
 				if (IsRanged(hit.m_skill) || ThrownSpear(hit))
 				{
 					float longShot = Stat("LongShot"); // arrows, bolts and thrown spears
@@ -155,6 +158,18 @@ namespace LegendaryLoot.Classes
 
 		private const float FrenzySeconds = 5f;
 		private const int FrenzyStacks = 5;
+
+		// Frenzied Slashes' cue: the Eitr potion's swirl, its last 3 seconds played backward, in grey, on you.
+		private const string FrenzyVfx = "vfx_Potion_eitr_minor";
+		private const float FrenzyFxSeconds = 3f;
+		private static ReverseVfx _frenzyFx;
+
+		private static void FrenzyFx(Player p)
+		{
+			if (p == null || _frenzyFx != null) return; // one at a time: a new one starts once the last has played
+			try { _frenzyFx = ReverseVfx.Play(FrenzyVfx, p.transform.position, p.transform, 1f, 0f, last: FrenzyFxSeconds, grey: true); }
+			catch (System.Exception e) { Plugin.Debug($"[Talents] frenzy fx: {e.Message}"); }
+		}
 
 		// ---------- Marked Prey ----------
 

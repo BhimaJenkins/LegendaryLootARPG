@@ -105,14 +105,14 @@ trees:
       - { id: W-B1a1, ranks: ["+1 Blocking", "+2 Blocking", "+3 Blocking", "+4 Blocking", "+5 Blocking"], skills: { Blocking: [1, 2, 3, 4, 5] } }
       - { id: W-B1a2, ranks: ["+3 health", "+5 health", "+8 health", "+10 health", "+13 health"], stats: { IncreaseHealth: [3, 5, 8, 10, 13] } }
       - { id: W-B1b, name: "Thick Skin", ranks: ["+5 armor"], stats: { TalentArmor: [5] } }
-      - { id: W-B1b1, ranks: ["+1 armor", "+2 armor", "+3 armor", "+4 armor", "+5 armor"], stats: { TalentArmor: [1, 2, 3, 4, 5] } }
+      - { id: W-B1b1, ranks: ["+1% armor", "+2% armor", "+3% armor", "+4% armor", "+5% armor"], stats: { ArmorPercent: [1, 2, 3, 4, 5] } }
       - { id: W-B1b2, ranks: ["+2% block power", "+3% block power", "+5% block power", "+6% block power", "+8% block power"], stats: { TalentBlockPower: [2, 3, 5, 6, 8] } }
       - { id: W-BM1, name: "Counterblow", ranks: ["After a parry, your next hit deals +30% damage"] }
       - { id: W-B2a, name: "Steady Guard", ranks: ["Blocking costs 20% less stamina"], stats: { ModifyBlockStaminaUse: [20] } }
       - { id: W-B2a1, ranks: ["+1 Blocking", "+2 Blocking", "+3 Blocking", "+4 Blocking", "+5 Blocking"], skills: { Blocking: [1, 2, 3, 4, 5] } }
       - { id: W-B2a2, ranks: ["+3 health", "+5 health", "+8 health", "+10 health", "+13 health"], stats: { IncreaseHealth: [3, 5, 8, 10, 13] } }
-      - { id: W-B2b, name: "Stoneheart", ranks: ["+20 health"], stats: { IncreaseHealth: [20] } }
-      - { id: W-B2b1, ranks: ["+1 armor", "+2 armor", "+3 armor", "+4 armor", "+5 armor"], stats: { TalentArmor: [1, 2, 3, 4, 5] } }
+      - { id: W-B2b, name: "Stoneheart", ranks: ["+10% maximum health"], stats: { HealthPercent: [10] } }
+      - { id: W-B2b1, ranks: ["+1 stamina", "+2 stamina", "+3 stamina", "+4 stamina", "+5 stamina"], stats: { IncreaseStamina: [1, 2, 3, 4, 5] } }
       - { id: W-B2b2, ranks: ["+2% block power", "+3% block power", "+5% block power", "+6% block power", "+8% block power"], stats: { TalentBlockPower: [2, 3, 5, 6, 8] } }
       - { id: W-BM2, name: "Immovable", ranks: ["No knockback while blocking; parry window +30%"], stats: { BlockImmovable: [1], ParryWindow: [30] } }
       - { id: W-B3a, name: "Retaliation", ranks: ["Blocking reflects 10% of the blocked damage to the attacker"], stats: { BlockReflect: [10] } }

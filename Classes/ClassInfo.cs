@@ -191,6 +191,8 @@ namespace LegendaryLoot.Classes
 				case "MeleeStaminaUse": return $"-{Num(v)}% stamina for melee attacks";
 				case "CritDamage": return $"+{Num(v)}% critical strike damage";
 				case "TalentArmor": return $"+{Num(v)} armor";
+				case "ArmorPercent": return $"+{Num(v)}% armor";
+				case "HealthPercent": return $"+{Num(v)}% maximum health";
 				case "TalentBlockPower": return $"+{Num(v)}% block power";
 				case "CritChance": return $"+{Num(v)}% critical strike chance";
 				case "StaminaPercent": return $"+{Num(v)}% maximum stamina";

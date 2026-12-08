@@ -25,7 +25,7 @@ namespace LegendaryLoot.Classes
 		private static float _builtSize = -1f;
 
 		private static GameObject _root, _arrows;
-		private static Image _fill, _resFill;
+		private static Image _fill, _resFill, _resBreak;
 		private static GameObject _res;
 		private static TextMeshProUGUI _resName, _resValue;
 		private static TextMeshProUGUI _level, _name, _xp, _gainLabel;
@@ -97,13 +97,18 @@ namespace LegendaryLoot.Classes
 				Color mid = TalentScreen.PaletteFor(c?.Id).Mid;
 				_resFill.color = mid;
 				_resFill.fillAmount = ClassAbility.Value / ClassAbility.Max;
+				// Wrath's first break point (50): a notch across the bar.
+				bool notch = ClassAbility.Threshold < ClassAbility.Max;
+				if (_resBreak.gameObject.activeSelf != notch) _resBreak.gameObject.SetActive(notch);
+				if (notch) ((RectTransform)_resBreak.transform).anchorMin = ((RectTransform)_resBreak.transform).anchorMax = new Vector2(ClassAbility.Threshold / ClassAbility.Max, 0.5f);
 				_resName.text = res;
 				if (!ClassAbility.AbilityActive) _resValue.text = $"{ability}: not active yet";
 				else if (ClassAbility.Ready)
 				{
 					string key = ZInput.IsGamepadActive() ? "RT" : Plugin.ClassAbilityKey.Value.MainKey.ToString();
 					float pulse = 0.75f + 0.25f * Mathf.Sin(Time.time * 6f);
-					_resValue.text = $"<alpha=#{Mathf.RoundToInt(pulse * 255f):X2}>{ability} ready ({key})";
+					string tier = ClassAbility.Threshold < ClassAbility.Max ? (ClassAbility.Full ? " (full)" : " (half)") : "";
+					_resValue.text = $"<alpha=#{Mathf.RoundToInt(pulse * 255f):X2}>{ability}{tier} ready ({key})";
 				}
 				else _resValue.text = $"{ClassAbility.Value:0} / {ClassAbility.Max:0}";
 			}
@@ -186,6 +191,24 @@ namespace LegendaryLoot.Classes
 			_resFill.type = Image.Type.Filled;
 			_resFill.fillMethod = Image.FillMethod.Horizontal;
 			_resFill.fillOrigin = (int)Image.OriginHorizontal.Left;
+			// The break point notch (Wrath at 50): a dark line with a light edge, the bar's height.
+			_resBreak = new GameObject("Break", typeof(RectTransform)).AddComponent<Image>();
+			_resBreak.transform.SetParent(rbar, false);
+			var brt = (RectTransform)_resBreak.transform;
+			brt.anchorMin = brt.anchorMax = new Vector2(0.5f, 0.5f);
+			brt.pivot = new Vector2(0.5f, 0.5f);
+			brt.sizeDelta = new Vector2(Mathf.Max(2f, 3f * K), Mathf.Max(6f, Height * 0.6f) + 2f * K);
+			_resBreak.color = new Color(0.08f, 0.06f, 0.04f, 0.95f);
+			_resBreak.raycastTarget = false;
+			var glint = new GameObject("Glint", typeof(RectTransform)).AddComponent<Image>();
+			glint.transform.SetParent(brt, false);
+			var grt = (RectTransform)glint.transform;
+			grt.anchorMin = new Vector2(1f, 0f); grt.anchorMax = new Vector2(1f, 1f);
+			grt.pivot = new Vector2(0f, 0.5f);
+			grt.sizeDelta = new Vector2(Mathf.Max(1f, 1f * K), 0f);
+			glint.color = new Color(1f, 0.9f, 0.7f, 0.45f);
+			glint.raycastTarget = false;
+			_resBreak.gameObject.SetActive(false);
 			_resName = Label("Name", rbar, Vector2.zero, Vector2.one, new Vector2(Pad, 0f), new Vector2(-Pad, 0f),
 				FontRole.Heading, 15f * K, TextAlignmentOptions.Left, new Color(0.96f, 0.93f, 0.88f));
 			_resName.fontStyle |= FontStyles.SmallCaps;

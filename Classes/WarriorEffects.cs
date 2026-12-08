@@ -112,6 +112,18 @@ namespace LegendaryLoot.Classes
 			if (rampage > 0f) Buffs.Add("rampage", rampage, RampageSeconds, RampageStacks);
 		}
 
+		/// <summary>Enemies within range turn on you (Rally, Unbroken).</summary>
+		public static void Taunt(Player p, float range)
+		{
+			foreach (Character c in Areas.EnemiesNear(p, p.transform.position, range))
+			{
+				if (!(c.GetComponent<MonsterAI>() is MonsterAI ai) || ai.GetTargetCreature() == p) continue;
+				if (c.m_nview != null && c.m_nview.IsValid() && !c.m_nview.IsOwner()) c.m_nview.ClaimOwnership(); // so the taunt sticks
+				ai.SetTarget(p);
+				ai.SetAlerted(true);
+			}
+		}
+
 		// ---------- heavy attacks: Battle Cry, Rally ----------
 
 		[HarmonyPatch(typeof(Humanoid), nameof(Humanoid.StartAttack))]
@@ -144,13 +156,7 @@ namespace LegendaryLoot.Classes
 					p.Message(MessageHud.MessageType.Center, "Rally! Enemies turn on you.");
 					RavenSound.Broadcast(RallySound, p.transform.position); // everyone nearby hears it
 					Fx.Play("fx_perfectdodge", p.transform.position, 1.5f);
-					foreach (Character c in Areas.EnemiesNear(p, p.transform.position, RallyRange))
-					{
-						if (!(c.GetComponent<MonsterAI>() is MonsterAI ai)) continue;
-						if (c.m_nview != null && c.m_nview.IsValid() && !c.m_nview.IsOwner()) c.m_nview.ClaimOwnership(); // so the taunt sticks
-						ai.SetTarget(p);
-						ai.SetAlerted(true);
-					}
+					Taunt(p, RallyRange);
 				}
 			}
 		}
@@ -329,8 +335,14 @@ namespace LegendaryLoot.Classes
 				_blocking = Stat("BlockImmovable") > 0f;
 
 				// Parry window: the game counts a parry when the block started less than 0.25 s ago.
+				// Unbroken (the Warrior ability): every block is a parry.
 				float window = Stat("ParryWindow");
-				if (window > 0f && __instance.m_blockTimer >= 0.25f && __instance.m_blockTimer < 0.25f * (1f + window / 100f))
+				if (Buffs.Has("unbroken") && __instance.m_blockTimer >= 0.25f)
+				{
+					_timerWas = __instance.m_blockTimer;
+					__instance.m_blockTimer = 0.249f;
+				}
+				else if (window > 0f && __instance.m_blockTimer >= 0.25f && __instance.m_blockTimer < 0.25f * (1f + window / 100f))
 				{
 					_timerWas = __instance.m_blockTimer;
 					__instance.m_blockTimer = 0.249f;
@@ -430,7 +442,7 @@ namespace LegendaryLoot.Classes
 					float iron = Stat("IronWill");
 					if (iron > 0f && p.GetHealth() > p.GetMaxHealth() * 0.5f) less += iron;
 				}
-				less += GuardianNear(p) + Buffs.Get("rally");
+				less += GuardianNear(p) + Buffs.Get("rally") + Buffs.Get("unbroken");
 				if (less > 0f) hit.m_damage.Modify(Mathf.Max(0.1f, 1f - less / 100f));
 			}
 

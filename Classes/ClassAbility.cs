@@ -38,7 +38,7 @@ namespace LegendaryLoot.Classes
 		public const float HawkeyeSeconds = 10f;
 		public const string ReadySound = "hawkeyeready.ogg";   // audio folder: plays (for you) when Instinct fills
 		private const string ActiveIcon = "hawkeyeactive.png"; // textures folder: the buff icon while Hawkeye runs
-		private static bool _wasReady;
+		private static bool _wasReady, _wasFull;
 		private static Sprite _activeIcon;
 		public const int HawkeyePierce = 2; // enemies each shot passes through
 		public const int CallWolves = 2;    // spirit wolves Call of the Wild summons
@@ -77,12 +77,25 @@ namespace LegendaryLoot.Classes
 		}
 
 		/// <summary>True if the ability works in this build.</summary>
-		public static bool AbilityActive => AbilityName == "Hawkeye" || AbilityName == "Call of the Wild";
+		public static bool AbilityActive
+		{
+			get
+			{
+				string a = AbilityName;
+				return a == "Hawkeye" || a == "Call of the Wild" || a == "Blitz" || a == "Unbroken";
+			}
+		}
+
+		/// <summary>The amount the ability can first be used at: Wrath at 50 (a weaker version; full at 100), the rest at 100.</summary>
+		public static float Threshold => Current() == "Warrior" ? 50f : Max;
+
+		/// <summary>True when the resource is full (the strongest version).</summary>
+		public static bool Full => Value >= Max;
 
 		/// <summary>True while an ability is running (no Instinct then, so it can't chain back to back).</summary>
-		public static bool Running => Buffs.Has("hawkeye") || Buffs.Has("callwild");
+		public static bool Running => Buffs.Has("hawkeye") || Buffs.Has("callwild") || Buffs.Has("blitz") || Buffs.Has("unbroken");
 
-		public static bool Ready => AbilityActive && Value >= Max;
+		public static bool Ready => AbilityActive && Value >= Threshold;
 
 		private static string Current()
 		{
@@ -131,7 +144,8 @@ namespace LegendaryLoot.Classes
 			if (who != null && p.m_customData.TryGetValue(SaveKey + c, out string v)
 			    && float.TryParse(v, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float f))
 				Value = Mathf.Clamp(f, 0f, Max);
-			_wasReady = Value >= Max; // no "ready" cue just for logging in with a full bar
+			_wasReady = Value >= Threshold; // no "ready" cue just for logging in with a full bar
+			_wasFull = Value >= Max;
 		}
 
 		private static void Save()
@@ -183,13 +197,14 @@ namespace LegendaryLoot.Classes
 			}
 
 			// Just became ready: the crow feathers gather in (the crow death burst, played backward) with its sound.
-			bool ready = Ready;
-			if (ready && !_wasReady)
+			bool ready = Ready, full = Ready && Full;
+			if ((ready && !_wasReady) || (full && !_wasFull))
 			{
 				ReverseVfx.Play("vfx_crow_death", p.GetCenterPoint(), p.transform, 1.5f, 3f); // 50% faster, without its 3 s of empty start
 				LegendaryLoot.SoundLibrary.PlayAt(ReadySound, p.GetCenterPoint(), 1f, 30f);
 			}
 			_wasReady = ready;
+			_wasFull = full;
 
 			float rt = ReadRightTrigger();
 			bool rtHeld = rt > 0.5f;
@@ -221,10 +236,17 @@ namespace LegendaryLoot.Classes
 
 		private static void Use(Player p)
 		{
+			bool full = Value >= Max;
 			Value = 0f;
 			Save();
 			switch (AbilityName)
 			{
+				case "Blitz":
+					WarriorAbilities.Blitz(p, full);
+					break;
+				case "Unbroken":
+					WarriorAbilities.Unbroken(p, full);
+					break;
 				case "Hawkeye":
 					Buffs.Add("hawkeye", 1f, HawkeyeSeconds, 1);
 					Buffs.Add("drawSpeed", 50f, HawkeyeSeconds, 1);

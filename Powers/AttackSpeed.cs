@@ -46,7 +46,7 @@ namespace LegendaryLoot.Powers
 			Skills.SkillType skill = WeaponSkill(p);
 			float mastery = IsRanged(skill) ? 0f : MasteryBonus(p, skill);
 			float spear = skill == Skills.SkillType.Spears ? Buffs.Get("spearSpeed") : 0f; // Hawkeye (Hunter ability)
-			return Mathf.Clamp(PlayerStats.Get(p, "ModifyAttackSpeed") + Buffs.Get("attackSpeed") + spear + mastery, -50f, MaxBonus);
+			return Mathf.Clamp(PlayerStats.Get(p, "ModifyAttackSpeed") + Buffs.Get("attackSpeed") + Buffs.Get("frenzy") + spear + mastery, -50f, MaxBonus);
 		}
 
 		/// <summary>Percent faster bow draw and crossbow reload: Quick Draw, attack speed and bow/crossbow mastery.</summary>

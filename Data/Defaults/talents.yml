@@ -48,10 +48,10 @@ trees:
       - { id: H-B1b1, ranks: ["+3 health", "+5 health", "+8 health", "+10 health", "+13 health"], stats: { IncreaseHealth: [3, 5, 8, 10, 13] } }
       - { id: H-B1b2, ranks: ["+1 Sneak", "+2 Sneak", "+3 Sneak", "+4 Sneak", "+5 Sneak"], skills: { Sneak: [1, 2, 3, 4, 5] } }
       - { id: H-BM1, name: "Alpha's Call", ranks: ["Your pet attacks what you attack and returns after 5 minutes instead of 10"], stats: { PetAssist: [1], PetQuickReturn: [1] } }
-      - { id: H-B2a, name: "Hardy", ranks: ["+15 health; Armor increased by 10%"], stats: { IncreaseHealth: [15], ArmorPercent: [10] } }
+      - { id: H-B2a, name: "Hardy", ranks: ["+15 health; Armor increased by 10%; food lasts 15% longer"], stats: { IncreaseHealth: [15], ArmorPercent: [10], FoodDuration: [15] } }
       - { id: H-B2a1, ranks: ["+3% pet health", "+5% pet health", "+8% pet health", "+10% pet health", "+13% pet health"], stats: { PetHealth: [3, 5, 8, 10, 13] } }
       - { id: H-B2a2, ranks: ["+3% pet damage", "+5% pet damage", "+8% pet damage", "+10% pet damage", "+13% pet damage"], stats: { PetDamage: [3, 5, 8, 10, 13] } }
-      - { id: H-B2b, name: "Trail Rations", ranks: ["Food lasts 15% longer"], stats: { FoodDuration: [15] } }
+      - { id: H-B2b, name: "Frenzied Slashes", ranks: ["Each hit with a knife, dual knives, axe, dual axes or fist weapon gives +5% attack speed for 5 s (stacks up to 5 times)"], stats: { FrenziedSlashes: [5] } }
       - { id: H-B2b1, ranks: ["+3 health", "+5 health", "+8 health", "+10 health", "+13 health"], stats: { IncreaseHealth: [3, 5, 8, 10, 13] } }
       - { id: H-B2b2, ranks: ["+1 Sneak", "+2 Sneak", "+3 Sneak", "+4 Sneak", "+5 Sneak"], skills: { Sneak: [1, 2, 3, 4, 5] } }
       - { id: H-BM2, name: "Alpha", ranks: ["Your pet becomes an alpha: +50% health, and its attacks have a 30% chance to stagger (not bosses)"], stats: { PetAlpha: [1] } }

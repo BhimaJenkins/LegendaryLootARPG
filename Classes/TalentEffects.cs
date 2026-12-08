@@ -19,6 +19,7 @@ namespace LegendaryLoot.Classes
 	///   ProjectileSpeed %   arrows and bolts fly faster     RangedStaminaUse %   less stamina for bows and crossbows
 	///   SpearThrowStamina % less stamina to throw a spear   KillRhythm           stamina back on a projectile kill
 	///   ArmorPercent %      more armor                      FoodDuration %       food stays full for longer
+///   FrenziedSlashes %   each knife, axe or fist hit: this much attack speed for 5 s (up to 5 stacks)
 	///   ForagerYield %      more berries, mushrooms and thistle when you pick them
 	/// Hunter majors and Piercing Shots (bows and crossbows):
 	///   PierceCount         arrows and bolts pass through this many enemies
@@ -128,6 +129,10 @@ namespace LegendaryLoot.Classes
 				if (IsRanged(hit.m_skill) || hit.m_skill == Skills.SkillType.Spears || hit.m_skill == Skills.SkillType.Knives
 				    || hit.m_skill == Skills.SkillType.Unarmed || hit.m_skill == Skills.SkillType.Axes)
 					ClassAbility.Gain(ClassAbility.InstinctPerHit);
+				// Frenzied Slashes: claw-weapon hits (knives, axes, fists) stack attack speed.
+				float frenzy = Stat("FrenziedSlashes");
+				if (frenzy > 0f && (hit.m_skill == Skills.SkillType.Knives || hit.m_skill == Skills.SkillType.Axes || hit.m_skill == Skills.SkillType.Unarmed))
+					Buffs.Add("frenzy", frenzy, FrenzySeconds, FrenzyStacks);
 				if (IsRanged(hit.m_skill))
 				{
 					pct += Stat("RangedDamage");
@@ -141,6 +146,9 @@ namespace LegendaryLoot.Classes
 				if (pct > 0f) hit.m_damage.Modify(1f + pct / 100f);
 			}
 		}
+
+		private const float FrenzySeconds = 5f;
+		private const int FrenzyStacks = 5;
 
 		// ---------- Marked Prey ----------
 
@@ -331,7 +339,7 @@ namespace LegendaryLoot.Classes
 		}
 
 		/// <summary>
-		/// Trail Rations: a food you eat starts with more time on it (its full burn time + the bonus). Food stays at full
+		/// Hardy (food): a food you eat starts with more time on it (its full burn time + the bonus). Food stays at full
 		/// strength until its time drops back to the normal burn time, so it's simply full for longer, and the
 		/// food's timer shows the extra time.
 		/// </summary>

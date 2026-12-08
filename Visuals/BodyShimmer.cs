@@ -4,17 +4,17 @@ using UnityEngine;
 namespace LegendaryLoot
 {
 	/// <summary>
-	/// A glowing shimmer over a character's whole body and gear (Unbroken): every skinned mesh on them is drawn a second
-	/// time, additively, in a color with a slowly drifting streaky texture, brightest around the silhouette's edges where
-	/// the streaks bunch up. A real outline needs a custom shader the game doesn't have, so this is the closest look:
-	/// a light aura that moves with every animation. Removed with Stop (or when the character goes away).
+	/// A shimmering aura over a character's body and gear (Unbroken): tiny soft sparks of light rise off every part of
+	/// them, all over their surface, and fade as they drift, so their whole shape glows and flickers in that color and
+	/// follows every animation. (A true outline needs a shader the game doesn't have; drawing the body a second time
+	/// flickered against the real one, so this uses sparks shed from the body's surface instead.)
 	/// </summary>
 	public class BodyShimmer : MonoBehaviour
 	{
-		private static Texture2D _texture;
-		private readonly List<GameObject> _copies = new List<GameObject>();
-		private Material _material;
-		private float _until, _born;
+		private static Material _material;
+		private readonly List<ParticleSystem> _systems = new List<ParticleSystem>();
+		private float _until;
+		private bool _stopping;
 
 		/// <summary>Starts (or extends) the shimmer on a character for this many seconds.</summary>
 		public static void Play(Character c, Color color, float seconds)
@@ -27,6 +27,7 @@ namespace LegendaryLoot
 				s.Build(color);
 			}
 			s._until = Time.time + seconds;
+			s._stopping = false;
 		}
 
 		public static void Stop(Character c)
@@ -37,77 +38,112 @@ namespace LegendaryLoot
 
 		private void Build(Color color)
 		{
-			_born = Time.time;
-			Shader shader = Shader.Find("Legacy Shaders/Particles/Additive") ?? Shader.Find("Sprites/Default");
-			_material = new Material(shader) { mainTexture = Texture(), name = "LLA_Shimmer" };
-			_material.SetColor("_TintColor", new Color(color.r * 0.5f, color.g * 0.5f, color.b * 0.5f, 0.5f));
-			_material.mainTextureScale = new Vector2(3f, 2f);
 			foreach (SkinnedMeshRenderer src in GetComponentsInChildren<SkinnedMeshRenderer>())
 			{
 				if (src == null || src.sharedMesh == null || !src.enabled) continue;
-				var go = new GameObject("LLA_ShimmerCopy");
-				go.transform.SetParent(src.transform.parent, false);
-				go.transform.localPosition = src.transform.localPosition;
-				go.transform.localRotation = src.transform.localRotation;
-				go.transform.localScale = src.transform.localScale;
-				var copy = go.AddComponent<SkinnedMeshRenderer>();
-				copy.sharedMesh = src.sharedMesh;
-				copy.bones = src.bones;
-				copy.rootBone = src.rootBone;
-				copy.updateWhenOffscreen = true;
-				var mats = new Material[src.sharedMaterials.Length];
-				for (int i = 0; i < mats.Length; i++) mats[i] = _material;
-				copy.sharedMaterials = mats;
-				copy.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-				copy.receiveShadows = false;
-				_copies.Add(go);
+				var go = new GameObject("LLA_Shimmer");
+				go.transform.SetParent(src.transform, false);
+				var ps = go.AddComponent<ParticleSystem>();
+				ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+
+				var main = ps.main;
+				main.loop = true;
+				main.duration = 1f;
+				main.startLifetime = new ParticleSystem.MinMaxCurve(0.35f, 0.8f);
+				main.startSpeed = 0f;
+				main.startSize = new ParticleSystem.MinMaxCurve(0.04f, 0.11f);
+				main.startColor = new ParticleSystem.MinMaxGradient(color, Color.Lerp(color, Color.white, 0.6f));
+				main.simulationSpace = ParticleSystemSimulationSpace.World; // a faint trail as you move
+				main.maxParticles = 400;
+				main.gravityModifier = -0.04f;                              // drift gently upward
+
+				// More sparks from bigger pieces (the body, a cape) than from small ones.
+				float size = src.sharedMesh.bounds.size.magnitude;
+				var emission = ps.emission;
+				emission.rateOverTime = Mathf.Clamp(size * 90f, 15f, 160f);
+
+				var shape = ps.shape;
+				shape.shapeType = ParticleSystemShapeType.SkinnedMeshRenderer;
+				shape.skinnedMeshRenderer = src;
+				shape.meshShapeType = ParticleSystemMeshShapeType.Triangle;
+				shape.normalOffset = 0.02f;
+
+				var col = ps.colorOverLifetime;
+				col.enabled = true;
+				var fade = new Gradient();
+				fade.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
+					new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(0.9f, 0.25f), new GradientAlphaKey(0f, 1f) });
+				col.color = fade;
+
+				var noise = ps.noise;                                       // the shimmer: a little wander
+				noise.enabled = true;
+				noise.strength = 0.15f;
+				noise.frequency = 2f;
+				noise.scrollSpeed = 1.5f;
+
+				var r = go.GetComponent<ParticleSystemRenderer>();
+				r.sharedMaterial = Material();
+				r.renderMode = ParticleSystemRenderMode.Billboard;
+				r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+				r.receiveShadows = false;
+
+				ps.Play();
+				_systems.Add(ps);
 			}
 		}
 
 		private void Update()
 		{
-			if (Time.time >= _until) { Destroy(this); return; }
-			// The streaks drift upward and sideways; it fades in at the start and out over the last half second.
-			float age = Time.time - _born, left = _until - Time.time;
-			_material.mainTextureOffset = new Vector2(Time.time * 0.13f, -Time.time * 0.45f);
-			float fade = Mathf.Clamp01(age / 0.3f) * Mathf.Clamp01(left / 0.5f);
-			float pulse = 0.8f + 0.2f * Mathf.Sin(Time.time * 5f);
-			Color tint = _material.GetColor("_TintColor");
-			tint.a = 0.5f * fade * pulse;
-			_material.SetColor("_TintColor", tint);
+			if (_stopping || Time.time < _until) return;
+			// Stop making sparks; the last ones fade out on their own, then it all goes away.
+			_stopping = true;
+			foreach (ParticleSystem ps in _systems) if (ps != null) ps.Stop(true, ParticleSystemStopBehavior.StopEmitting);
+			Destroy(this, 1f);
 		}
 
 		private void OnDestroy()
 		{
-			foreach (GameObject go in _copies) if (go != null) Destroy(go);
-			_copies.Clear();
-			if (_material != null) Destroy(_material);
+			foreach (ParticleSystem ps in _systems) if (ps != null) Destroy(ps.gameObject);
+			_systems.Clear();
 		}
 
-		/// <summary>Soft streaks of light (stretched noise) with gaps between them, tiling both ways.</summary>
-		private static Texture2D Texture()
+		/// <summary>A soft round glow, additive if the game has an additive particle shader loaded.</summary>
+		private static Material Material()
 		{
-			if (_texture != null) return _texture;
-			const int W = 128, H = 128;
-			_texture = new Texture2D(W, H, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Repeat, filterMode = FilterMode.Bilinear };
-			var px = new Color32[W * H];
-			for (int x = 0; x < W; x++)
-			{
-				float ax = x / (float)W * Mathf.PI * 2f;
-				for (int y = 0; y < H; y++)
+			if (_material != null) return _material;
+			Shader shader = FindShader("Legacy Shaders/Particles/Additive", "Particles/Additive", "Legacy Shaders/Particles/Alpha Blended",
+				"Particles/Alpha Blended", "Sprites/Default");
+			const int N = 32;
+			var tex = new Texture2D(N, N, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
+			var px = new Color32[N * N];
+			for (int y = 0; y < N; y++)
+				for (int x = 0; x < N; x++)
 				{
-					float ay = y / (float)H * Mathf.PI * 2f;
-					// Tiling noise: sample on a torus. Streaks run up (low frequency vertically, high across).
-					float n = Mathf.PerlinNoise(5f + Mathf.Cos(ax) * 3f, 9f + Mathf.Sin(ax) * 3f + Mathf.Cos(ay) * 0.8f);
-					float m = Mathf.PerlinNoise(2f + Mathf.Cos(ay) * 1.5f + Mathf.Sin(ax), 4f + Mathf.Sin(ay) * 1.5f);
-					float v = Mathf.Clamp01((n - 0.42f) * 3f) * Mathf.Lerp(0.5f, 1f, m);
-					byte b = (byte)(Mathf.Clamp01(0.25f + v * 0.75f) * 255f);
-					px[y * W + x] = new Color32(b, b, b, 255);
+					float dx = (x + 0.5f) / N * 2f - 1f, dy = (y + 0.5f) / N * 2f - 1f;
+					float a = Mathf.Clamp01(1f - Mathf.Sqrt(dx * dx + dy * dy));
+					a = a * a;
+					px[y * N + x] = new Color32(255, 255, 255, (byte)(a * 255f));
 				}
+			tex.SetPixels32(px);
+			tex.Apply();
+			_material = new Material(shader) { mainTexture = tex, name = "LLA_ShimmerSpark" };
+			Plugin.Debug($"[Shimmer] using shader '{shader?.name}'");
+			return _material;
+		}
+
+		/// <summary>The first shader of these names that's loaded (searching what the game has loaded, not just built-ins).</summary>
+		private static Shader FindShader(params string[] names)
+		{
+			var loaded = new Dictionary<string, Shader>();
+			foreach (Shader s in Resources.FindObjectsOfTypeAll<Shader>())
+				if (s != null && !loaded.ContainsKey(s.name)) loaded[s.name] = s;
+			foreach (string n in names)
+			{
+				if (loaded.TryGetValue(n, out Shader s) && s.isSupported) return s;
+				Shader f = Shader.Find(n);
+				if (f != null && f.isSupported) return f;
 			}
-			_texture.SetPixels32(px);
-			_texture.Apply();
-			return _texture;
+			return Shader.Find("Sprites/Default");
 		}
 	}
 }

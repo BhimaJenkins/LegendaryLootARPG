@@ -69,7 +69,8 @@ namespace LegendaryLoot.Classes
 		public const int RampageStacks = 5, WarlordEvery = 4;
 		public const string RallySound = "rally.ogg"; // from the audio folder
 		public const string CounterblowFx = "vfx_frostfoundry_transform";
-		public const string LastStandFx = "vfx_HealthUpgrade";   // a stand-in until the chosen effect
+		public const string LastStandFx = "vfx_offering";         // on you, following you, in orange
+		private static readonly Color LastStandColor = new Color(1f, 0.55f, 0.15f);
 		public const string LastStandSound = "sfx_fader_bit_pre";
 
 		private static void Shockwave(Player self, Character target, HitData hit, float share)
@@ -397,7 +398,7 @@ namespace LegendaryLoot.Classes
 				TalentTimers.Use("W-BM4", LastStandCooldown, LastStandSeconds);
 				Buffs.Add("laststand", 1f, LastStandSeconds, 1);
 				p.Message(MessageHud.MessageType.Center, "Last Stand! Blocking is free and heals you.");
-				Fx.Play(LastStandFx, p.GetCenterPoint(), 1f);
+				ReverseVfx.PlayAttached(LastStandFx, p.transform, LastStandColor, LastStandSeconds);
 				Fx.Broadcast(LastStandSound, p.transform.position, 1f); // everyone nearby hears it
 			}
 		}

@@ -82,6 +82,34 @@ namespace LegendaryLoot.Classes
 			return r;
 		}
 
+		/// <summary>
+		/// Plays an effect forward, riding along with a character (its particles move with them), optionally recolored:
+		/// tint turns it into that color (keeping its brightness). Removes itself after maxSeconds if the effect doesn't.
+		/// </summary>
+		public static GameObject PlayAttached(string prefabName, Transform follow, Color? tint = null, float maxSeconds = 12f)
+		{
+			GameObject prefab = ZNetScene.instance != null ? ZNetScene.instance.GetPrefab(prefabName) : null;
+			if (prefab == null || follow == null) { Plugin.Debug($"[Vfx] {prefabName} not found"); return null; }
+			bool was = prefab.activeSelf;
+			prefab.SetActive(false);
+			GameObject go;
+			try { go = Instantiate(prefab, follow.position, follow.rotation, follow); }
+			finally { prefab.SetActive(was); }
+			foreach (ParticleSystem ps in go.GetComponentsInChildren<ParticleSystem>(true))
+			{
+				ParticleSystem.MainModule main = ps.main;
+				main.simulationSpace = ParticleSystemSimulationSpace.Local;
+				main.emitterVelocityMode = ParticleSystemEmitterVelocityMode.Custom;
+				main.emitterVelocity = Vector3.zero;
+				ParticleSystem.InheritVelocityModule inherit = ps.inheritVelocity;
+				inherit.enabled = false;
+			}
+			if (tint != null) Recolor(go, true, 1f, tint);
+			go.SetActive(true);
+			Destroy(go, maxSeconds);
+			return go;
+		}
+
 		// ---------- greyscale ----------
 
 		private static readonly string[] ColorProps = { "_Color", "_TintColor", "_EmissionColor", "_MainColor", "_BaseColor" };

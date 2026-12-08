@@ -68,6 +68,7 @@ namespace LegendaryLoot.Classes
 			LastStandBelow = 0.3f, LastStandSeconds = 10f, LastStandCooldown = 180f;
 		public const int RampageStacks = 5, WarlordEvery = 4;
 		public const string RallySound = "rally.ogg"; // from the audio folder
+		public const string BattleCrySound = "sfx_charred_alert";
 		private static readonly Color WarlordColor = new Color(1f, 0.92f, 0.8f, 0.75f); // warm dusty white
 		public const string CounterblowFx = "vfx_frostfoundry_transform";
 		public const string LastStandFx = "vfx_offering";         // on you, following you, in orange
@@ -124,6 +125,7 @@ namespace LegendaryLoot.Classes
 					Buffs.Add("battlecry", cry, BattleCrySeconds, 1);
 					Fx.Broadcast("stomp", p.transform.position, 1.2f);
 					p.Message(MessageHud.MessageType.Center, "Battle Cry!");
+					Fx.Broadcast(BattleCrySound, p.transform.position, 1f); // everyone nearby hears the roar
 					foreach (Character c in Areas.EnemiesNear(p, p.transform.position, BattleCryRange))
 						if (!c.IsBoss()) Areas.HitOne(p, c, new HitData.DamageTypes(), p.transform.position, 1f, Skills.SkillType.None);
 				}

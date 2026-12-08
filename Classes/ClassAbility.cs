@@ -200,7 +200,7 @@ namespace LegendaryLoot.Classes
 				case "Call of the Wild":
 					Buffs.Add("callwild", 1f, HunterPet.CallSeconds, 1);
 					p.Message(MessageHud.MessageType.Center, "Call of the Wild!");
-					Spawn("sfx_wolf_haul", p); // a wolf's howl
+					Spawn("sfx_wolf_hit", p); // the wolves arriving
 					HunterPet.CallOfTheWild(p, CallWolves, HunterPet.CallSeconds);
 					ShowIcon(p, "Call of the Wild", $"Your pets deal +{HunterPet.CallDamage:0}% damage, and spirit wolves fight beside you.",
 						HunterPet.CallSeconds, HunterPet.ItemIcon("TrophyWolf"));

@@ -178,6 +178,16 @@ namespace LegendaryLoot.Classes
 			}
 		}
 
+		/// <summary>
+		/// Blitz's swings are only animations: their "the blade lands" moments must not set off a real attack (the last
+		/// attack the game remembers would hit again at full strength on every swing). Blitz deals its own hits.
+		/// </summary>
+		[HarmonyPatch(typeof(Humanoid), nameof(Humanoid.OnAttackTrigger))]
+		private static class Patch_NoVanillaHit
+		{
+			private static bool Prefix(Humanoid __instance) => !(Blitzing && __instance == Player.m_localPlayer);
+		}
+
 		/// <summary>Blitz's swings play fast (the game's attack speed handling leaves the animator alone outside attacks).</summary>
 		[HarmonyPatch(typeof(CharacterAnimEvent), nameof(CharacterAnimEvent.CustomFixedUpdate))]
 		private static class Patch_AnimSpeed

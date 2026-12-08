@@ -16,8 +16,8 @@ namespace LegendaryLoot.Classes
 		/// <param name="speed">1 = the effect's own pace; 1.5 = 50% faster.</param>
 		/// <param name="skip">Seconds (as you'd see them, at that speed) cut from the start of the reversed effect:
 		/// most bursts end with a stretch of nothing, which would play first.</param>
-		/// <param name="last">If above 0: play only the effect's last this-many seconds (backward: from its very end to
-		/// that many seconds before it). The whole effect is used, however long, and looping effects are made to end.</param>
+		/// <param name="last">If above 0: play only the effect's last this-many seconds (backward: from its end, less skip,
+		/// to that many seconds before it). The whole effect is used, however long, and looping effects are made to end.</param>
 		/// <param name="grey">Turn its colors to greyscale (keeping brightness and transparency).</param>
 		/// <returns>The playing effect (gone when it ends), or null.</returns>
 		public static ReverseVfx Play(string prefabName, Vector3 pos, Transform follow = null, float speed = 1f, float skip = 0f,
@@ -63,7 +63,8 @@ namespace LegendaryLoot.Classes
 			r._speed = Mathf.Max(0.1f, speed);
 			if (last > 0f)
 			{
-				r._length = Mathf.Clamp(r._length, 0.2f, 30f);
+				// Its very end is often empty (the last particles already gone), so skip starts that many seconds earlier.
+				r._length = Mathf.Max(0.2f, Mathf.Clamp(r._length, 0.2f, 30f) - skip);
 				r._stop = Mathf.Max(0f, r._length - last);
 				Plugin.Debug($"[Vfx] {prefabName}: {r._length:0.0} s long, playing {r._length:0.0} -> {r._stop:0.0} backward");
 			}

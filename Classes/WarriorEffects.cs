@@ -73,7 +73,7 @@ namespace LegendaryLoot.Classes
 		public const string WarlordSound = "sfx_asksvin_alert";
 		private static readonly Color WarlordColor = new Color(1f, 1f, 1f, 1f); // the wave's colors are in its texture (orange)
 		public const string CounterblowFx = "vfx_frostfoundry_transform";
-		public const string CounterblowReadyFx = "vfx_archerytarget_bullseye"; // on the weapon while it's ready
+		public const string CounterblowReadyFx = "vfx_archerytarget_bullseye"; // on your hands while it's ready
 		public const string LastStandFx = "vfx_offering";         // on you, following you, in orange
 		private static readonly Color LastStandColor = new Color(1f, 0.55f, 0.15f);
 		public const string LastStandSound = "sfx_fader_bite_pre";
@@ -240,7 +240,7 @@ namespace LegendaryLoot.Classes
 			}
 		}
 
-		// ---------- Counterblow's cue: a bullseye on your weapon every second until the boosted hit lands ----------
+		// ---------- Counterblow's cue: a bullseye on your hands every second until the boosted hit lands ----------
 
 		private static float _nextBullseye;
 
@@ -251,12 +251,12 @@ namespace LegendaryLoot.Classes
 			{
 				if (__instance != Player.m_localPlayer || Time.time >= _counterUntil || Time.time < _nextBullseye) return;
 				_nextBullseye = Time.time + 1f;
+				// On both hands (or on you, if the hands can't be found).
 				VisEquipment vis = __instance.m_visEquipment;
-				Transform on = vis != null && vis.m_rightItemInstance != null ? vis.m_rightItemInstance.transform
-					: vis != null && vis.m_leftItemInstance != null ? vis.m_leftItemInstance.transform   // bow, shield only...
-					: vis != null && vis.m_rightHand != null ? vis.m_rightHand
-					: __instance.transform;
-				ReverseVfx.PlayAttached(CounterblowReadyFx, on, null, 1.5f);
+				bool any = false;
+				if (vis != null && vis.m_rightHand != null) { ReverseVfx.PlayAttached(CounterblowReadyFx, vis.m_rightHand, null, 1.5f); any = true; }
+				if (vis != null && vis.m_leftHand != null) { ReverseVfx.PlayAttached(CounterblowReadyFx, vis.m_leftHand, null, 1.5f); any = true; }
+				if (!any) ReverseVfx.PlayAttached(CounterblowReadyFx, __instance.transform, null, 1.5f);
 			}
 		}
 

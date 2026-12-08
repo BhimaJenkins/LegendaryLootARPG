@@ -167,11 +167,17 @@ namespace LegendaryLoot.Classes
 		private const float FrenzyFxSkip = 1f; // the effect's last second is empty: start from a second before its end
 		private static ReverseVfx _frenzyFx;
 
-		private static void FrenzyFx(Player p)
+		private static void FrenzyFx(Player p) => Swirl(p, ref _frenzyFx, null);
+
+		/// <summary>
+		/// The swirl on you (Frenzied Slashes, Momentum...), grey or tinted. One at a time per talent: a new one starts
+		/// once the last has played.
+		/// </summary>
+		public static void Swirl(Player p, ref ReverseVfx playing, Color? tint)
 		{
-			if (p == null || _frenzyFx != null) return; // one at a time: a new one starts once the last has played
-			try { _frenzyFx = ReverseVfx.Play(FrenzyVfx, p.transform.position, p.transform, FrenzyFxSpeed, FrenzyFxSkip, last: FrenzyFxSeconds, grey: true, opacity: FrenzyFxOpacity); }
-			catch (System.Exception e) { Plugin.Debug($"[Talents] frenzy fx: {e.Message}"); }
+			if (p == null || playing != null) return;
+			try { playing = ReverseVfx.Play(FrenzyVfx, p.transform.position, p.transform, FrenzyFxSpeed, FrenzyFxSkip, last: FrenzyFxSeconds, grey: true, opacity: FrenzyFxOpacity, tint: tint); }
+			catch (System.Exception e) { Plugin.Debug($"[Talents] swirl fx: {e.Message}"); }
 		}
 
 		// ---------- Marked Prey ----------

@@ -19,10 +19,11 @@ namespace LegendaryLoot.Classes
 		/// <param name="last">If above 0: play only the effect's last this-many seconds (backward: from its end, less skip,
 		/// to that many seconds before it). The whole effect is used, however long, and looping effects are made to end.</param>
 		/// <param name="grey">Turn its colors to greyscale (keeping brightness and transparency).</param>
+		/// <param name="tint">With grey: the grey is colored this way (orange, say), keeping its brightness.</param>
 		/// <param name="opacity">0 to 1: how see-through the whole effect is (1 = as the game made it).</param>
 		/// <returns>The playing effect (gone when it ends), or null.</returns>
 		public static ReverseVfx Play(string prefabName, Vector3 pos, Transform follow = null, float speed = 1f, float skip = 0f,
-			float last = 0f, bool grey = false, float opacity = 1f)
+			float last = 0f, bool grey = false, float opacity = 1f, Color? tint = null)
 		{
 			GameObject prefab = ZNetScene.instance != null ? ZNetScene.instance.GetPrefab(prefabName) : null;
 			if (prefab == null) { Plugin.Debug($"[Vfx] {prefabName} not found"); return null; }
@@ -75,7 +76,7 @@ namespace LegendaryLoot.Classes
 				r._length = Mathf.Max(0.5f, r._length - skip * r._speed); // keep at least half a second of effect
 			}
 			r._start = Time.time;
-			if (grey || opacity < 1f) Recolor(go, grey, Mathf.Clamp01(opacity));
+			if (grey || opacity < 1f) Recolor(go, grey, Mathf.Clamp01(opacity), tint);
 			go.SetActive(true);
 			r.Step();
 			return r;
@@ -86,11 +87,13 @@ namespace LegendaryLoot.Classes
 		private static readonly string[] ColorProps = { "_Color", "_TintColor", "_EmissionColor", "_MainColor", "_BaseColor" };
 
 		private static bool _grey;
+		private static Color? _tint;
 		private static float _alpha = 1f;
 
 		/// <summary>Every color of an effect (particles, trails, materials, lights) turned grey and/or more see-through.</summary>
-		public static void Recolor(GameObject go, bool grey, float opacity)
+		public static void Recolor(GameObject go, bool grey, float opacity, Color? tint = null)
 		{
+			_tint = grey ? tint : null;
 			_grey = grey;
 			_alpha = opacity;
 			foreach (ParticleSystem ps in go.GetComponentsInChildren<ParticleSystem>(true))
@@ -122,6 +125,7 @@ namespace LegendaryLoot.Classes
 			}
 			_grey = false;
 			_alpha = 1f;
+			_tint = null;
 		}
 
 		private static Color Grey(Color c)
@@ -129,6 +133,7 @@ namespace LegendaryLoot.Classes
 			if (!_grey) return new Color(c.r, c.g, c.b, c.a * _alpha);
 			// Brightness-preserving grey (a little lifted, since purple reads dark once its color is gone).
 			float v = Mathf.Clamp(Mathf.Max(c.r, c.g, c.b) * 0.6f + (0.299f * c.r + 0.587f * c.g + 0.114f * c.b) * 0.4f, 0f, 16f);
+			if (_tint is Color t) return new Color(v * t.r, v * t.g, v * t.b, c.a * _alpha);
 			return new Color(v, v, v, c.a * _alpha);
 		}
 

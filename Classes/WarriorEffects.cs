@@ -19,7 +19,7 @@ namespace LegendaryLoot.Classes
 	///   MeleeStaminaUse %     melee attacks cost less stamina
 	///   MeleeHeal / TwoHandedHeal   health back per melee hit (two-handed hits use the second)
 	///   Sunder %              your hits make the enemy take this much more from you for 5 s, stacking 3 times
-	///   Momentum %            each hit in a combo deals this much more than the last (up to 5 steps)
+	///   Momentum %            each melee hit: this much movement speed for 5 s, stacking 3 times (orange swirl)
 	///   CombatStaminaRegen %  stamina regenerates faster in combat (you hit or were hit in the last 5 s)
 	///   BlockReflect %        blocking sends this share of the blocked damage back at the attacker
 	///   IronWill %            take less damage while above half health
@@ -29,8 +29,8 @@ namespace LegendaryLoot.Classes
 	/// </summary>
 	public static class WarriorEffects
 	{
-		public const float SunderSeconds = 5f, MomentumGap = 2.5f, CombatSeconds = 5f, GuardianRange = 10f;
-		public const int SunderStacks = 3, MomentumSteps = 5;
+		public const float SunderSeconds = 5f, MomentumSeconds = 5f, CombatSeconds = 5f, GuardianRange = 10f;
+		public const int SunderStacks = 3, MomentumStacks = 3;
 		private const string GuardianKey = "LLA_guardian"; // on the Warrior's player: the Guardian % (0 = none)
 
 		private static float Stat(string key) => PlayerStats.Get(Player.m_localPlayer, key);
@@ -51,8 +51,8 @@ namespace LegendaryLoot.Classes
 
 		private class SunderMark { public int Stacks; public float Until; }
 		private static readonly Dictionary<ZDOID, SunderMark> Sundered = new Dictionary<ZDOID, SunderMark>();
-		private static int _combo, _lastAttackId;
-		private static float _lastComboHit = -100f;
+		private static ReverseVfx _momentumFx;
+		private static readonly Color MomentumColor = new Color(1f, 0.55f, 0.15f);
 
 		[HarmonyPatch(typeof(Character), nameof(Character.Damage))]
 		private static class Patch_Damage
@@ -71,19 +71,12 @@ namespace LegendaryLoot.Classes
 				float pct = Stat("MeleeDamage");
 				if (twoHanded) pct += Stat("TwoHandedDamage");
 
-				// Momentum: each new swing that lands within 2.5 s of the last adds a step.
+				// Momentum: each hit gives movement speed for a while (stacking), with an orange swirl.
 				float step = Stat("Momentum");
 				if (step > 0f)
 				{
-					Attack a = self.m_currentAttack;
-					int id = a != null ? a.GetHashCode() : 0;
-					if (id != _lastAttackId)
-					{
-						_combo = Time.time - _lastComboHit <= MomentumGap ? Mathf.Min(_combo + 1, MomentumSteps) : 0;
-						_lastAttackId = id;
-					}
-					_lastComboHit = Time.time;
-					pct += step * _combo;
+					Buffs.Add("momentum", step, MomentumSeconds, MomentumStacks);
+					TalentEffects.Swirl(self, ref _momentumFx, MomentumColor);
 				}
 
 				// Sunder: the stacks already on it count for this hit; then this hit adds one.
@@ -105,6 +98,16 @@ namespace LegendaryLoot.Classes
 				float heal = twoHanded ? Stat("TwoHandedHeal") : 0f;
 				if (heal <= 0f) heal = Stat("MeleeHeal");
 				if (heal > 0f && !__instance.IsDead()) self.Heal(heal, true);
+			}
+		}
+
+		/// <summary>Momentum's movement speed (with Feral Instinct and the rest of the equipment modifier).</summary>
+		[HarmonyPatch(typeof(Player), nameof(Player.GetEquipmentMovementModifier))]
+		private static class Patch_Momentum
+		{
+			private static void Postfix(Player __instance, ref float __result)
+			{
+				if (__instance == Player.m_localPlayer) __result += Buffs.Get("momentum") / 100f;
 			}
 		}
 

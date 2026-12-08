@@ -90,7 +90,7 @@ trees:
       - { id: W-A3a, name: "Sunder", ranks: ["Hits make the enemy take +5% damage for 5 s, stacking 3 times"], stats: { Sunder: [5] } }
       - { id: W-A3a1, ranks: ["+2 Melee Weapons", "+4 Melee Weapons", "+6 Melee Weapons", "+8 Melee Weapons", "+10 Melee Weapons"], skills: { Swords: [2, 4, 6, 8, 10], Axes: [2, 4, 6, 8, 10], Clubs: [2, 4, 6, 8, 10], Polearms: [2, 4, 6, 8, 10], Knives: [2, 4, 6, 8, 10], Spears: [2, 4, 6, 8, 10], Unarmed: [2, 4, 6, 8, 10] } }
       - { id: W-A3a2, ranks: ["Reduce stamina usage while attacking with melee weapons by 1%", "Reduce stamina usage while attacking with melee weapons by 2%", "Reduce stamina usage while attacking with melee weapons by 3%", "Reduce stamina usage while attacking with melee weapons by 4%", "Reduce stamina usage while attacking with melee weapons by 5%"], stats: { MeleeStaminaUse: [1, 2, 3, 4, 5] } }
-      - { id: W-A3b, name: "Momentum", ranks: ["Each hit in a combo deals +5% more damage than the last"], stats: { Momentum: [5] } }
+      - { id: W-A3b, name: "Momentum", ranks: ["Each melee hit gives +5% movement speed for 5 s, stacking 3 times"], stats: { Momentum: [5] } }
       - { id: W-A3b1, ranks: ["+3 stamina", "+5 stamina", "+8 stamina", "+10 stamina", "+13 stamina"], stats: { IncreaseStamina: [3, 5, 8, 10, 13] } }
       - { id: W-A3b2, ranks: ["+1% melee damage", "+2% melee damage", "+3% melee damage", "+4% melee damage", "+5% melee damage"], stats: { MeleeDamage: [1, 2, 3, 4, 5] } }
       - { id: W-AM3, name: "Battle Cry", ranks: ["Power attacks let out a roar: nearby enemies stagger and you deal +15% damage for 8 s (45 s cooldown)"] }

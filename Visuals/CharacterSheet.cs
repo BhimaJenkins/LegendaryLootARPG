@@ -192,6 +192,7 @@ namespace LegendaryLoot
 				case "drawSpeed": return "Draw and reload speed";
 				case "spearSpeed": return "Spear attack speed";
 				case "frenzy": return "Frenzied Slashes (attack speed)";
+				case "momentum": return "Momentum (movement speed)";
 				case "hawkeye": return "Hawkeye";
 				case "callwild": return "Call of the Wild";
 				default: return stat;

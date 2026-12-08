@@ -73,6 +73,10 @@ namespace LegendaryLoot.Classes
 			return null;
 		}
 
+		/// <summary>True for anyone's Hunter pet or spirit wolf (it carries an owner on it).</summary>
+		public static bool IsAnyPet(Character c) =>
+			c != null && !c.IsPlayer() && c.m_nview != null && c.m_nview.IsValid() && c.m_nview.GetZDO().GetLong(OwnerKey) != 0L;
+
 		/// <summary>True for your pets and your spirit wolves.</summary>
 		public static bool IsMine(Character c) => c != null && (SlotOf(c) != null || Spirits.Exists(w => w.C == c));
 

@@ -33,6 +33,8 @@ namespace LegendaryLoot.Classes
 	///   Counterblow %         after a parry, your next hit deals this much more (within 5 s)
 	///   Rally %               a heavy attack with a shield taunts enemies within 10 m; you take this much less for 8 s (60 s)
 	///   LastStand %           dropping below 30% health: for 10 s blocking is free and each block heals this % (3 min)
+	///   Reckoning %           each block is stored (up to 5); your next normal attack that lands adds one extra hit per
+	///                         stored block, each this % of that hit (like Windfury)
 	/// Only the local player's own talents count.
 	/// </summary>
 	public static class WarriorEffects
@@ -70,6 +72,11 @@ namespace LegendaryLoot.Classes
 		public const string RallySound = "rally.ogg"; // from the audio folder
 		public const string BattleCrySound = "sfx_charred_alert";
 		public const string BattleCryFx = "vfx_MeadStrength";
+		public const string ReckoningSound = "reckoning.ogg"; // from the audio folder: a block stored
+		public const int ReckoningMax = 5;
+
+		/// <summary>Reckoning: blocks stored, paid back as extra hits on your next normal attack.</summary>
+		public static int ReckoningStacks { get; private set; }
 		public const string WarlordSound = "sfx_asksvin_alert";
 		private static readonly Color WarlordColor = new Color(1f, 1f, 1f, 1f); // the wave's colors are in its texture (orange)
 		public const string CounterblowFx = "vfx_frostfoundry_transform";
@@ -185,6 +192,19 @@ namespace LegendaryLoot.Classes
 				{
 					if (all != 0f) hit.m_damage.Modify(1f + all / 100f);
 					return;
+				}
+
+				// Reckoning: a normal attack that lands pays back the stored blocks as extra hits.
+				if (ReckoningStacks > 0 && !ExtraAttacks.InExtraHit && self.m_currentAttack != null && !self.m_currentAttackIsSecondary)
+				{
+					float share = Stat("Reckoning");
+					if (share > 0f)
+					{
+						HitData extra = hit.Clone();
+						extra.m_damage.Modify(share / 100f);
+						ExtraAttacks.Strike(self, __instance, extra, ReckoningStacks, "reckoning");
+					}
+					ReckoningStacks = 0;
 				}
 
 				ItemDrop.ItemData w = self.GetCurrentWeapon();
@@ -378,6 +398,11 @@ namespace LegendaryLoot.Classes
 			{
 				if (!__result || __state < 0f) return;
 				if (Stat("BlockImmovable") > 0f) hit.m_pushForce = 0f; // Immovable: no knockback
+				if (Stat("Reckoning") > 0f && ReckoningStacks < ReckoningMax)
+				{
+					ReckoningStacks++;
+					SoundLibrary.PlayAt(ReckoningSound, __instance.transform.position);
+				}
 				if (_parried && Stat("Counterblow") > 0f)
 				{
 					_counterUntil = Time.time + CounterSeconds;

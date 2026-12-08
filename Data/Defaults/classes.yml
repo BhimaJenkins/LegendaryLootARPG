@@ -86,7 +86,7 @@ classes:
     resource: { name: Wrath, fills: "Hits you deal (3 each, 6 for heavy attacks) and hits you take (bigger hits give more: 2 to 15).", empties: "Use it at 50 for the weaker version of your ability, or wait for 100 for the full one. Drains after 5 s out of combat; the ability spends all of it." }
     abilities:
       - { side: 0, name: "Blitz", text: "Plant your feet and unleash a flurry with your melee weapon: 6 swings at 50 Wrath, or 8 at 100 with a heavy finishing blow, in about 3.5 s. Each swing hits everything in front of you for 40% of a normal hit; the finisher hits for 150% and staggers.", built: true }
-      - { side: 1, name: "Unbroken", text: "For 8 s you take 50% less damage (25% at 50 Wrath) and every block counts as a parry; at 100 Wrath enemies within 10 m keep turning on you. It ends with a shield slam that staggers enemies within 6 m.", built: true }
+      - { side: 1, name: "Unbroken", text: "For 8 s you take 50% less damage (25% at 50 Wrath) and every block counts as a parry; at 100 Wrath enemies within 10 m keep turning on you. A light blue shimmer covers you while it lasts. It ends with a shield slam that staggers enemies within 6 m.", built: true }
     trainer:
       name: "Warrior Trainer"
       description: "Trains Warriors: choose the class, train your levels, sell your spare gear."

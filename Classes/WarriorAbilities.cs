@@ -22,6 +22,8 @@ namespace LegendaryLoot.Classes
 		public const float BlitzAnimSpeed = 2.2f, BlitzArc = 150f;
 		public const float UnbrokenSeconds = 8f, UnbrokenFull = 50f, UnbrokenHalf = 25f, UnbrokenTauntRange = 10f, SlamRange = 6f;
 		private static readonly Color SlashColor = new Color(1f, 0.82f, 0.45f);
+		private static readonly Color UnbrokenColor = new Color(0.45f, 0.75f, 1f); // light blue
+		public const string SlamFx = "vfx_bjorn_groundslam", SlamSound = "sfx_bloblava_death";
 
 		// ---------- Blitz ----------
 
@@ -128,13 +130,14 @@ namespace LegendaryLoot.Classes
 			_unbrokenEnd = Time.time + UnbrokenSeconds;
 			_nextTaunt = 0f;
 			Buffs.Add("unbroken", full ? UnbrokenFull : UnbrokenHalf, UnbrokenSeconds, 1);
+			BodyShimmer.Play(p, UnbrokenColor, UnbrokenSeconds); // a light blue shimmer over you while it lasts
 			p.Message(MessageHud.MessageType.Center, full ? "Unbroken!" : "Unbroken");
 		}
 
 		private static void TickUnbroken(Player p)
 		{
 			if (!_unbroken) return;
-			if (p.IsDead()) { _unbroken = false; return; }
+			if (p.IsDead()) { _unbroken = false; BodyShimmer.Stop(p); return; }
 			if (_unbrokenFull && Time.time >= _nextTaunt)
 			{
 				_nextTaunt = Time.time + 1f;
@@ -143,7 +146,8 @@ namespace LegendaryLoot.Classes
 			if (Time.time < _unbrokenEnd) return;
 			_unbroken = false;
 			// The shield slam.
-			Fx.Broadcast("stomp", p.transform.position, 1.2f);
+			Fx.Broadcast(SlamFx, p.transform.position, 1f);
+			Fx.Broadcast(SlamSound, p.transform.position, 1f);
 			foreach (Character c in Areas.EnemiesNear(p, p.transform.position, SlamRange))
 				if (!c.IsBoss()) Areas.HitOne(p, c, new HitData.DamageTypes(), p.transform.position, 1f, Skills.SkillType.Blocking);
 		}

@@ -32,6 +32,19 @@ namespace LegendaryLoot.Classes
 
 		private static Timer Find(string id) => Timers.Find(t => t.Id == id);
 
+		/// <summary>Talents that store something (Reckoning's blocks): their icon shows the count above it.</summary>
+		private class Stack
+		{
+			public string Id, Stat;
+			public System.Func<int> Count;
+			public int Max;
+		}
+
+		private static readonly List<Stack> Stacks = new List<Stack>
+		{
+			new Stack { Id = "W-B3b", Stat = "Reckoning", Count = () => WarriorEffects.ReckoningStacks, Max = WarriorEffects.ReckoningMax },
+		};
+
 		public static bool IsReady(string id)
 		{
 			Timer t = Find(id);
@@ -61,6 +74,7 @@ namespace LegendaryLoot.Classes
 			public CanvasGroup Group;
 			public string Id;
 			public float Phase;
+			public TMPro.TextMeshProUGUI Count;
 		}
 
 		private static RectTransform _row;
@@ -99,6 +113,26 @@ namespace LegendaryLoot.Classes
 						s.Fill.sprite = icon;
 					}
 					Draw(s, t);
+				}
+			if (p != null && tree != null && ClassSystem.Enabled)
+				foreach (Stack st in Stacks)
+				{
+					if (PlayerStats.Get(p, st.Stat) <= 0f) continue;
+					TalentNode node = tree.Nodes.Find(x => x.Id == st.Id);
+					if (node == null) continue;
+					Slot s = SlotAt(n++, size, gap);
+					if (s.Id != st.Id)
+					{
+						s.Id = st.Id;
+						Sprite icon = TalentScreen.IconFor(node);
+						s.Back.sprite = icon;
+						s.Fill.sprite = icon;
+					}
+					int count = st.Count();
+					s.Fill.fillAmount = count > 0 ? 1f : 0f;       // lit while something is stored
+					s.Group.alpha = 1f;
+					s.Phase = 0f;
+					Label(s, size).text = count > 0 ? count.ToString() : "";
 				}
 			for (int i = n; i < Slots.Count; i++)
 				if (Slots[i].Go.activeSelf) Slots[i].Go.SetActive(false);
@@ -143,8 +177,34 @@ namespace LegendaryLoot.Classes
 			return img;
 		}
 
+		/// <summary>The small count above a stack icon (built the first time it's needed).</summary>
+		private static TMPro.TextMeshProUGUI Label(Slot s, float size)
+		{
+			if (s.Count == null)
+			{
+				var go = new GameObject("Count", typeof(RectTransform));
+				go.transform.SetParent(s.Go.transform, false);
+				var r = (RectTransform)go.transform;
+				r.anchorMin = new Vector2(0f, 1f);
+				r.anchorMax = new Vector2(1f, 1f);
+				r.pivot = new Vector2(0.5f, 0f);
+				TMPro.TMP_FontAsset font = TooltipFonts.Get(FontRole.Value);
+				s.Count = UiText.Add(go, font);
+				s.Count.alignment = TMPro.TextAlignmentOptions.Bottom;
+				s.Count.color = new Color(1f, 0.92f, 0.75f);
+				s.Count.raycastTarget = false;
+				s.Count.enableWordWrapping = false;
+			}
+			var rt = (RectTransform)s.Count.transform;
+			rt.sizeDelta = new Vector2(0f, size * 0.6f);
+			rt.anchoredPosition = new Vector2(0f, 1f);
+			s.Count.fontSize = size * 0.5f;
+			return s.Count;
+		}
+
 		private static void Draw(Slot s, Timer t)
 		{
+			if (s.Count != null) s.Count.text = "";
 			float now = Time.time;
 			s.Fill.fillAmount = now >= t.ReadyAt ? 1f : Mathf.Clamp01(1f - (t.ReadyAt - now) / t.Cooldown);
 

@@ -87,10 +87,12 @@ namespace LegendaryLoot.Powers
 			{
 				case "windfury":
 					color = new Color(0.6f, 1f, 0.9f); spark = new Color(0.9f, 1f, 0.97f); sound = "windfurysound.ogg"; break;
+				case "reckoning": // Warrior: stored blocks paid back (its sound plays as blocks are stored)
+					color = new Color(1f, 0.72f, 0.28f); spark = new Color(1f, 0.92f, 0.7f); sound = null; break;
 				default: // thrasher
 					color = new Color(0.3f, 0.6f, 1f); spark = new Color(0.75f, 0.9f, 1f); sound = "thrashersound.ogg"; break;
 			}
-			SoundLibrary.PlayAt(sound, pos);
+			if (sound != null) SoundLibrary.PlayAt(sound, pos);
 			Plugin.Debug($"Proc effect '{kind}', sound {sound}");
 			if (kind == "windfury") TornadoFx.Play(pos);
 

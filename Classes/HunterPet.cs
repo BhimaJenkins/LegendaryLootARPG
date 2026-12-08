@@ -342,6 +342,7 @@ namespace LegendaryLoot.Classes
 			}
 			Procreation breed = go.GetComponent<Procreation>();
 			if (breed != null) UnityEngine.Object.Destroy(breed);
+			Friendly(c);
 			CharacterDrop drop = go.GetComponent<CharacterDrop>();
 			if (drop != null) UnityEngine.Object.Destroy(drop); // a pet that falls drops nothing (no free meat or trophies)
 			if (!Mathf.Approximately(size, 1f)) c.m_nview.SetLocalScale(go.transform.localScale * size);
@@ -419,6 +420,29 @@ namespace LegendaryLoot.Classes
 				p.m_customData[RespawnKey + s.Suffix] = (Now + minutes * 60f).ToString("0", CultureInfo.InvariantCulture);
 				p.Message(MessageHud.MessageType.Center, $"Your {s.Def?.Name ?? "pet"} fell. It returns in {minutes:0} minutes.");
 				s.Pet = null;
+			}
+		}
+
+		// ---------- friendly on every client ----------
+
+		/// <summary>
+		/// Our pets and spirit wolves count as the players' side (like Keen Combat's own summons): area skills and powers
+		/// that spare players' allies (Keen Combat's unique skills...) spare them too, and they leave crops and builds alone.
+		/// </summary>
+		private static void Friendly(Character c)
+		{
+			c.m_faction = Character.Faction.Players;
+			if (c.GetComponent<MonsterAI>() is MonsterAI ai) ai.m_attackPlayerObjects = false;
+		}
+
+		/// <summary>Everyone's copy of someone's pet (the faction isn't saved on the creature, so each game sets it).</summary>
+		[HarmonyPatch(typeof(Character), nameof(Character.Awake))]
+		private static class Patch_FriendlyEverywhere
+		{
+			private static void Postfix(Character __instance)
+			{
+				if (__instance.IsPlayer() || __instance.m_nview == null || !__instance.m_nview.IsValid()) return;
+				if (__instance.m_nview.GetZDO().GetLong(OwnerKey) != 0L) Friendly(__instance);
 			}
 		}
 

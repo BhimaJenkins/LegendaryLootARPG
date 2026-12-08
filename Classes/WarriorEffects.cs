@@ -75,7 +75,7 @@ namespace LegendaryLoot.Classes
 		public const string CounterblowFx = "vfx_frostfoundry_transform";
 		public const string LastStandFx = "vfx_offering";         // on you, following you, in orange
 		private static readonly Color LastStandColor = new Color(1f, 0.55f, 0.15f);
-		public const string LastStandSound = "sfx_fader_bit_pre";
+		public const string LastStandSound = "sfx_fader_bite_pre";
 
 		/// <summary>Warlord: a shockwave rolls out in a cone in front of you, hitting everyone in it but the enemy you just hit.</summary>
 		private static void Shockwave(Player self, Character target, HitData hit, float share)

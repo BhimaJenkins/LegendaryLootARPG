@@ -83,7 +83,7 @@ classes:
     description: "Front-line fighter: big weapons or a shield wall."
     skills: { Swords: 10, Axes: 10, Clubs: 10, Polearms: 10, Blocking: 10 }
     stats: { IncreaseHealth: 15, IncreaseStamina: 15 }
-    resource: { name: Wrath, fills: "Hits you deal and hits you take; bigger hits give more.", empties: "Drains slowly after 5 s out of combat; the ability spends all of it." }
+    resource: { name: Wrath, fills: "Hits you deal (3 each, 6 for heavy attacks) and hits you take (bigger hits give more: 2 to 15).", empties: "Drains after 5 s out of combat; the ability spends all of it." }
     abilities:
       - { side: 0, name: "Blitz", text: "A large frontal cone swing (8 m, 120°, 250% weapon damage), then +30% attack speed for 10 s and 30% of your max health healed over 6 s.", built: false }
       - { side: 1, name: "Unbroken", text: "For 8 s you take 50% less damage, every block counts as a parry and enemies within 10 m attack you; it ends with a shield slam that staggers them.", built: false }

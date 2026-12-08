@@ -132,7 +132,7 @@ namespace LegendaryLoot.Classes
 				// Instinct: bow, crossbow, spear, knife, fist and axe hits (dual knives and dual axes use the same skills).
 				if (IsRanged(hit.m_skill) || hit.m_skill == Skills.SkillType.Spears || hit.m_skill == Skills.SkillType.Knives
 				    || hit.m_skill == Skills.SkillType.Unarmed || hit.m_skill == Skills.SkillType.Axes)
-					ClassAbility.Gain(ClassAbility.InstinctPerHit);
+					ClassAbility.Gain(ClassAbility.InstinctPerHit, "Hunter");
 				// Frenzied Slashes: claw-weapon hits (knives, axes, fists) stack attack speed.
 				float frenzy = Stat("FrenziedSlashes");
 				if (frenzy > 0f && (hit.m_skill == Skills.SkillType.Knives || hit.m_skill == Skills.SkillType.Axes || hit.m_skill == Skills.SkillType.Unarmed))

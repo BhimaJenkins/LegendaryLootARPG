@@ -2,6 +2,7 @@ using System;
 using System.Reflection;
 using HarmonyLib;
 using LegendaryLoot.Data;
+using LegendaryLoot.Effects;
 using LegendaryLoot.Powers;
 using UnityEngine;
 
@@ -21,11 +22,17 @@ namespace LegendaryLoot.Classes
 	/// your ability is Call of the Wild) your pets' hits, and never drains:
 	/// you can save it for when you need it (it's kept with the character, per class). Marksman ability: Hawkeye.
 	/// Tamer ability: Call of the Wild (your pets heal to full and hit harder, and spirit wolves join for a while).
+	/// Warrior: Wrath fills from hits dealt (heavy attacks more) and taken (bigger hits more) and drains after 5 s out of
+	/// combat. Abilities: Blitz (Weapon Master), Unbroken (Shieldwall).
 	/// </summary>
 	public static class ClassAbility
 	{
 		public const float Max = 100f;
 		public const float InstinctPerHit = 4f, InstinctPerDodge = 10f;
+		// Wrath (Warrior): fills from the hits you deal (heavy attacks twice as much) and the hits you take (bigger hits
+		// give more), and drains once you've been out of combat for a while.
+		public const float WrathPerHit = 3f, WrathPerHeavyHit = 6f, WrathTakenScale = 25f, WrathTakenMin = 2f, WrathTakenMax = 15f;
+		public const float WrathDrainDelay = 5f, WrathDrainPerSecond = 4f;
 		private const string SaveKey = "LLA.resource."; // + class id, in the character's saved data
 
 		public const float HawkeyeSeconds = 10f;
@@ -37,20 +44,35 @@ namespace LegendaryLoot.Classes
 		public const int CallWolves = 2;    // spirit wolves Call of the Wild summons
 
 		public static float Value { get; private set; }
-		private static float _lastGain = -100f;
+		private static float _lastGain = -100f, _nextDrainSave;
 		private static string _for; // the class the value belongs to
 
 		/// <summary>The resource's name for the current class, or null if the class has none (yet).</summary>
-		public static string ResourceName => Current() == "Hunter" ? "Instinct" : null;
+		public static string ResourceName
+		{
+			get
+			{
+				switch (Current())
+				{
+					case "Hunter": return "Instinct";
+					case "Warrior": return "Wrath";
+					default: return null;
+				}
+			}
+		}
 
 		/// <summary>The ability the current class has right now ("Hawkeye"), or null.</summary>
 		public static string AbilityName
 		{
 			get
 			{
-				if (Current() != "Hunter") return null;
 				int side = AbilitySide();
-				return side == 0 ? "Hawkeye" : side == 1 ? "Call of the Wild" : null;
+				switch (Current())
+				{
+					case "Hunter": return side == 0 ? "Hawkeye" : side == 1 ? "Call of the Wild" : null;
+					case "Warrior": return side == 0 ? "Blitz" : side == 1 ? "Unbroken" : null;
+					default: return null;
+				}
 			}
 		}
 
@@ -79,9 +101,17 @@ namespace LegendaryLoot.Classes
 			return a ? 0 : b ? 1 : -1;
 		}
 
+		/// <summary>Adds to the resource of the given class, if that's your current class.</summary>
+		public static void Gain(float amount, string classId)
+		{
+			if (Current() != classId) return;
+			Gain(amount);
+		}
+
 		public static void Gain(float amount)
 		{
 			if (!ClassSystem.Enabled || ResourceName == null || AbilityName == null) return;
+			if (Current() == "Warrior") amount *= 1f + PlayerStats.Get(Player.m_localPlayer, "WrathGain") / 100f;
 			if (Running) return; // no Instinct while the ability is running, so it can't chain back to back
 			Sync();
 			Value = Mathf.Min(Max, Value + amount);
@@ -119,7 +149,7 @@ namespace LegendaryLoot.Classes
 		{
 			private static void Postfix(Player __instance)
 			{
-				if (__instance == Player.m_localPlayer) Gain(InstinctPerDodge);
+				if (__instance == Player.m_localPlayer) Gain(InstinctPerDodge, "Hunter");
 			}
 		}
 
@@ -144,6 +174,13 @@ namespace LegendaryLoot.Classes
 		{
 			Sync();
 			if (ResourceName == null) { Swallowing = false; return; }
+
+			// Wrath drains once you've been out of combat (no hits dealt or taken) for a while.
+			if (Current() == "Warrior" && Value > 0f && !Running && !WarriorEffects.InCombat && Time.time - _lastGain > WrathDrainDelay)
+			{
+				Value = Mathf.Max(0f, Value - WrathDrainPerSecond * Time.deltaTime);
+				if (Time.time >= _nextDrainSave || Value <= 0f) { _nextDrainSave = Time.time + 2f; Save(); }
+			}
 
 			// Just became ready: the crow feathers gather in (the crow death burst, played backward) with its sound.
 			bool ready = Ready;

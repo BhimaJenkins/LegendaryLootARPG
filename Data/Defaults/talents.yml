@@ -95,7 +95,7 @@ trees:
       - { id: W-A3b2, ranks: ["+1% melee damage", "+2% melee damage", "+3% melee damage", "+4% melee damage", "+5% melee damage"], stats: { MeleeDamage: [1, 2, 3, 4, 5] } }
       - { id: W-AM3, name: "Battle Cry", ranks: ["Heavy attacks let out a roar: nearby enemies stagger and you deal +15% damage for 8 s (45 s cooldown)"], stats: { BattleCry: [15] } }
       - { id: W-A4a, name: "Relentless", ranks: ["+25% stamina regeneration in combat"], stats: { CombatStaminaRegen: [25] } }
-      - { id: W-A4a1, ranks: ["+8% Wrath Generation", "+16% Wrath Generation", "+24% Wrath Generation", "+32% Wrath Generation", "+40% Wrath Generation"] }
+      - { id: W-A4a1, ranks: ["+8% Wrath Generation", "+16% Wrath Generation", "+24% Wrath Generation", "+32% Wrath Generation", "+40% Wrath Generation"], stats: { WrathGain: [8, 16, 24, 32, 40] } }
       - { id: W-A4a2, ranks: ["+2.6% Critical Strike Damage", "+5.2% Critical Strike Damage", "+7.8% Critical Strike Damage", "+10.4% Critical Strike Damage", "+13% Critical Strike Damage"], stats: { CritDamage: [2.6, 5.2, 7.8, 10.4, 13] } }
       - { id: W-A4b, name: "Giant's Grip", ranks: ["Two-handed weapons get +50% block armor and +50% parry bonus (Krom: 52 block armor and 2x parry become 78 and 3x)"], stats: { TwoHandedBlock: [50] } }
       - { id: W-A4b1, ranks: ["+3 stamina", "+5 stamina", "+8 stamina", "+10 stamina", "+13 stamina"], stats: { IncreaseStamina: [3, 5, 8, 10, 13] } }

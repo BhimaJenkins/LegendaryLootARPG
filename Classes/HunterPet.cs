@@ -578,7 +578,7 @@ namespace LegendaryLoot.Classes
 				hit.m_damage.Modify(scale * (1f + pct / 100f));
 				Note(PetHits, __instance);
 				// Instinct from your pets' hits, only when your ability is the Survivalist's (Call of the Wild).
-				if (s != null && ClassAbility.AbilityName == "Call of the Wild") ClassAbility.Gain(ClassAbility.InstinctPerHit);
+				if (s != null && ClassAbility.AbilityName == "Call of the Wild") ClassAbility.Gain(ClassAbility.InstinctPerHit, "Hunter");
 
 				// Alpha: some of the pet's hits stagger (not bosses).
 				if (s != null && Stat("PetAlpha") > 0f && !__instance.IsBoss() && UnityEngine.Random.value * 100f < AlphaStaggerChance)

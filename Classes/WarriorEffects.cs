@@ -166,6 +166,8 @@ namespace LegendaryLoot.Classes
 				if (hit.GetAttacker() != self) return;
 				if (__instance.IsPlayer() || HunterPet.IsAnyPet(__instance) || _shockwave) return;
 				_lastCombat = Time.time;
+				// Wrath: every hit you land, heavy attacks twice as much.
+				ClassAbility.Gain(self.m_currentAttack != null && self.m_currentAttackIsSecondary ? ClassAbility.WrathPerHeavyHit : ClassAbility.WrathPerHit, "Warrior");
 
 				// Every hit of yours: Rampage, Executioner, Battle Cry, Counterblow.
 				float all = Buffs.Get("rampage") + Buffs.Get("battlecry");
@@ -417,6 +419,11 @@ namespace LegendaryLoot.Classes
 			{
 				if (!(__instance is Player p) || p != Player.m_localPlayer || hit == null || hit.GetAttacker() == p) return;
 				_lastCombat = Time.time;
+				// Wrath: hits you take, bigger ones giving more (a hit for a quarter of your health gives about 6).
+				float taken = hit.GetTotalDamage();
+				if (taken > 0f)
+					ClassAbility.Gain(Mathf.Clamp(ClassAbility.WrathTakenScale * taken / Mathf.Max(1f, p.GetMaxHealth()),
+						ClassAbility.WrathTakenMin, ClassAbility.WrathTakenMax), "Warrior");
 				float less = 0f;
 				if (ClassSystem.Enabled)
 				{

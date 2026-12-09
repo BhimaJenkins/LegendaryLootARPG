@@ -120,7 +120,7 @@ namespace LegendaryLoot.Classes
 
 		/// <summary>
 		/// The controller button opens the tree only while your own inventory grid has focus: the same button crafts x5 in
-		/// the crafting list and sells at a vendor, so those keep it. (Inventory groups: 0 container, 1 your inventory,
+		/// the crafting list, sells at a vendor and takes all from a chest or grave, so those keep it. (Inventory groups: 0 container, 1 your inventory,
 		/// 3 the recipe list.)
 		/// </summary>
 		private static bool PadCanOpen()
@@ -128,6 +128,7 @@ namespace LegendaryLoot.Classes
 			if (!ZInput.IsGamepadActive() || string.IsNullOrEmpty(Plugin.TalentPadButton.Value)) return false;
 			if (!InventoryGui.IsVisible() || StoreGui.IsVisible() || InventoryGui.instance == null) return false;
 			if (LegendaryLoot.Vendors.SellBox.IsOpen) return false; // at a vendor the button always sells
+			if (InventoryGui.instance.m_currentContainer != null) return false; // a chest, cart or grave: the button takes/stacks there
 			return InventoryGui.instance.m_activeGroup == 1;
 		}
 

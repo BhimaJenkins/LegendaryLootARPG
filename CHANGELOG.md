@@ -3,6 +3,10 @@
 (Numbering restarted at 0.0.1 after 0.9.9. The history before the restart is in OLD_CHANGELOG.md on GitHub:
 https://github.com/BhimaJenkins/LegendaryLootARPG/blob/main/OLD_CHANGELOG.md)
 
+## 0.0.78
+- With a chest, cart or your grave open, the controller's left stick no longer opens the talent tree (it takes all, as
+  in vanilla), the same as at vendors.
+
 ## 0.0.77
 - New setting `5 - Enemies / Difficulty`: Normal (unchanged), Hard, Very Hard or Hel. Harder settings make each
   extra-star roll more likely (+50%, or 2x on Hel), raise each biome's star cap by 1 (max 5), set a star floor

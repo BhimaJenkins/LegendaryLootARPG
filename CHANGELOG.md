@@ -3,6 +3,11 @@
 (Numbering restarted at 0.0.1 after 0.9.9. The history before the restart is in OLD_CHANGELOG.md on GitHub:
 https://github.com/BhimaJenkins/LegendaryLootARPG/blob/main/OLD_CHANGELOG.md)
 
+## 0.0.80
+- No more "character used for Ellipsis is not available" warnings in the log when talking to Haldor, Hildir or the
+  Bog Witch: long bounty descriptions are now cut to fit with "..." by the mod.
+- New mod icon.
+
 ## 0.0.79
 - Defend the Shrine: the shrine can't be damaged for its first 10 seconds, so you have time to find it and get ready.
 - Ambush springs the moment you step into its map circle (before, the circle vanished and nothing happened until you

@@ -9,7 +9,8 @@ the server and every client; the server's settings and data files are synced to 
 ## Now with Classes!
 
 The Warrior and the Hunter are here, with talent trees, class resources and abilities. Their trainers wait beside
-the spawn stones in every world. [More below](#classes).
+the spawn stones in every world. Like the rest of the mod, the whole class UI is built for controllers as well as
+mouse and keyboard. [More below](#classes).
 
 ![The Legendary Loot and ARPG game loop: get work from the vendors, venture forth, sell your spare gear, and craft magic gear of your own](https://raw.githubusercontent.com/BhimaJenkins/LegendaryLootARPG/main/assets/gameloop.jpg)
 
@@ -84,6 +85,11 @@ shows when the next ones appear.
 
 Pick a class at its trainer and level it up to 60. Each class has its own talent tree, resource and abilities. The
 Warrior and the Hunter are playable now; the Mage and the Rogue are coming soon.
+
+**Fully controller friendly.** Every class screen works with a controller as well as mouse and keyboard: the talent
+tree (left stick to move, A to add a point, X to remove one, Y to confirm, LB for the class info page, B to close),
+the trainer, pet choice, the Character Sheet and the XP bar. Abilities and talents fire from your normal attacks
+and blocks, with no extra keybinds.
 
 ![The class info pages: Warrior and Hunter, with the Mage and Rogue coming soon](https://raw.githubusercontent.com/BhimaJenkins/LegendaryLootARPG/main/assets/classes.jpg)
 

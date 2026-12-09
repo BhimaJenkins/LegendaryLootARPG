@@ -525,6 +525,7 @@ namespace LegendaryLoot.Bags
 				{
 					_grid.UpdateInventory(p.m_inventory, p, __instance.m_dragItem);
 					Layout(__instance);
+					HideHotkeys();
 					UpdateLabels(p.m_inventory);
 				}
 				catch (Exception ex) { _failed = true; _root.SetActive(false); Plugin.Log.LogWarning($"Equipment panel UI: {ex}"); }
@@ -541,8 +542,15 @@ namespace LegendaryLoot.Bags
 			rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
 			rt.pivot = new Vector2(0f, 1f);
 
-			// Same background as the bag.
-			Image bg = player.GetComponent<Image>();
+			// Same background as the bag: its biggest picture (the wooden panel).
+			Image bg = null;
+			float best = 0f;
+			foreach (Image im in player.GetComponentsInChildren<Image>(true))
+			{
+				if (im.sprite == null || im.transform.IsChildOf(gui.m_playerGrid.transform)) continue;
+				Rect r = im.rectTransform.rect;
+				if (r.width * r.height > best) { best = r.width * r.height; bg = im; }
+			}
 			var img = _root.AddComponent<Image>();
 			if (bg != null)
 			{
@@ -597,29 +605,34 @@ namespace LegendaryLoot.Bags
 			_sized = false;
 		}
 
-		/// <summary>To the right of the bag's armor and weight tabs, top-aligned with the bag.</summary>
+		/// <summary>To the right of the bag's armor and weight tabs, top-aligned with the bag; the slots fill the box.</summary>
 		private static void Layout(InventoryGui gui)
 		{
 			var rt = (RectTransform)_root.transform;
 			const float pad = 12f;
+			float scale = Mathf.Max(0.0001f, rt.lossyScale.x);
 			if (!_sized && _grid.m_width > 0)
 			{
-				Vector2 size = _grid.GetWidgetSize();
 				_gridRt.anchorMin = _gridRt.anchorMax = new Vector2(0f, 1f);
 				_gridRt.pivot = new Vector2(0f, 1f);
-				_gridRt.sizeDelta = size;
-				_gridRt.anchoredPosition = new Vector2(pad, -pad);
-				if (_grid.m_gridRoot != null && _grid.m_gridRoot != _gridRt)
-				{
-					_grid.m_gridRoot.anchorMin = _grid.m_gridRoot.anchorMax = new Vector2(0f, 1f);
-					_grid.m_gridRoot.pivot = new Vector2(0f, 1f);
-					_grid.m_gridRoot.anchoredPosition = Vector2.zero;
-					_grid.m_gridRoot.sizeDelta = size;
-				}
-				rt.sizeDelta = size + new Vector2(pad * 2f, pad * 2f);
+				_gridRt.sizeDelta = _grid.GetWidgetSize();
 				_sized = true;
 			}
+
+			// Where the slots really are (the grid lays them out from its own centre), in world space.
 			var corners = new Vector3[4];
+			float minX = float.MaxValue, maxX = float.MinValue, minY = float.MaxValue, maxY = float.MinValue;
+			foreach (InventoryElement el in _grid.m_elements)
+			{
+				if (el == null) continue;
+				((RectTransform)el.transform).GetWorldCorners(corners);
+				minX = Mathf.Min(minX, corners[0].x); maxX = Mathf.Max(maxX, corners[2].x);
+				minY = Mathf.Min(minY, corners[0].y); maxY = Mathf.Max(maxY, corners[2].y);
+			}
+			if (minX > maxX) return;
+			rt.sizeDelta = new Vector2((maxX - minX) / scale + pad * 2f, (maxY - minY) / scale + pad * 2f);
+
+			// The box: right of the tabs, top-aligned with the bag.
 			gui.m_player.GetWorldCorners(corners);
 			float top = corners[1].y, right = corners[2].x;
 			RectTransform tab = gui.m_armor != null ? gui.m_armor.transform.parent as RectTransform : null;
@@ -628,8 +641,24 @@ namespace LegendaryLoot.Bags
 				tab.GetWorldCorners(corners);
 				right = Mathf.Max(right, corners[2].x);
 			}
-			Vector3 at = new Vector3(right + 10f * gui.m_player.lossyScale.x, top, rt.position.z);
+			Vector3 at = new Vector3(right + 10f * scale, top, rt.position.z);
 			if ((rt.position - at).sqrMagnitude > 0.01f) rt.position = at;
+
+			// Move the slots into the box.
+			Vector3 want = new Vector3(at.x + pad * scale, at.y - pad * scale, 0f);
+			Vector3 delta = new Vector3(want.x - minX, want.y - maxY, 0f);
+			if (delta.sqrMagnitude > 0.25f) _gridRt.position += delta;
+		}
+
+		/// <summary>The panel's top row isn't the hotbar: hide the 1-4 key numbers vanilla puts on it.</summary>
+		private static void HideHotkeys()
+		{
+			foreach (InventoryElement el in _grid.m_elements)
+			{
+				if (el == null) continue;
+				foreach (TMP_Text t in el.GetComponentsInChildren<TMP_Text>(true))
+					if (t != el.m_amount && t != el.m_quality && t.name != "LLA_Label" && t.gameObject.activeSelf) t.gameObject.SetActive(false);
+			}
 		}
 
 		private static void UpdateLabels(Inventory inv)

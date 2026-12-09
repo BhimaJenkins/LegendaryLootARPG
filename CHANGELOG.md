@@ -3,6 +3,13 @@
 (Numbering restarted at 0.0.1 after 0.9.9. The history before the restart is in OLD_CHANGELOG.md on GitHub:
 https://github.com/BhimaJenkins/LegendaryLootARPG/blob/main/OLD_CHANGELOG.md)
 
+## 0.0.79
+- Defend the Shrine: the shrine can't be damaged for its first 10 seconds, so you have time to find it and get ready.
+- Ambush springs the moment you step into its map circle (before, the circle vanished and nothing happened until you
+  stumbled onto the exact spot). The reward chest appears where you fought.
+- Reward chest pings no longer vanish right after appearing for the player whose game ran the event.
+- An event too close to a base now says so when it fades, instead of its circle just disappearing.
+
 ## 0.0.78
 - With a chest, cart or your grave open, the controller's left stick no longer opens the talent tree (it takes all, as
   in vanilla), the same as at vendors.

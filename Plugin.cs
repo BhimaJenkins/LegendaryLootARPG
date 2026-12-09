@@ -53,6 +53,9 @@ namespace LegendaryLoot
 		public static ConfigEntry<float> HealthPerExtraPlayer;
 		public static ConfigEntry<float> ExtraPlayerRange;
 		public static ConfigEntry<bool> ClassesEnabled;
+		public static ConfigEntry<bool> InventoryEnabled, RowPerBoss;
+		public static ConfigEntry<int> ExtraRows;
+		public static ConfigEntry<float> StackMultiplier, ItemWeight;
 		public static ConfigEntry<float> XpMultiplier;
 		public static ConfigEntry<int> LevelCap;
 		public static ConfigEntry<float> GroupXpRange;
@@ -193,6 +196,23 @@ namespace LegendaryLoot
 			XpBarOpacity = config("6 - Classes", "XP bar opacity", 0.8f,
 				new ConfigDescription("How solid the XP bar is, text included. 1 = fully solid.", new AcceptableValueRange<float>(0.2f, 1f)),
 				synced: false);
+
+			InventoryEnabled = config("7 - Inventory", "Enabled", true,
+				"Turns on the inventory features below: extra inventory rows, bigger stacks and lighter items. Off = vanilla.");
+			RowPerBoss = config("7 - Inventory", "Row per boss", true,
+				"One more inventory row for each boss defeated in the world (up to the game's maximum of 9 rows).");
+			ExtraRows = config("7 - Inventory", "Extra rows", 0,
+				new ConfigDescription("Inventory rows added on top, without killing bosses (up to the game's maximum of 9 rows). " +
+				                      "Lowering rows moves items from the removed rows into free slots; anything that doesn't fit drops at your feet.",
+				                      new AcceptableValueRange<int>(0, 5)));
+			StackMultiplier = config("7 - Inventory", "Stack size multiplier", 1f,
+				new ConfigDescription("Multiplies how many of an item fit in one stack (only items that already stack). 1 = vanilla, 5 = five times as many.",
+				                      new AcceptableValueRange<float>(1f, 5f)));
+			ItemWeight = config("7 - Inventory", "Item weight", 1f,
+				new ConfigDescription("Multiplies every item's weight. 1 = vanilla, 0.1 = a tenth.", new AcceptableValueRange<float>(0.1f, 1f)));
+			InventoryEnabled.SettingChanged += (_, __) => Bags.InventoryTweaks.ApplyItems();
+			StackMultiplier.SettingChanged += (_, __) => Bags.InventoryTweaks.ApplyItems();
+			ItemWeight.SettingChanged += (_, __) => Bags.InventoryTweaks.ApplyItems();
 
 			DataStore.Init(this);
 			SoundLibrary.Load(this, DropSound.File, DropSound.UniqueFile, Powers.RavenSound.File, "thrashersound.ogg", "windfurysound.ogg", "throatcuttersound.ogg", "mistcloaksound.ogg", Classes.RainOfArrows.Sound, Classes.ClassAbility.ReadySound, Classes.WarriorEffects.RallySound, Classes.WarriorEffects.ReckoningSound);

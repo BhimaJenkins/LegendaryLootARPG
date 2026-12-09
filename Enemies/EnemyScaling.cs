@@ -88,8 +88,24 @@ namespace LegendaryLoot.Enemies
 			int step = DataStore.Loot.BiomeStep(biome);
 			string name = step >= 0 ? DataStore.Loot.BiomeAt(step) : biome;
 			foreach (KeyValuePair<string, int> kv in Data.BiomeCaps)
-				if (string.Equals(kv.Key, name, StringComparison.OrdinalIgnoreCase)) return Mathf.Min(cap, kv.Value);
+				if (string.Equals(kv.Key, name, StringComparison.OrdinalIgnoreCase)) return Mathf.Min(cap, kv.Value + Difficulty.CapBonus);
 			return cap;
+		}
+
+		/// <summary>The "5 - Enemies / Difficulty" setting: how star rolls and unique enemies scale.</summary>
+		internal static class Difficulty
+		{
+			private static EnemyDifficulty Level => Plugin.Difficulty != null ? Plugin.Difficulty.Value : EnemyDifficulty.Normal;
+			/// <summary>Multiplies the chance of each extra-star roll.</summary>
+			public static float ChanceMultiplier => Level == EnemyDifficulty.Hel ? 2f : Level == EnemyDifficulty.Normal ? 1f : 1.5f;
+			/// <summary>Every creature has at least this many stars.</summary>
+			public static int MinStars => Level == EnemyDifficulty.Hel ? 2 : Level == EnemyDifficulty.VeryHard ? 1 : 0;
+			/// <summary>Added to each biome's star cap (never past maxStars).</summary>
+			public static int CapBonus => Level == EnemyDifficulty.Normal ? 0 : 1;
+			/// <summary>How many more unique enemies: 1x, 1.5x, 2x, 3x.</summary>
+			public static float UniqueRate => Level == EnemyDifficulty.Hel ? 3f : Level == EnemyDifficulty.VeryHard ? 2f : Level == EnemyDifficulty.Hard ? 1.5f : 1f;
+			/// <summary>The chance of each extra-star roll (0-1), with bosses defeated and difficulty.</summary>
+			public static float StarChance() => Mathf.Clamp01((Data.StarChance + Data.StarChancePerBoss * BossesDefeated()) / 100f * ChanceMultiplier);
 		}
 
 		private static void Roll(Character c, ZDO zdo)
@@ -108,8 +124,8 @@ namespace LegendaryLoot.Enemies
 			else
 			{
 				int cap = Cap(c.transform.position);
-				float chance = (Data.StarChance + Data.StarChancePerBoss * BossesDefeated()) / 100f;
-				stars = 0;
+				float chance = Difficulty.StarChance();
+				stars = Mathf.Min(Difficulty.MinStars, cap);
 				while (stars < cap && Random.value < chance) stars++;
 				int fixedStars = zdo.GetInt(Events.Hunted.KeyStars);
 				if (fixedStars > 0) stars = Mathf.Clamp(fixedStars - 1, 0, 5);   // a Hunted creature with set stars

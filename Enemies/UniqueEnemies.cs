@@ -38,9 +38,10 @@ namespace LegendaryLoot.Enemies
 		public static void Roll(Character c, ZDO zdo)
 		{
 			Vector3 pos = c.transform.position;
-			int cap = Mathf.Max(S.MinStars, Data.UseBiomeCaps ? EnemyScaling.Cap(pos) : Data.MaxStars);
-			float chance = (Data.StarChance + Data.StarChancePerBoss * EnemyScaling.BossesDefeated()) / 100f;
-			int stars = S.MinStars;
+			int min = Mathf.Max(S.MinStars, EnemyScaling.Difficulty.MinStars);
+			int cap = Mathf.Max(min, Data.UseBiomeCaps ? EnemyScaling.Cap(pos) : Data.MaxStars);
+			float chance = EnemyScaling.Difficulty.StarChance();
+			int stars = min;
 			while (stars < cap && Random.value < chance) stars++;
 
 			int step = EnemyScaling.BiomeStepAt(pos);
@@ -366,7 +367,8 @@ namespace LegendaryLoot.Enemies
 			p == null || p.IsDead() || p.InInterior() || p.IsTeleporting() || p.InBed()
 			|| EffectArea.IsPointInsideArea(p.transform.position, EffectArea.Type.PlayerBase, 0f) != null;
 
-		private static float NewTimer() => Random.Range(Mathf.Max(0.1f, S.MinMinutes), Mathf.Max(S.MinMinutes, S.MaxMinutes)) * 60f;
+		private static float NewTimer() => Random.Range(Mathf.Max(0.1f, S.MinMinutes), Mathf.Max(S.MinMinutes, S.MaxMinutes)) * 60f
+			/ EnemyScaling.Difficulty.UniqueRate;
 
 		[HarmonyPatch(typeof(Player), nameof(Player.Update))]
 		private static class Patch_Timer
@@ -500,7 +502,9 @@ namespace LegendaryLoot.Enemies
 			});
 			int seed = (WorldGenerator.instance != null ? WorldGenerator.instance.GetSeed() : 0) ^ (zone.x * 73856093) ^ (zone.y * 19349663);
 			var rng = new System.Random(seed);
-			int want = Math.Min(list.Count, rng.Next(Mathf.Max(0, S.DungeonMin), Mathf.Max(S.DungeonMin, S.DungeonMax) + 1));
+			float rate = EnemyScaling.Difficulty.UniqueRate;
+			int dMin = Mathf.RoundToInt(Mathf.Max(0, S.DungeonMin) * rate), dMax = Mathf.Max(dMin, Mathf.RoundToInt(S.DungeonMax * rate));
+			int want = Math.Min(list.Count, rng.Next(dMin, dMax + 1));
 			for (int i = list.Count - 1; i > 0; i--)
 			{
 				int j = rng.Next(i + 1);

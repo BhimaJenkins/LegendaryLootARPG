@@ -60,6 +60,14 @@ Enemies drop weapons, armor and trinkets with random affixes in six tiers:
 - **Bosses** get a boss affix plus one affix per star, a little more health and damage per star, and their health in
   numbers on the boss bar.
 - More health for each extra player nearby (config).
+- **Difficulty** (`5 - Enemies / Difficulty`): Normal, Hard, Very Hard or Hel.
+
+  | Difficulty | Extra-star rolls | Fewest stars | Biome star caps | Unique enemies |
+  | --- | --- | --- | --- | --- |
+  | Normal | 20% each (+2% per boss) | 0 | Meadows 2, Black Forest 3, Swamp 4, then 5 | 1x |
+  | Hard | 50% more likely | 0 | +1 (max 5) | 1.5x |
+  | Very Hard | 50% more likely | 1 | +1 (max 5) | 2x |
+  | Hel | twice as likely | 2 | +1 (max 5) | 3x |
 
 ## Night
 

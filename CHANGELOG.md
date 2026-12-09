@@ -32,6 +32,10 @@ https://github.com/BhimaJenkins/LegendaryLootARPG/blob/main/OLD_CHANGELOG.md)
   abilities.
 - The Character Sheet has Class and Talents sections and keeps its scroll position.
 - New sounds and icons for Rally and Reckoning; updated talent icons.
+- New setting `5 - Enemies / Difficulty`: Normal (unchanged), Hard, Very Hard or Hel. Harder settings make each
+  extra-star roll more likely (+50%, or 2x on Hel), raise each biome's star cap by 1 (max 5), set a star floor
+  (1 on Very Hard, 2 on Hel) and bring more unique enemies (1.5x, 2x, 3x: sooner in the overworld, more per
+  dungeon). Bosses, bounty targets and Hunted packs with set stars are unchanged.
 - Fixes: Shieldwall armor and block talents now apply; Blitz no longer adds a vanilla hit; Keen Combat skill hits no
   longer hurt your pets.
 

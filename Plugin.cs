@@ -37,6 +37,7 @@ namespace LegendaryLoot
 		public static ConfigEntry<float> UniqueDropRate;
 		public static ConfigEntry<bool> NextBiomeDrops;
 		public static ConfigEntry<float> EnemyCount;
+		public static ConfigEntry<EnemyDifficulty> Difficulty;
 		public static ConfigEntry<float> WeaponShare;
 		public static ConfigEntry<float> PersonalLootMinutes;
 		public static ConfigEntry<float> BossLootRange;
@@ -136,6 +137,12 @@ namespace LegendaryLoot
 			BossHealthNumbers = config("3 - Visuals", "Boss health numbers", true,
 				"Show the boss's health as numbers (current / max) on the boss health bar.", synced: false);
 
+			Difficulty = config("5 - Enemies", "Difficulty", EnemyDifficulty.Normal,
+				new ConfigDescription("How tough creatures roll. Normal: the usual stars and unique enemies. " +
+				                      "Hard: each extra-star roll is 50% more likely, each biome's star cap is 1 higher (max 5), and 1.5x as many unique enemies. " +
+				                      "Very Hard: as Hard, but every creature has at least 1 star, and 2x as many unique enemies. " +
+				                      "Hel: every creature has at least 2 stars, each extra-star roll is twice as likely, biome caps +1, and 3x as many unique enemies. " +
+				                      "Bosses, bounty targets and Hunted packs with set stars are unchanged."));
 			EnemyCount = config("5 - Enemies", "Enemy count", 1f,
 				new ConfigDescription("Multiplies how many creatures spawn, 1x (normal) to 3x: overworld spawns, raids, nests, camps, dungeons, Horde waves and Hunted packs. Bosses, Apex Predators and the other events are never multiplied.",
 					new AcceptableValueRange<float>(1f, 3f)));
@@ -232,6 +239,14 @@ namespace LegendaryLoot
 		{
 			if (DebugLogging != null && DebugLogging.Value) Log.LogInfo(message);
 		}
+	}
+
+	public enum EnemyDifficulty
+	{
+		Normal,
+		Hard,
+		[System.ComponentModel.Description("Very Hard")] VeryHard,
+		Hel,
 	}
 
 	public enum UniqueChancePreset

@@ -149,7 +149,7 @@ namespace LegendaryLoot
 			t.fontSize = size;
 			t.color = color;
 			t.enableWordWrapping = false;
-			t.overflowMode = TextOverflowModes.Ellipsis;
+			t.overflowMode = TextOverflowModes.Truncate;   // the font has no ellipsis glyph
 			t.raycastTarget = false;
 			return t;
 		}

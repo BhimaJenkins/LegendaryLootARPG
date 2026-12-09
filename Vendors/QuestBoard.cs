@@ -1356,11 +1356,11 @@ namespace LegendaryLoot.Vendors
 					TMP_Text text = price != null ? price.GetComponent<TMP_Text>() : null;
 					if (text != null)
 					{
-						text.text = r.Description;
 						text.color = new Color(0.85f, 0.82f, 0.75f);
 						text.fontStyle = FontStyles.Italic;
 						text.enableWordWrapping = false;
-						text.overflowMode = TextOverflowModes.Ellipsis;
+						text.overflowMode = TextOverflowModes.Truncate;   // Valheim's font has no ellipsis glyph (Ellipsis mode logs a warning)
+						text.text = r.Description;
 					}
 					Transform icon = row.transform.Find("icon");
 					foreach (Image img in row.GetComponentsInChildren<Image>(true))
@@ -1380,6 +1380,7 @@ namespace LegendaryLoot.Vendors
 					RectTransform rowRt = (RectTransform)row.transform;
 					foreach (TMP_Text tt in new[] { nameT != null ? nameT.GetComponent<TMP_Text>() : null, text })
 						if (tt != null && icon != null) Stretch(tt, left, rowRt);
+					if (text != null) TextFit.Dots(text, r.Description);   // after its width is final
 				}
 			}
 		}
@@ -1400,6 +1401,26 @@ namespace LegendaryLoot.Vendors
 			rt.sizeDelta = new Vector2(width, h);
 			rt.localPosition = new Vector3(l, y, rt.localPosition.z);
 			t.alignment = TextAlignmentOptions.MidlineLeft;
+		}
+	}
+	/// <summary>Cuts a one-line text to fit with "..." (Valheim's font has no ellipsis glyph for TMP's Ellipsis mode).</summary>
+	internal static class TextFit
+	{
+		public static void Dots(TMP_Text text, string full)
+		{
+			text.text = full ?? "";
+			if (string.IsNullOrEmpty(full) || text.rectTransform.rect.width <= 0f) return;
+			text.ForceMeshUpdate();
+			if (!text.isTextTruncated) return;
+			int lo = 0, hi = full.Length;
+			while (lo < hi)   // the longest start that fits with "..."
+			{
+				int mid = (lo + hi + 1) / 2;
+				text.text = full.Substring(0, mid).TrimEnd() + "...";
+				text.ForceMeshUpdate();
+				if (text.isTextTruncated) hi = mid - 1; else lo = mid;
+			}
+			text.text = full.Substring(0, lo).TrimEnd() + "...";
 		}
 	}
 }

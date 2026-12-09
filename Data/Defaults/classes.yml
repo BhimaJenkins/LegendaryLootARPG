@@ -99,6 +99,7 @@ classes:
       talk: ["Keep your guard up!", "Strike first, strike hard.", "A good axe never lies."]
   - id: Mage
     name: Mage
+    available: false
     description: "Spellcaster: elemental staffs or blood magic and summons."
     skills: { ElementalMagic: 10, BloodMagic: 10 }
     stats: { IncreaseEitr: 25, ModifyEitrRegen: 20 }
@@ -136,6 +137,7 @@ classes:
       talk: ["The wind tells you where the deer went.", "Never waste an arrow.", "Your beast knows more than you think."]
   - id: Rogue
     name: Rogue
+    available: false
     description: "Fast and daring: knives, crits, sneak attacks, or a swashbuckling duelist."
     skills: { Knives: 10, Swords: 10, Axes: 10, Sneak: 10 }
     stats: { IncreaseStamina: 15, ModifyMovementSpeed: 5 }

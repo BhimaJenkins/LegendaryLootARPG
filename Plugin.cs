@@ -145,8 +145,8 @@ namespace LegendaryLoot
 			ExtraPlayerRange = config("5 - Enemies", "Extra player range", 50f,
 				new ConfigDescription("Players within this many metres of a creature count for its extra health.", new AcceptableValueRange<float>(10f, 200f)));
 
-			ClassesEnabled = config("6 - Classes", "Enabled", false,
-				"Turns the class system on: classes, XP, levels and class bonuses. Off by default while it's being built and tested. " +
+			ClassesEnabled = config("6 - Classes", "Enabled", true,
+				"Turns the class system on: classes, XP, levels, talents and the class trainers by the spawn stones. " +
 				"Your class, level and XP are kept when it's off.");
 			XpMultiplier = config("6 - Classes", "XP multiplier", 1f,
 				new ConfigDescription("Multiplies all class XP. 1 = normal.", new AcceptableValueRange<float>(0.1f, 5f)));

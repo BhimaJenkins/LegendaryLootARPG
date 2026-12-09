@@ -17,7 +17,7 @@ namespace LegendaryLoot.Classes
 	public static class Trainers
 	{
 		public const string Prefix = "LLA_Trainer_";
-		private static readonly Dictionary<string, GameObject> Prefabs = new Dictionary<string, GameObject>(StringComparer.OrdinalIgnoreCase);
+		internal static readonly Dictionary<string, GameObject> Prefabs = new Dictionary<string, GameObject>(StringComparer.OrdinalIgnoreCase);
 		private static GameObject _holder;
 		private static bool _built;
 

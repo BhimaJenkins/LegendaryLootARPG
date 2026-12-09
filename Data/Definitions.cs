@@ -683,6 +683,8 @@ namespace LegendaryLoot.Data
 		public string Id = "";
 		public string Name = "";
 		public string Description = "";
+		/// <summary>False hides the class everywhere (no trainer, can't be picked) while it's still being made.</summary>
+		public bool Available = true;
 		/// <summary>Skill levels added on top of the real skill (like +skill gear: can go past 100).</summary>
 		public Dictionary<string, float> Skills = new Dictionary<string, float>();
 		/// <summary>Stats, by affix ID: IncreaseHealth, IncreaseStamina, IncreaseEitr, ModifyEitrRegen, ModifyMovementSpeed...</summary>

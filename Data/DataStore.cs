@@ -218,6 +218,7 @@ namespace LegendaryLoot.Data
 						break;
 					case "classes.yml":
 						Classes = Yaml.Deserialize<ClassFile>(text) ?? new ClassFile();
+						Classes.Classes.RemoveAll(c => c == null || !c.Available);   // not-yet-finished classes stay hidden
 						break;
 					case "events.yml":
 						Events = Yaml.Deserialize<EventFile>(text) ?? new EventFile();

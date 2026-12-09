@@ -41,6 +41,7 @@ namespace LegendaryLoot.Classes
 				if (!Build(gui)) { _failed = true; return; }
 			}
 			if (!_root.activeSelf) _root.SetActive(true);
+			Place(gui);   // the bag can grow (more rows) and move the weight tab
 
 			ClassDef c = ClassSystem.Current;
 			if (_iconFor != c.Id)
@@ -133,6 +134,22 @@ namespace LegendaryLoot.Classes
 			}
 		}
 
+		/// <summary>
+		/// Just under the weight tab, a fixed step down (the armor tab's height plus a small gap), lined up with the
+		/// armor tab. The step doesn't use the armor-to-weight distance, which grows with extra inventory rows.
+		/// </summary>
+		private static void Place(InventoryGui gui)
+		{
+			var armor = gui.m_armor != null ? gui.m_armor.transform.parent as RectTransform : null;
+			var weight = gui.m_weight != null ? gui.m_weight.transform.parent as RectTransform : null;
+			if (_root == null || armor == null) return;
+			var rt = (RectTransform)_root.transform;
+			RectTransform above = weight != null ? weight : armor;
+			float step = armor.rect.height * 1.25f * armor.lossyScale.y;
+			Vector3 at = new Vector3(armor.position.x, above.position.y - step, rt.position.z);
+			if ((rt.position - at).sqrMagnitude > 0.01f) rt.position = at;
+		}
+
 		private static bool Build(InventoryGui gui)
 		{
 			if (gui.m_armor == null) return false;
@@ -152,14 +169,7 @@ namespace LegendaryLoot.Classes
 			// armor and weight tabs do, instead of sitting on top of it.
 			rt.SetSiblingIndex(armor.GetSiblingIndex() + 1);
 
-			// Under the weight readout (armor, weight, talents down the side of the inventory), one weight-to-armor
-			// spacing further down. Worked out in world space, so the readouts' anchors don't matter.
-			var weight = gui.m_weight != null ? gui.m_weight.transform.parent as RectTransform : null;
-			Vector3 down = weight != null && weight.position.y < armor.position.y
-				? weight.position - armor.position
-				: new Vector3(0f, -armor.rect.height * 1.6f * armor.lossyScale.y, 0f);
-			rt.position = (weight != null && weight.position.y < armor.position.y ? weight.position : armor.position) + down;
-			rt.position = new Vector3(armor.position.x, rt.position.y, rt.position.z); // a copy of the armor tab: line up with it
+			Place(gui);
 
 			// The copy's number becomes your unspent points; its icon becomes your class's icon.
 			_points = null;

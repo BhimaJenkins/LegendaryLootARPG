@@ -88,8 +88,8 @@ Warrior and the Hunter are playable now; the Mage and the Rogue are coming soon.
 
 **Fully controller friendly.** Every class screen works with a controller as well as mouse and keyboard: the talent
 tree (left stick to move, A to add a point, X to remove one, Y to confirm, LB for the class info page, B to close),
-the trainer, pet choice, the Character Sheet and the XP bar. Abilities and talents fire from your normal attacks
-and blocks, with no extra keybinds.
+the trainer, pet choice, the Character Sheet and the XP bar. Your class ability is one button (RT on a controller),
+and talents trigger from your normal attacks and blocks.
 
 ![The class info pages: Warrior and Hunter, with the Mage and Rogue coming soon](https://raw.githubusercontent.com/BhimaJenkins/LegendaryLootARPG/main/assets/classes.jpg)
 

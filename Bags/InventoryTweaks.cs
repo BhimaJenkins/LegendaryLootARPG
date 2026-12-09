@@ -88,7 +88,8 @@ namespace LegendaryLoot.Bags
 				_next = Time.time + 2f;
 				Inventory inv = __instance.GetInventory();
 				if (inv == null || __instance.IsDead()) return;
-				if (!__instance.HaveUniqueKey(Player.InventoryRowsKey)) return;   // not spawned in yet: vanilla sets it on spawn
+				// Not spawned in yet: vanilla saves the row count on spawn. (HaveUniqueKey checks a different list.)
+				if (!__instance.TryGetUniqueKeyValue(Player.InventoryRowsKey, out string _)) return;
 				int want = Rows(VanillaRows(__instance));
 				if (want == inv.GetHeight()) return;
 				try { Resize(__instance, want); }

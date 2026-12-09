@@ -15,8 +15,8 @@ https://github.com/BhimaJenkins/LegendaryLootARPG/blob/main/OLD_CHANGELOG.md)
     0/25/60/15 (up to 3 stars), Hel 0/0/20/80. The odds are in enemies.yml (bosses.starOdds).
 - Hunter: **Lone Wolf**, for players who'd rather hunt without a pet. A Marksman Hunter can stable their pets at the
   Hunter trainer (free, switch back any time). Lone Wolf replaces Hunter's Bond: per boss beaten, 2% less damage
-  taken and +2% movement speed (14% each after seven bosses), and each kill regenerates 5% health and 20% stamina
-  over 5 seconds (stacks 3 times). No extra damage. It shows on the class info page and Character Sheet; its icon
+  taken and +2% movement speed (14% each after seven bosses), and each kill regenerates health and stamina over
+  5 seconds, growing with bosses beaten up to 10% health and 20% stamina after the last boss (stacks 3 times). No extra damage. It shows on the class info page and Character Sheet; its icon
   is textures/talents/H-LW.png (the Hunter crest until one is added).
 
 ## 0.0.76

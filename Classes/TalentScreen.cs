@@ -467,6 +467,15 @@ namespace LegendaryLoot.Classes
 		/// </summary>
 		internal static Sprite IconFor(TalentNode n)
 		{
+			if (n.Id == "H-LW")   // Lone Wolf: its own icon, else the Hunter's crest
+			{
+				if (!Icons.TryGetValue(n.Id, out Sprite lw))
+				{
+					lw = Weather(LegendaryLoot.Weathering.LoadOverride(System.IO.Path.Combine("talents", n.Id + ".png"), 0, quiet: true), n.Id);
+					Icons[n.Id] = lw;
+				}
+				if (lw != null) return lw;
+			}
 			string key = n.Kind == TalentKind.Root ? n.Prefix + "-R"
 				: n.Kind == TalentKind.ClassBonus ? $"{n.Prefix}-{(n.Side == 1 ? 'B' : 'A')}"
 				: n.Kind == TalentKind.Major ? n.Id : null;

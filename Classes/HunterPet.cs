@@ -86,6 +86,29 @@ namespace LegendaryLoot.Classes
 		/// <summary>True when the local player is a Hunter with the class system on.</summary>
 		private static bool IsHunter() => ClassSystem.Enabled && ClassSystem.Current != null && ClassSystem.Current.Id == "Hunter";
 
+		private const string StableKey = "LLA.pet.stabled";     // on the player: pets stabled (Lone Wolf)
+
+		/// <summary>A Marksman Hunter may stable their pets at the trainer (Lone Wolf).</summary>
+		public static bool CanStable => IsHunter() && ClassAbility.AbilitySide() == 0;
+
+		/// <summary>Pets stabled: no pets, Lone Wolf instead of Hunter's Bond. Only while specialized in Marksman.</summary>
+		public static bool Stabled
+		{
+			get
+			{
+				Player p = Player.m_localPlayer;
+				return CanStable && p != null && p.m_customData.ContainsKey(StableKey);
+			}
+		}
+
+		public static void SetStabled(bool on)
+		{
+			Player p = Player.m_localPlayer;
+			if (p == null) return;
+			if (on) p.m_customData[StableKey] = "1";
+			else p.m_customData.Remove(StableKey);
+		}
+
 		/// <summary>Two of a Kind: the second pet slot is open.</summary>
 		public static bool SecondUnlocked => IsHunter() && Stat("PetSecond") > 0f;
 
@@ -245,7 +268,7 @@ namespace LegendaryLoot.Classes
 		private static void Tick(Player p, Slot s)
 		{
 			if (s.Pet != null && s.Pet.IsDead()) s.Pet = null;
-			bool wanted = IsHunter() && (s.Index == 0 || SecondUnlocked);
+			bool wanted = IsHunter() && !Stabled && (s.Index == 0 || SecondUnlocked);
 			if (!wanted || p.IsDead() || ZNetScene.instance == null)
 			{
 				if (s.Pet != null && !wanted) Despawn(s);

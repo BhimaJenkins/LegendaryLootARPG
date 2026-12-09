@@ -12,7 +12,7 @@ trees:
   Hunter:
     sides: ["Marksman", "Tamer & Survivalist"]
     nodes:
-      - { id: H-R, name: "Hunter's Bond", ranks: ["A summoned pet always fights beside you. Choose it at your Hunter trainer from the pets you've unlocked (one per boss beaten); every pet grows stronger with each boss you beat. If it dies, it returns next to you after 10 minutes."], stats: { HunterPet: [1] } }
+      - { id: H-R, name: "Hunter's Bond", ranks: ["A summoned pet always fights beside you. Choose it at your Hunter trainer from the pets you've unlocked (one per boss beaten); every pet grows stronger with each boss you beat. If it dies, it returns next to you after 10 minutes. Marksmen may stable their pets at the trainer instead (Lone Wolf)."], stats: { HunterPet: [1] } }
       - { id: H-A1a, name: "Steady Draw", ranks: ["+10% bow draw speed and crossbow reload speed"], stats: { QuickDraw: [10] } }
       - { id: H-A1a1, ranks: ["+1 Bows", "+2 Bows", "+3 Bows", "+4 Bows", "+5 Bows"], skills: { Bows: [1, 2, 3, 4, 5] } }
       - { id: H-A1a2, ranks: ["+1 Crossbows", "+2 Crossbows", "+3 Crossbows", "+4 Crossbows", "+5 Crossbows"], skills: { Crossbows: [1, 2, 3, 4, 5] } }

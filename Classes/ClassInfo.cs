@@ -18,6 +18,7 @@ namespace LegendaryLoot.Classes
 
 		public static TalentNode Root(ClassDef c)
 		{
+			if (c != null && c.Id == "Hunter" && IsCurrent(c) && LoneWolf.Active) return LoneWolf.Node();
 			TalentTree tree = TreeOf(c);
 			if (tree == null) return null;
 			foreach (TalentNode n in tree.Nodes)

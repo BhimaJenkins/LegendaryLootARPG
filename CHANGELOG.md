@@ -13,6 +13,11 @@ https://github.com/BhimaJenkins/LegendaryLootARPG/blob/main/OLD_CHANGELOG.md)
   - Affixes by stars (boss + normal): 0 stars 1 + 1, 1 star 1 + 2, 2 stars 2 + 2, 3 stars 2 + 3.
   - Their stars follow the Difficulty: Normal as before (75% 0, 19% 1, 6% 2 stars), Hard 25/70/5, Very Hard
     0/25/60/15 (up to 3 stars), Hel 0/0/20/80. The odds are in enemies.yml (bosses.starOdds).
+- Hunter: **Lone Wolf**, for players who'd rather hunt without a pet. A Marksman Hunter can stable their pets at the
+  Hunter trainer (free, switch back any time). Lone Wolf replaces Hunter's Bond: per boss beaten, 2% less damage
+  taken and +2% movement speed (14% each after seven bosses), and each kill regenerates 5% health and 20% stamina
+  over 5 seconds (stacks 3 times). No extra damage. It shows on the class info page and Character Sheet; its icon
+  is textures/talents/H-LW.png (the Hunter crest until one is added).
 
 ## 0.0.76
 **Now with Classes!** The Warrior and the Hunter are playable. The Mage and the Rogue are hidden until they're ready.

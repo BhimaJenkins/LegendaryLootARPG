@@ -14,7 +14,7 @@ namespace LegendaryLoot.Classes
 	/// </summary>
 	public static class TrainerShop
 	{
-		private enum Action { Become, Train, Talents, Respec, Pet }
+		private enum Action { Become, Train, Talents, Respec, Pet, Stable }
 
 		private static readonly Dictionary<Trader.TradeItem, Action> Actions = new Dictionary<Trader.TradeItem, Action>();
 		private static readonly Dictionary<Trader.TradeItem, string> ClassFor = new Dictionary<Trader.TradeItem, string>();
@@ -49,7 +49,7 @@ namespace LegendaryLoot.Classes
 		private static List<Trader.TradeItem> Entries(TrainerNpc v)
 		{
 			ClassSystem.Progress mine = ClassSystem.Mine;
-			string key = $"{v.GetInstanceID()}|{ClassSystem.Current?.Id}|{mine?.Level}|{(int)(mine?.Xp ?? 0f)}|{ClassSystem.ReadyToTrain}|{TrainPrice(mine?.Level ?? 1)}|{mine?.Talents}|{RespecPrice()}|{DataStore.Classes.GetHashCode()}|{HunterPet.Chosen()?.Prefab}|{HunterPet.SecondUnlocked}|{HunterPet.Chosen(1)?.Prefab}|{HunterPet.Tier()}|{Plugin.CustomPets?.Value}";
+			string key = $"{v.GetInstanceID()}|{ClassSystem.Current?.Id}|{mine?.Level}|{(int)(mine?.Xp ?? 0f)}|{ClassSystem.ReadyToTrain}|{TrainPrice(mine?.Level ?? 1)}|{mine?.Talents}|{RespecPrice()}|{DataStore.Classes.GetHashCode()}|{HunterPet.Chosen()?.Prefab}|{HunterPet.SecondUnlocked}|{HunterPet.Chosen(1)?.Prefab}|{HunterPet.Tier()}|{Plugin.CustomPets?.Value}|{HunterPet.CanStable}|{HunterPet.Stabled}";
 			if (_entries != null && key == _builtKey) return _entries;
 			_builtKey = key;
 			_entries = Build(v);
@@ -79,8 +79,21 @@ namespace LegendaryLoot.Classes
 					Add(list, Action.Respec, "Reset talents", icon, RespecPrice(), $"Refunds all {spent} of your {c.Name} talent points so you can spend them again.", c.Id);
 				if (c.Id == "Hunter")
 				{
-					AddPets(list, icon, 0);
-					if (HunterPet.SecondUnlocked) AddPets(list, icon, 1); // Two of a Kind
+					if (HunterPet.CanStable)
+					{
+						if (HunterPet.Stabled)
+							Add(list, Action.Stable, "Call your pets back", HunterPet.ItemIcon(HunterPet.Trophy(HunterPet.Chosen()?.Prefab ?? "")) ?? icon, 0,
+								"Take your pets out of the stable: they fight beside you again, and Lone Wolf ends (Hunter's Bond returns).", c.Id);
+						else
+							Add(list, Action.Stable, "Stable your pets (Lone Wolf)", icon, 0,
+								"Leave your pets here and hunt alone. Lone Wolf replaces Hunter's Bond:\n\n" + LoneWolf.Text().Replace("Pets stabled. ", "") +
+								"\n\n<color=#A8A8A8>Marksman only. Switch back any time here, for free.</color>", c.Id);
+					}
+					if (!HunterPet.Stabled)
+					{
+						AddPets(list, icon, 0);
+						if (HunterPet.SecondUnlocked) AddPets(list, icon, 1); // Two of a Kind
+					}
 				}
 			}
 			else AddBecome(list, c, current, icon);
@@ -225,6 +238,12 @@ namespace LegendaryLoot.Classes
 				if (a == Action.Become) Become(v, p, ClassFor.TryGetValue(ti, out string id) ? id : v.ClassId);
 				else if (a == Action.Train) Train(__instance, p);
 				else if (a == Action.Talents) { TalentScreen.Open(); return false; }
+				else if (a == Action.Stable)
+				{
+					bool on = !HunterPet.Stabled;
+					HunterPet.SetStabled(on);
+					p.Message(MessageHud.MessageType.Center, on ? "Your pets wait in the stable. You hunt alone: Lone Wolf." : "Your pets are back at your side.");
+				}
 				else if (a == Action.Pet) ChoosePet(p, PetFor.TryGetValue(ti, out PetDef d) ? d : null, PetSlot.TryGetValue(ti, out int slot) ? slot : 0);
 				else Respec(__instance, p);
 				__instance.FillList();

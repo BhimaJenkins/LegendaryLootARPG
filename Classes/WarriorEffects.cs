@@ -269,7 +269,7 @@ namespace LegendaryLoot.Classes
 		{
 			private static void Postfix(Player __instance, ref float __result)
 			{
-				if (__instance == Player.m_localPlayer) __result += Buffs.Get("momentum") / 100f;
+				if (__instance == Player.m_localPlayer) __result += (Buffs.Get("momentum") + LoneWolf.Speed) / 100f;
 			}
 		}
 
@@ -471,7 +471,7 @@ namespace LegendaryLoot.Classes
 					float iron = Stat("IronWill");
 					if (iron > 0f && p.GetHealth() > p.GetMaxHealth() * 0.5f) less += iron;
 				}
-				less += GuardianNear(p) + Buffs.Get("rally") + Buffs.Get("unbroken");
+				less += GuardianNear(p) + Buffs.Get("rally") + Buffs.Get("unbroken") + LoneWolf.DamageReduction;
 				if (less > 0f) hit.m_damage.Modify(Mathf.Max(0.1f, 1f - less / 100f));
 			}
 

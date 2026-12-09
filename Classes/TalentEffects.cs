@@ -296,6 +296,7 @@ namespace LegendaryLoot.Classes
 		public static void Killed(Vector3 pos)
 		{
 			WarriorEffects.Killed();
+			LoneWolf.Killed();
 			Player p = Player.m_localPlayer;
 			if (p == null || Time.time - _lastShotTime > 1.5f) return;
 			float refund = Stat("KillRhythm");

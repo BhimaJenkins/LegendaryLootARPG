@@ -135,8 +135,9 @@ namespace LegendaryLoot.Classes
 		}
 
 		/// <summary>
-		/// Just under the weight tab, a fixed step down (the armor tab's height plus a small gap), lined up with the
-		/// armor tab. The step doesn't use the armor-to-weight distance, which grows with extra inventory rows.
+		/// Halfway between the armor and weight tabs, which keeps it on the side of the inventory at any bag size
+		/// (vanilla spreads those two apart as rows are added). If they're ever too close for it to fit between,
+		/// it goes just under the weight tab instead.
 		/// </summary>
 		private static void Place(InventoryGui gui)
 		{
@@ -144,9 +145,13 @@ namespace LegendaryLoot.Classes
 			var weight = gui.m_weight != null ? gui.m_weight.transform.parent as RectTransform : null;
 			if (_root == null || armor == null) return;
 			var rt = (RectTransform)_root.transform;
-			RectTransform above = weight != null ? weight : armor;
-			float step = armor.rect.height * 1.25f * armor.lossyScale.y;
-			Vector3 at = new Vector3(armor.position.x, above.position.y - step, rt.position.z);
+			float h = armor.rect.height * armor.lossyScale.y;   // a tab's height, in world units
+			float y;
+			if (weight != null && armor.position.y - weight.position.y >= h * 2.1f)
+				y = (armor.position.y + weight.position.y) * 0.5f;
+			else
+				y = (weight != null ? weight.position.y : armor.position.y) - h * 1.15f;
+			Vector3 at = new Vector3(armor.position.x, y, rt.position.z);
 			if ((rt.position - at).sqrMagnitude > 0.01f) rt.position = at;
 		}
 

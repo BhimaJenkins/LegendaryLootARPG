@@ -57,8 +57,8 @@ Enemies drop weapons, armor and trinkets with random affixes in six tiers:
 - **Unique enemies**: rare gold, liquid-metal elites with a boss affix (Reflective, Mending, Summoner, Elementalist,
   Enraged, Twin, Black Hole). One appears every 20-40 minutes you spend outside bases, and 1-3 guard each dungeon.
   Better loot.
-- **Bosses** get a boss affix plus one affix per star, a little more health and damage per star, and their health in
-  numbers on the boss bar.
+- **Bosses** roll stars too (shown on the boss bar, with their health in numbers): +20% health and +15% damage per
+  star, plus boss affixes and normal affixes by stars: 0 stars 1 + 1, 1 star 1 + 2, 2 stars 2 + 2, 3 stars 2 + 3.
 - More health for each extra player nearby (config).
 - **Difficulty** (`5 - Enemies / Difficulty`): Normal, Hard, Very Hard or Hel.
 
@@ -68,6 +68,13 @@ Enemies drop weapons, armor and trinkets with random affixes in six tiers:
   | Hard | 50% more likely | 0 | +1 (max 5) | 1.5x |
   | Very Hard | 50% more likely | 1 | +1 (max 5) | 2x |
   | Hel | twice as likely | 2 | +1 (max 5) | 3x |
+
+  | Boss stars | 0★ | 1★ | 2★ | 3★ |
+  | --- | --- | --- | --- | --- |
+  | Normal | 75% | 19% | 6% | – |
+  | Hard | 25% | 70% | 5% | – |
+  | Very Hard | – | 25% | 60% | 15% |
+  | Hel | – | – | 20% | 80% |
 
 ## Night
 

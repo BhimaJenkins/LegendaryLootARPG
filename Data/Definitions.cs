@@ -503,7 +503,10 @@ namespace LegendaryLoot.Data
 		public float DamagePerStar = 5f;     // percent more damage per star (normal creatures: 50)
 		public float TwinHealth = 50f;       // Twin bosses: each has this percent of the (starred) boss's max health
 		public float TwinDamage = 55f;       // ...and deals this percent of its damage
-		public int BossAffixes = 1;
+		public int BossAffixes = 1;              // old setting: used when bossAffixesByStars is empty
+		public Dictionary<string, List<float>> StarOdds = new Dictionary<string, List<float>>(); // by difficulty: percent for 0, 1, 2... stars
+		public List<int> BossAffixesByStars = new List<int>();
+		public List<int> NormalAffixesByStars = new List<int>();
 		public List<string> ExcludedEffects = new List<string>();                              // normal affixes bosses never get
 		public Dictionary<string, List<string>> ExcludedAffixes = new Dictionary<string, List<string>>(); // per boss, e.g. Dragon: [Black Hole]
 		public Dictionary<string, List<string>> Adds = new Dictionary<string, List<string>>();            // Summoner: what each boss calls

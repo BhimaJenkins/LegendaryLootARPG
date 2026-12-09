@@ -120,17 +120,24 @@ uniques:
     overlay: true           # draw the tile as a glowing layer over the body, so it shows in any light
     overlayStrength: 1      # brightness of that layer
     overlayCutoff: 0.35     # parts of the tile darker than this are see-through, so only the bright lines glow
-# Bosses: every boss gets one affix from bossAffixes, plus one normal effect or infusion per star (0 stars: none).
-# Boss stars also raise the boss's Unique chance, and add a little health and damage (much less than normal stars).
+# Bosses: boss affixes (from bossAffixes) and normal effects or infusions by stars, shown on the boss bar.
+# Boss stars also raise the boss's Unique chance, and add some health and damage (less than normal stars).
 bosses:
   enabled: true
-  maxStars: 2               # up to 5
-  starChance: 25            # percent chance for each extra star
-  healthPerStar: 10         # percent more health per star (normal creatures get 100)
-  damagePerStar: 5          # percent more damage per star (normal creatures get 50)
+  maxStars: 2               # Normal difficulty: up to 5...
+  starChance: 25            # ...with this percent chance for each extra star
+  # Hard, Very Hard and Hel (5 - Enemies / Difficulty): percent chance of a 0-, 1-, 2-, 3-star... boss.
+  starOdds:
+    Hard:     [25, 70, 5]
+    VeryHard: [0, 25, 60, 15]
+    Hel:      [0, 0, 20, 80]
+  healthPerStar: 20         # percent more health per star (normal creatures get 100)
+  damagePerStar: 15         # percent more damage per star (normal creatures get 50)
   twinHealth: 50            # Twin bosses: both have 50% of the (starred) boss's max health...
   twinDamage: 55            # ...and each deals 55% of its damage
-  bossAffixes: 1
+  # Affixes by stars (0, 1, 2, 3...; past the end uses the last). Boss affixes, then normal effects or infusions.
+  bossAffixesByStars: [1, 1, 2, 2]
+  normalAffixesByStars: [1, 2, 2, 3]
   excludedEffects: [Splitting]          # normal affixes bosses never get
   excludedAffixes:                      # boss affixes a boss never gets
     Dragon: [Black Hole]                # Moder

@@ -36,6 +36,11 @@ https://github.com/BhimaJenkins/LegendaryLootARPG/blob/main/OLD_CHANGELOG.md)
   extra-star roll more likely (+50%, or 2x on Hel), raise each biome's star cap by 1 (max 5), set a star floor
   (1 on Very Hard, 2 on Hel) and bring more unique enemies (1.5x, 2x, 3x: sooner in the overworld, more per
   dungeon). Bosses, bounty targets and Hunted packs with set stars are unchanged.
+- Bosses are tougher and show their stars on the boss bar:
+  - Each star now gives +20% health and +15% damage (was +10% / +5%).
+  - Affixes by stars (boss + normal): 0 stars 1 + 1, 1 star 1 + 2, 2 stars 2 + 2, 3 stars 2 + 3.
+  - Their stars follow the Difficulty: Normal as before (75% 0, 19% 1, 6% 2 stars), Hard 25/70/5, Very Hard
+    0/25/60/15 (up to 3 stars), Hel 0/0/20/80. The odds are in enemies.yml (bosses.starOdds).
 - Fixes: Shieldwall armor and block talents now apply; Blitz no longer adds a vanilla hit; Keen Combat skill hits no
   longer hurt your pets.
 

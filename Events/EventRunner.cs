@@ -42,10 +42,15 @@ namespace LegendaryLoot.Events
 			_started = _lastNear = Time.time;
 			if (_creatures == null || _creatures.Creatures.Count == 0) { Finish(false); return; }
 			string start = string.IsNullOrEmpty(_type.Start) ? $"{ev.Type}!" : _type.Start;
-			if (ev.Type != "Ambush") WorldEvents.Say(ev.Pos, start);
-			if (ev.Type == "Champion") SpawnChampion();
+			if (ev.Type != "Ambush" && ev.Type != "Defend") WorldEvents.Say(ev.Pos, start);
+			if (ev.Type == "Ambush") { Spring(); }
+			else if (ev.Type == "Champion") SpawnChampion();
 			else if (ev.Type == "Boss") SpawnBoss();
-			else if (ev.Type == "Defend") { if (SpawnWard()) NextWave(ev.Pos); else Finish(false); }
+			else if (ev.Type == "Defend")
+			{
+				if (SpawnWard()) { NextWave(ev.Pos); WorldEvents.Say(ev.Pos, $"{start}\nThe shrine is shielded for {Raiders.SafeSeconds:0} seconds. Get ready!"); }
+				else Finish(false);
+			}
 			else if (ev.Type != "Ambush" && ev.Type != "Defend") NextWave(ev.Pos);
 			Plugin.Debug($"[Events] Running {ev.Type} #{ev.Id}.");
 		}
@@ -65,18 +70,7 @@ namespace LegendaryLoot.Events
 			}
 			if (Time.time - _lastNear > Data.LeaveSeconds || Time.time - _started > 20f * 60f) { Finish(false); return; }
 
-			if (_ev.Type == "Ambush" && !_sprung)
-			{
-				foreach (Player p in near)
-				{
-					if (p == null || p.IsDead() || WorldEvents.Flat(p.transform.position, _ev.Pos) > _type.TriggerRange) continue;
-					_sprung = true;
-					WorldEvents.Say(_ev.Pos, string.IsNullOrEmpty(_type.Start) ? "Ambush!" : _type.Start);
-					NextWave(p.transform.position);
-					break;
-				}
-				return;
-			}
+			if (_ev.Type == "Ambush" && !_sprung) { Spring(); return; }
 
 			int alive = Track();
 			if (_ev.Type == "Defend" && !WardCheck()) return;
@@ -95,6 +89,32 @@ namespace LegendaryLoot.Events
 					else Finish(true);
 					break;
 			}
+		}
+
+		/// <summary>
+		/// Ambush: springs on the player who walked into the map circle, right where they are (the fight, the
+		/// leave range and the chest all move there).
+		/// </summary>
+		private void Spring()
+		{
+			Player who = null;
+			float best = float.MaxValue;
+			var all = new List<Player>();
+			Player.GetPlayersInRange(_ev.Circle, Data.CircleRadius + 20f, all);
+			foreach (Player p in all)
+			{
+				if (p == null || p.IsDead()) continue;
+				float d = WorldEvents.Flat(p.transform.position, _ev.Circle);
+				if (d < best) { best = d; who = p; }
+			}
+			if (who == null) return;   // try again next update
+			_sprung = true;
+			_ev.Pos = who.transform.position;
+			_ev.Circle = who.transform.position;
+			_players[who.GetPlayerID()] = who.GetPlayerName();
+			_lastNear = Time.time;
+			WorldEvents.Say(_ev.Pos, string.IsNullOrEmpty(_type.Start) ? "Ambush!" : _type.Start);
+			NextWave(_ev.Pos);
 		}
 
 		/// <summary>Counts living event creatures; dead ones leave and their star level counts toward the reward.</summary>
@@ -195,6 +215,7 @@ namespace LegendaryLoot.Events
 			if (nv == null || !nv.IsValid()) { Destroy(go); return false; }
 			nv.GetZDO().Set(WorldEvents.KeyEvent, _ev.Id);
 			nv.GetZDO().Set(Raiders.KeyWardMax, health);
+			if (ZNet.instance != null) nv.GetZDO().Set(Raiders.KeySafeUntil, (float)(ZNet.instance.GetTimeSeconds() + Raiders.SafeSeconds));
 			_shrine = nv.GetZDO().m_uid;
 			Raiders.SetupWard(go);
 			var glow = new GameObject("LLA_WardGlow");
@@ -321,6 +342,8 @@ namespace LegendaryLoot.Events
 	{
 		public const string KeyTarget = "LLA_RaidTarget";
 		public const string KeyWardMax = "LLA_WardMax";   // the Shrine of Protection's max health (marks it, too)
+		public const string KeySafeUntil = "LLA_WardSafe"; // world time (seconds) until which it can't be damaged
+		public const float SafeSeconds = 10f;
 
 		/// <summary>On every game: the shrine isn't a real ward, has the event's max health, and shows a health bar.</summary>
 		internal static void SetupWard(GameObject go)
@@ -335,11 +358,12 @@ namespace LegendaryLoot.Events
 			if (go.GetComponent<WardHealthBar>() == null) go.AddComponent<WardHealthBar>();
 		}
 
-		/// <summary>Players can't damage the Shrine of Protection (only raiders can).</summary>
+		/// <summary>Players can't damage the Shrine of Protection (only raiders can), and nobody can in its first 10 seconds.</summary>
 		private static bool PlayerHitsWard(WearNTear wnt, HitData hit)
 		{
 			ZNetView nv = wnt.m_nview;
 			if (hit == null || nv == null || !nv.IsValid() || nv.GetZDO().GetFloat(KeyWardMax) <= 0f) return false;
+			if (ZNet.instance != null && ZNet.instance.GetTimeSeconds() < nv.GetZDO().GetFloat(KeySafeUntil)) return true; // shielded at the start
 			Character attacker = hit.GetAttacker();
 			return attacker != null && (attacker.IsPlayer() || attacker.IsTamed());
 		}

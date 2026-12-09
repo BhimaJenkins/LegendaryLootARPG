@@ -25,6 +25,8 @@ namespace LegendaryLoot.Events
 		private static Player _loadedFor;
 		private static readonly Dictionary<int, float> Pulse = new Dictionary<int, float>();   // ping key -> when its pulses began
 		private const float PulseSeconds = 5f;
+		private static readonly Dictionary<int, float> Fresh = new Dictionary<int, float>();   // new pings aren't cleared for 30 s
+		private const float FreshSeconds = 30f;
 		private static GameObject _driver;
 
 		[HarmonyPatch(typeof(Game), nameof(Game.Start))]
@@ -36,6 +38,7 @@ namespace LegendaryLoot.Events
 				Pings.Clear();
 				Pins.Clear();
 				Pulse.Clear();
+				Fresh.Clear();
 				Live.Clear();
 				_loadedFor = null;
 				if (_driver != null) return;
@@ -46,8 +49,10 @@ namespace LegendaryLoot.Events
 		}
 
 		/// <summary>Called right after a reward chest is made, on the machine that made it.</summary>
-		public static void Announce(long playerId, Vector3 pos)
+		public static void Announce(long playerId, Vector3 pos, Container chest = null)
 		{
+			// Its Awake ran before it was marked as a reward chest, so track it here, or the maker's ping is cleared at once.
+			if (chest != null) Live.Add(chest);
 			if (ZRoutedRpc.instance == null) return;
 			ZRoutedRpc.instance.InvokeRoutedRPC(ZRoutedRpc.Everybody, Rpc, playerId, pos);
 		}
@@ -60,6 +65,7 @@ namespace LegendaryLoot.Events
 			Add(pos);
 			Save(p);
 			Pulse[Key(pos)] = Time.time;   // pops once a second for 5 seconds, so it's hard to miss
+			Fresh[Key(pos)] = Time.time;
 			try { Tick(); } catch (Exception ex) { Plugin.Log.LogWarning($"Chest pings: {ex.Message}"); }   // the pin now, not in a second
 		}
 
@@ -118,6 +124,7 @@ namespace LegendaryLoot.Events
 			{
 				Vector3 pos = Pings[i];
 				if (Flat(p.transform.position, pos) > CheckRange || !ZNetScene.instance.IsAreaReady(pos)) continue;
+				if (Fresh.TryGetValue(Key(pos), out float made) && Time.time - made < FreshSeconds) continue;
 				bool there = false;
 				foreach (Container c in Live)
 					if (Flat(c.transform.position, pos) < Match && c.GetInventory() != null && c.GetInventory().NrOfItems() > 0) { there = true; break; }

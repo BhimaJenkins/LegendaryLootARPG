@@ -302,12 +302,16 @@ namespace LegendaryLoot.Events
 					if (ev.Owner == me && !Runners.ContainsKey(ev.Id)) StartRunner(ev);
 					continue;
 				}
-				if (Flat(p.transform.position, ev.Pos) > Data.ActivateRange || p.InInterior()) continue;
+				bool inside = ev.Type == "Ambush"
+					? Flat(p.transform.position, ev.Circle) <= Data.CircleRadius   // an ambush springs the moment you enter its circle
+					: Flat(p.transform.position, ev.Pos) <= Data.ActivateRange;
+				if (!inside || p.InInterior()) continue;
 				if (StartAsked.TryGetValue(ev.Id, out float asked) && Time.time - asked < 5f) continue;
 				StartAsked[ev.Id] = Time.time;
 				if (NearBase(ev.Pos))
 				{
 					ZRoutedRpc.instance.InvokeRoutedRPC(ZRoutedRpc.instance.GetServerPeerID(), EndRpc, ev.Id, 2);
+					p.Message(MessageHud.MessageType.Center, $"The {(Data.Types.TryGetValue(ev.Type, out EventType et) && !string.IsNullOrEmpty(et.Name) ? et.Name : ev.Type)} fades: it's too close to a base.");
 					Plugin.Debug($"[Events] {ev.Type} #{ev.Id} was next to a base; cancelled.");
 					continue;
 				}
@@ -515,7 +519,7 @@ namespace LegendaryLoot.Events
 				inv.AddItem(c);
 			}
 			LightShaft.Mark(chest, Tier.Legendary);
-			ChestPings.Announce(playerId, at);   // a pulsing ping on that player's map until it's emptied
+			ChestPings.Announce(playerId, at, box);   // a pulsing ping on that player's map until it's emptied
 		}
 
 		/// <summary>Reward chests open only for the player they're for, and disappear once emptied.</summary>

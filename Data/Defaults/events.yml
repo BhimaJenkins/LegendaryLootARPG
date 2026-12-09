@@ -43,7 +43,7 @@ types:                    # weight: how often each appears (2 + 2 + 2 + 2 + 1 + 
     start: "Ambush!"
     waves: [6]
     perExtraPlayer: 1
-    triggerRange: 25      # springs when you step this close to its center
+    triggerRange: 25      # (unused: an ambush now springs as soon as you enter its map circle)
   Shrine:                 # a glowing runestone: touch it for a short buff. No chest; one player uses it, then it fades.
     weight: 2
     name: Shrine

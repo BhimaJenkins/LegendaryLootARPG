@@ -53,7 +53,7 @@ namespace LegendaryLoot
 		public static ConfigEntry<float> HealthPerExtraPlayer;
 		public static ConfigEntry<float> ExtraPlayerRange;
 		public static ConfigEntry<bool> ClassesEnabled;
-		public static ConfigEntry<bool> InventoryEnabled, RowPerBoss;
+		public static ConfigEntry<bool> InventoryEnabled, RowPerBoss, EquipPanel;
 		public static ConfigEntry<int> ExtraRows;
 		public static ConfigEntry<float> StackMultiplier, ItemWeight;
 		public static ConfigEntry<float> XpMultiplier;
@@ -205,6 +205,10 @@ namespace LegendaryLoot
 				new ConfigDescription("Inventory rows added on top, without killing bosses (up to the game's maximum of 9 rows). " +
 				                      "Lowering rows moves items from the removed rows into free slots; anything that doesn't fit drops at your feet.",
 				                      new AcceptableValueRange<int>(0, 5)));
+			EquipPanel = config("7 - Inventory", "Equipment panel", true,
+				"A panel beside your inventory for your gear: armor (head, cape, chest, legs), 4 utility items worn at once, " +
+				"4 trinkets (one from vanilla Valheim), 4 food and 4 ammo slots (bows shoot from the first that fits). " +
+				"Turns itself off when ExtraSlots or AzuExtendedPlayerInventory is installed. Turning it off moves those items into your bag.");
 			StackMultiplier = config("7 - Inventory", "Stack size multiplier", 1f,
 				new ConfigDescription("Multiplies how many of an item fit in one stack (only items that already stack). 1 = vanilla, 5 = five times as many.",
 				                      new AcceptableValueRange<float>(1f, 5f)));

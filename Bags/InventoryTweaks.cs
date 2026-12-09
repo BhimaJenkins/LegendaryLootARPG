@@ -19,7 +19,10 @@ namespace LegendaryLoot.Bags
 		// ---------------- rows ----------------
 
 		/// <summary>The rows vanilla would give this character (4, plus any bought).</summary>
-		private static int VanillaRows(Player p)
+		/// <summary>The bag rows you can see right now (the inventory may be taller: the equipment panel's hidden rows).</summary>
+		public static int CurrentVisible = VanillaDefault;
+
+		public static int VanillaRows(Player p)
 		{
 			if (p != null && p.TryGetUniqueKeyValue(Player.InventoryRowsKey, out string v) && int.TryParse(v, out int rows))
 				return Mathf.Clamp(rows, 0, GameMax);
@@ -48,23 +51,31 @@ namespace LegendaryLoot.Bags
 			}
 		}
 
-		private static void Resize(Player p, int height)
+		private static void Resize(Player p, int visible)
 		{
 			Inventory inv = p.GetInventory();
 			if (inv == null) return;
-			if (height < inv.GetHeight()) Squeeze(inv, height);
+			bool panel = EquipPanel.On && inv.GetWidth() >= 8;
+			int height = panel ? EquipPanel.TotalHeight : visible;
+			// Items in rows going out of sight move up into free slots. (With the panel, its own rows stay put.)
+			Squeeze(p, inv, visible, panel ? EquipPanel.HiddenTop : int.MaxValue);
+			CurrentVisible = visible;
 			inv.SetHeight(height);
-			if (InventoryGui.instance != null) InventoryGui.instance.SetInventorySize(height);
+			if (InventoryGui.instance != null) InventoryGui.instance.SetInventorySize(visible);
 			p.DropInvalidItems();   // whatever didn't fit falls at your feet (vanilla's behaviour)
+			if (panel)
+				foreach (ItemDrop.ItemData item in new List<ItemDrop.ItemData>(inv.GetAllItems()))
+					if (item.m_gridPos.y >= visible && item.m_gridPos.y < EquipPanel.HiddenTop) p.DropItem(inv, item, item.m_stack);
+			inv.Changed();
 		}
 
 		/// <summary>Before the bag shrinks, items in the rows going away move into free slots above.</summary>
-		private static void Squeeze(Inventory inv, int height)
+		private static void Squeeze(Player p, Inventory inv, int height, int keepFrom)
 		{
 			int width = inv.GetWidth();
 			foreach (ItemDrop.ItemData item in new List<ItemDrop.ItemData>(inv.GetAllItems()))
 			{
-				if (item.m_gridPos.y < height) continue;
+				if (item.m_gridPos.y < height || item.m_gridPos.y >= keepFrom) continue;
 				for (int y = 0; y < height; y++)
 				for (int x = 0; x < width; x++)
 				{
@@ -91,7 +102,8 @@ namespace LegendaryLoot.Bags
 				// Not spawned in yet: vanilla saves the row count on spawn. (HaveUniqueKey checks a different list.)
 				if (!__instance.TryGetUniqueKeyValue(Player.InventoryRowsKey, out string _)) return;
 				int want = Rows(VanillaRows(__instance));
-				if (want == inv.GetHeight()) return;
+				int wantHeight = EquipPanel.On && inv.GetWidth() >= 8 ? EquipPanel.TotalHeight : want;
+				if (want == CurrentVisible && wantHeight == inv.GetHeight()) return;
 				try { Resize(__instance, want); }
 				catch (Exception ex) { Plugin.Log.LogWarning($"Inventory rows: {ex.Message}"); }
 			}

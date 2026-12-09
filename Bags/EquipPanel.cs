@@ -1,0 +1,759 @@
+using System;
+using System.Collections.Generic;
+using BepInEx.Bootstrap;
+using HarmonyLib;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace LegendaryLoot.Bags
+{
+	/// <summary>
+	/// The equipment panel beside the inventory: four rows of four, plus one more:
+	///   Armor (head, cape, chest, legs) · Utility (4, all worn at once) · Trinkets (4; one from vanilla Valheim) ·
+	///   Food (4, eat from here) · Ammo (4, bows and crossbows shoot from the first slot that fits).
+	///
+	/// The items live in three hidden rows at the bottom of the player's own inventory (rows 9-11, past vanilla's
+	/// maximum of 9), so saving, weight, dying, eating, ammo and equipping all keep working as vanilla does. The bag
+	/// grid only shows the visible rows, and new items never go into the hidden ones. Steps aside when ExtraSlots or
+	/// AzuExtendedPlayerInventory is installed.
+	/// </summary>
+	public static class EquipPanel
+	{
+		public const int HiddenTop = 9, TotalHeight = 12, Cols = 4, SectionCount = 5;
+		public const int Armor = 0, Utility = 1, Trinket = 2, Food = 3, Ammo = 4;
+
+		private static readonly string[][] Labels =
+		{
+			new[] { "Head", "Cape", "Chest", "Legs" },
+			new[] { "Utility", "Utility", "Utility", "Utility" },
+			new[] { "Trinket", "Trinket", "Trinket", "Trinket" },
+			new[] { "Food", "Food", "Food", "Food" },
+			new[] { "Ammo", "Ammo", "Ammo", "Ammo" },
+		};
+
+		private static bool? _otherMod;
+		/// <summary>ExtraSlots or AzuExtendedPlayerInventory is installed: leave the gear to them.</summary>
+		public static bool OtherSlotMod
+		{
+			get
+			{
+				if (_otherMod == null)
+				{
+					_otherMod = Chainloader.PluginInfos.ContainsKey("shudnal.ExtraSlots")
+					            || Chainloader.PluginInfos.ContainsKey("Azumatt.AzuExtendedPlayerInventory");
+					if (_otherMod.Value) Plugin.Log.LogInfo("ExtraSlots or AzuExtendedPlayerInventory found: the LLA equipment panel stays off.");
+				}
+				return _otherMod.Value;
+			}
+		}
+
+		/// <summary>The panel is on (settings, no other slot mod).</summary>
+		public static bool On =>
+			Plugin.InventoryEnabled != null && Plugin.InventoryEnabled.Value && Plugin.EquipPanel.Value && !OtherSlotMod;
+
+		private static bool Mine(Inventory inv)
+		{
+			Player p = Player.m_localPlayer;
+			return inv != null && p != null && inv == p.m_inventory && inv.GetHeight() >= TotalHeight && inv.GetWidth() >= 8;
+		}
+
+		// ---------------- positions ----------------
+
+		public static Vector2i ToBag(int section, int slot) => new Vector2i((section % 2) * Cols + slot, HiddenTop + section / 2);
+
+		public static bool FromBag(Vector2i pos, out int section, out int slot)
+		{
+			section = slot = -1;
+			if (pos.y < HiddenTop || pos.y >= TotalHeight || pos.x < 0 || pos.x >= Cols * 2) return false;
+			section = (pos.y - HiddenTop) * 2 + pos.x / Cols;
+			slot = pos.x % Cols;
+			return section < SectionCount;
+		}
+
+		private static int SectionOf(ItemDrop.ItemData item) => FromBag(item.m_gridPos, out int s, out _) ? s : -1;
+
+		// ---------------- what goes where ----------------
+
+		private static readonly HashSet<string> VanillaItems = new HashSet<string>();
+
+		/// <summary>Remembers vanilla's items before other mods add theirs (they do it after ObjectDB wakes).</summary>
+		[HarmonyPatch(typeof(ObjectDB), nameof(ObjectDB.Awake))]
+		private static class Patch_VanillaItems
+		{
+			[HarmonyPriority(Priority.First)]
+			private static void Prefix(ObjectDB __instance)
+			{
+				if (VanillaItems.Count > 0 || __instance.m_items == null) return;
+				foreach (GameObject go in __instance.m_items) if (go != null) VanillaItems.Add(go.name);
+			}
+		}
+
+		private static string PrefabName(ItemDrop.ItemData item) =>
+			item.m_dropPrefab != null ? item.m_dropPrefab.name : item.m_shared.m_name ?? "";
+
+		private static bool IsVanillaTrinket(ItemDrop.ItemData item) =>
+			item.m_shared.m_itemType == ItemDrop.ItemData.ItemType.Trinket && VanillaItems.Contains(PrefabName(item));
+
+		/// <summary>Magic Supremacy's (and others') tomes go with the trinkets.</summary>
+		private static bool IsTome(ItemDrop.ItemData item) =>
+			PrefabName(item).IndexOf("tome", StringComparison.OrdinalIgnoreCase) >= 0;
+
+		public static int SectionFor(ItemDrop.ItemData item)
+		{
+			switch (item.m_shared.m_itemType)
+			{
+				case ItemDrop.ItemData.ItemType.Helmet:
+				case ItemDrop.ItemData.ItemType.Shoulder:
+				case ItemDrop.ItemData.ItemType.Chest:
+				case ItemDrop.ItemData.ItemType.Legs: return Armor;
+				case ItemDrop.ItemData.ItemType.Trinket: return Trinket;
+				case ItemDrop.ItemData.ItemType.Utility: return IsTome(item) ? Trinket : Utility;
+				case ItemDrop.ItemData.ItemType.Consumable: return Food;
+				case ItemDrop.ItemData.ItemType.Ammo:
+				case ItemDrop.ItemData.ItemType.AmmoNonEquipable: return Ammo;
+				default: return IsTome(item) ? Trinket : -1;
+			}
+		}
+
+		private static int ArmorSlot(ItemDrop.ItemData item)
+		{
+			switch (item.m_shared.m_itemType)
+			{
+				case ItemDrop.ItemData.ItemType.Helmet: return 0;
+				case ItemDrop.ItemData.ItemType.Shoulder: return 1;
+				case ItemDrop.ItemData.ItemType.Chest: return 2;
+				case ItemDrop.ItemData.ItemType.Legs: return 3;
+				default: return -1;
+			}
+		}
+
+		public static bool Accepts(int section, int slot, ItemDrop.ItemData item)
+		{
+			if (item == null) return true;
+			if (SectionFor(item) != section) return false;
+			return section != Armor || ArmorSlot(item) == slot;
+		}
+
+		// ---------------- the bag never fills the hidden rows ----------------
+
+		private static int Visible => Mathf.Clamp(InventoryTweaks.CurrentVisible, 1, HiddenTop);
+
+		[HarmonyPatch(typeof(Inventory), nameof(Inventory.FindEmptySlot))]
+		private static class Patch_FindEmptySlot
+		{
+			private static bool Prefix(Inventory __instance, bool topFirst, ref Vector2i __result)
+			{
+				if (!Mine(__instance)) return true;
+				__result = FreeBagSlot(__instance, topFirst);
+				return false;
+			}
+		}
+
+		[HarmonyPatch(typeof(Inventory), nameof(Inventory.GetEmptySlots))]
+		private static class Patch_GetEmptySlots
+		{
+			private static bool Prefix(Inventory __instance, ref int __result)
+			{
+				if (!Mine(__instance)) return true;
+				int used = 0, rows = Visible;
+				foreach (ItemDrop.ItemData it in __instance.m_inventory) if (it.m_gridPos.y < rows) used++;
+				__result = Mathf.Max(0, rows * __instance.GetWidth() - used);
+				return false;
+			}
+		}
+
+		[HarmonyPatch(typeof(Inventory), nameof(Inventory.HaveEmptySlot))]
+		private static class Patch_HaveEmptySlot
+		{
+			private static bool Prefix(Inventory __instance, ref bool __result)
+			{
+				if (!Mine(__instance)) return true;
+				__result = FreeBagSlot(__instance, true).x >= 0;
+				return false;
+			}
+		}
+
+		public static Vector2i FreeBagSlot(Inventory inv, bool topFirst = true)
+		{
+			int w = inv.GetWidth(), rows = Visible;
+			for (int i = 0; i < rows; i++)
+			{
+				int y = topFirst ? i : rows - 1 - i;
+				for (int x = 0; x < w; x++)
+					if (inv.GetItemAt(x, y) == null) return new Vector2i(x, y);
+			}
+			return new Vector2i(-1, -1);
+		}
+
+		/// <summary>"Stack all" into a chest leaves your food and ammo slots alone.</summary>
+		[HarmonyPatch(typeof(Inventory), nameof(Inventory.StackAll))]
+		private static class Patch_StackAll
+		{
+			private static void Prefix(Inventory fromInventory, out List<ItemDrop.ItemData> __state)
+			{
+				__state = null;
+				if (!Mine(fromInventory)) return;
+				__state = fromInventory.m_inventory;
+				fromInventory.m_inventory = __state.FindAll(it => it.m_gridPos.y < HiddenTop);
+			}
+
+			private static void Finalizer(Inventory fromInventory, List<ItemDrop.ItemData> __state)
+			{
+				if (__state == null) return;
+				List<ItemDrop.ItemData> left = fromInventory.m_inventory;
+				foreach (ItemDrop.ItemData it in __state)
+					if (it.m_gridPos.y >= HiddenTop && !left.Contains(it)) left.Add(it);
+				fromInventory.m_inventory = left;
+				fromInventory.Changed();
+			}
+		}
+
+		/// <summary>Your saved character loads with the hidden rows in place, so their items keep their slots.</summary>
+		[HarmonyPatch(typeof(Player), nameof(Player.Load))]
+		private static class Patch_Load
+		{
+			private static void Prefix(Player __instance)
+			{
+				if (On && __instance.m_inventory != null && __instance.m_inventory.GetWidth() >= 8 && __instance.m_inventory.GetHeight() < TotalHeight)
+					__instance.m_inventory.SetHeight(TotalHeight);
+			}
+		}
+
+		/// <summary>Your grave gets everything, packed into normal rows.</summary>
+		[HarmonyPatch(typeof(Inventory), nameof(Inventory.MoveInventoryToGrave))]
+		private static class Patch_Grave
+		{
+			private static void Postfix(Inventory __instance, Inventory original)
+			{
+				Player p = Player.m_localPlayer;
+				if (p == null || original != p.m_inventory || __instance.GetHeight() < TotalHeight) return;
+				int w = __instance.GetWidth(), maxY = 0;
+				var fixedUp = new List<ItemDrop.ItemData>();
+				foreach (ItemDrop.ItemData it in __instance.m_inventory) if (it.m_gridPos.y >= Visible) fixedUp.Add(it);
+				foreach (ItemDrop.ItemData it in fixedUp)
+				{
+					bool placed = false;
+					for (int y = 0; y < TotalHeight && !placed; y++)
+					for (int x = 0; x < w && !placed; x++)
+						if (__instance.GetItemAt(x, y) == null) { it.m_gridPos = new Vector2i(x, y); placed = true; }
+				}
+				foreach (ItemDrop.ItemData it in __instance.m_inventory) maxY = Mathf.Max(maxY, it.m_gridPos.y);
+				__instance.SetHeight(Mathf.Max(4, maxY + 1));
+				__instance.Changed();
+			}
+		}
+
+		// ---------------- equipping ----------------
+
+		/// <summary>Taking off something worn in the panel moves it into your bag.</summary>
+		[HarmonyPatch(typeof(Player), nameof(Player.ToggleEquipped))]
+		private static class Patch_Toggle
+		{
+			private static bool Prefix(Player __instance, ItemDrop.ItemData item, ref bool __result)
+			{
+				if (__instance != Player.m_localPlayer || item == null || !Mine(__instance.m_inventory)) return true;
+				int s = SectionOf(item);
+				if (s != Armor && s != Utility && s != Trinket) return true;
+				__result = TakeOff(__instance, item);
+				return false;
+			}
+		}
+
+		private static bool TakeOff(Player p, ItemDrop.ItemData item)
+		{
+			Inventory inv = p.m_inventory;
+			Vector2i free = FreeBagSlot(inv);
+			if (free.x < 0)
+			{
+				p.Message(MessageHud.MessageType.Center, "$inventory_full");
+				return false;
+			}
+			item.m_gridPos = free;
+			if (p.IsItemEquiped(item)) p.UnequipItem(item);
+			else item.m_equipped = false;
+			inv.Changed();
+			return true;
+		}
+
+		/// <summary>Bows and crossbows shoot from the ammo slots first, first slot first.</summary>
+		[HarmonyPatch(typeof(Attack), nameof(Attack.FindAmmo))]
+		private static class Patch_FindAmmo
+		{
+			private static bool Prefix(Humanoid character, ItemDrop.ItemData weapon, ref ItemDrop.ItemData __result)
+			{
+				if (character == null || character != Player.m_localPlayer || weapon == null || string.IsNullOrEmpty(weapon.m_shared.m_ammoType)) return true;
+				Inventory inv = character.GetInventory();
+				if (!Mine(inv)) return true;
+				for (int i = 0; i < Cols; i++)
+				{
+					Vector2i at = ToBag(Ammo, i);
+					ItemDrop.ItemData a = inv.GetItemAt(at.x, at.y);
+					if (a != null && a.m_shared.m_ammoType == weapon.m_shared.m_ammoType) { __result = a; return false; }
+				}
+				return true;
+			}
+		}
+
+		// Extra utility items and trinkets: worn alongside vanilla's one of each.
+		private static readonly List<ItemDrop.ItemData> Extras = new List<ItemDrop.ItemData>();
+		private static readonly HashSet<int> AddedEffects = new HashSet<int>();
+		private static readonly Dictionary<ItemDrop.ItemData, int> WornLast = new Dictionary<ItemDrop.ItemData, int>();
+
+		[HarmonyPatch(typeof(Player), nameof(Player.GetBodyArmor))]
+		private static class Patch_Armor
+		{
+			private static void Postfix(Player __instance, ref float __result)
+			{
+				if (__instance != Player.m_localPlayer) return;
+				foreach (ItemDrop.ItemData it in Extras) __result += it.GetArmor();
+			}
+		}
+
+		[HarmonyPatch(typeof(Player), nameof(Player.GetEquipmentMovementModifier))]
+		private static class Patch_Movement
+		{
+			private static void Postfix(Player __instance, ref float __result)
+			{
+				if (__instance != Player.m_localPlayer) return;
+				foreach (ItemDrop.ItemData it in Extras) __result += it.m_shared.m_movementModifier;
+			}
+		}
+
+		[HarmonyPatch(typeof(Player), nameof(Player.ApplyArmorDamageMods))]
+		private static class Patch_DamageMods
+		{
+			private static void Postfix(Player __instance, ref HitData.DamageModifiers mods)
+			{
+				if (__instance != Player.m_localPlayer) return;
+				foreach (ItemDrop.ItemData it in Extras) mods.Apply(it.m_shared.m_damageModifiers);
+			}
+		}
+
+		[HarmonyPatch(typeof(Player), nameof(Player.Update))]
+		private static class Patch_Sync
+		{
+			private static float _next;
+
+			private static void Postfix(Player __instance)
+			{
+				if (__instance != Player.m_localPlayer || Time.time < _next) return;
+				_next = Time.time + 0.2f;
+				try
+				{
+					if (On && Mine(__instance.m_inventory) && !__instance.IsDead()) Sync(__instance);
+					else if (Extras.Count > 0 || AddedEffects.Count > 0) ClearExtras(__instance);
+				}
+				catch (Exception ex) { Plugin.Log.LogWarning($"Equipment panel: {ex.Message}"); }
+			}
+		}
+
+		private static ItemDrop.ItemData At(Inventory inv, int section, int slot)
+		{
+			Vector2i p = ToBag(section, slot);
+			return inv.GetItemAt(p.x, p.y);
+		}
+
+		private static void Sync(Player p)
+		{
+			Inventory inv = p.m_inventory;
+			bool changed = false;
+
+			// 1) Something worn was dragged out of the panel into the bag: take it off.
+			foreach (KeyValuePair<ItemDrop.ItemData, int> kv in WornLast)
+			{
+				ItemDrop.ItemData it = kv.Key;
+				if (!inv.ContainsItem(it) || it.m_gridPos.y >= HiddenTop || !it.m_equipped) continue;
+				if (p.IsItemEquiped(it)) p.UnequipItem(it);
+				it.m_equipped = false;
+				changed = true;
+			}
+
+			// 2) Wrong item in a slot (swapped in by a drag): back into the bag, or into its own slot.
+			foreach (ItemDrop.ItemData it in new List<ItemDrop.ItemData>(inv.m_inventory))
+			{
+				if (!FromBag(it.m_gridPos, out int s, out int slot) || Accepts(s, slot, it)) continue;
+				int want = SectionFor(it);
+				if (want == Armor && At(inv, Armor, ArmorSlot(it)) == null) { it.m_gridPos = ToBag(Armor, ArmorSlot(it)); changed = true; continue; }
+				Vector2i free = FreeBagSlot(inv);
+				if (free.x >= 0) { it.m_gridPos = free; if (!p.IsItemEquiped(it)) it.m_equipped = false; changed = true; }
+			}
+
+			// 3) Armor: what you wear sits in its slot; an item put in a slot gets worn.
+			ItemDrop.ItemData[] worn = { p.m_helmetItem, p.m_shoulderItem, p.m_chestItem, p.m_legItem };
+			for (int i = 0; i < 4; i++)
+			{
+				ItemDrop.ItemData e = worn[i], x = At(inv, Armor, i);
+				Vector2i slotPos = ToBag(Armor, i);
+				if (e != null && inv.ContainsItem(e) && e.m_gridPos != slotPos)
+				{
+					if (x != null) x.m_gridPos = e.m_gridPos;
+					e.m_gridPos = slotPos;
+					changed = true;
+				}
+				else if (e == null && x != null) p.EquipItem(x);
+			}
+
+			// 4) Utility and trinkets: vanilla's one goes in the panel; everything there is worn.
+			changed |= Gather(p, inv, p.m_utilityItem);
+			changed |= Gather(p, inv, p.m_trinketItem);
+
+			// Only one of vanilla's trinkets at a time (it's the one with the adrenaline).
+			ItemDrop.ItemData vanillaTrinket = null;
+			for (int i = 0; i < Cols; i++)
+			{
+				ItemDrop.ItemData t = At(inv, Trinket, i);
+				if (t == null || !IsVanillaTrinket(t)) continue;
+				if (vanillaTrinket == null) { vanillaTrinket = t; continue; }
+				if (t == p.m_trinketItem) { ItemDrop.ItemData keep = t; t = vanillaTrinket; vanillaTrinket = keep; }
+				Vector2i free = FreeBagSlot(inv);
+				if (free.x >= 0)
+				{
+					t.m_gridPos = free;
+					t.m_equipped = false;
+					changed = true;
+					p.Message(MessageHud.MessageType.Center, "Only one Valheim trinket can be worn at a time");
+				}
+			}
+			if (vanillaTrinket != null && p.m_trinketItem != vanillaTrinket) p.EquipItem(vanillaTrinket);
+
+			Extras.Clear();
+			for (int s = Utility; s <= Trinket; s++)
+			for (int i = 0; i < Cols; i++)
+			{
+				ItemDrop.ItemData it = At(inv, s, i);
+				if (it == null) continue;
+				if (it == p.m_utilityItem || it == p.m_trinketItem) continue;
+				ItemDrop.ItemData.ItemType type = it.m_shared.m_itemType;
+				if (type == ItemDrop.ItemData.ItemType.Utility && p.m_utilityItem == null && !IsTome(it)) { p.EquipItem(it); continue; }
+				if (type == ItemDrop.ItemData.ItemType.Trinket && p.m_trinketItem == null) { p.EquipItem(it); continue; }
+				if (!it.m_equipped) { it.m_equipped = true; changed = true; }
+				Extras.Add(it);
+			}
+
+			// Anything in the bag marked as worn but not really worn (an extra dropped and picked up again).
+			foreach (ItemDrop.ItemData it in inv.m_inventory)
+				if (it.m_equipped && it.m_gridPos.y < HiddenTop && !p.IsItemEquiped(it)) { it.m_equipped = false; changed = true; }
+
+			UpdateEffects(p);
+
+			WornLast.Clear();
+			foreach (ItemDrop.ItemData it in inv.m_inventory)
+			{
+				int s = SectionOf(it);
+				if ((s == Armor || s == Utility || s == Trinket) && it.m_equipped) WornLast[it] = s;
+			}
+			if (changed) inv.Changed();
+		}
+
+		/// <summary>Puts vanilla's worn utility item or trinket into a free panel slot (or swaps out an extra).</summary>
+		private static bool Gather(Player p, Inventory inv, ItemDrop.ItemData v)
+		{
+			if (v == null || !inv.ContainsItem(v)) return false;
+			int s = SectionFor(v);
+			if (s != Utility && s != Trinket) return false;
+			if (SectionOf(v) == s) return false;
+			for (int i = 0; i < Cols; i++)
+				if (At(inv, s, i) == null) { v.m_gridPos = ToBag(s, i); return true; }
+			for (int i = 0; i < Cols; i++)
+			{
+				ItemDrop.ItemData other = At(inv, s, i);
+				if (other == null || other == p.m_utilityItem || other == p.m_trinketItem) continue;
+				other.m_gridPos = v.m_gridPos;
+				other.m_equipped = false;
+				v.m_gridPos = ToBag(s, i);
+				return true;
+			}
+			return false;
+		}
+
+		/// <summary>Extras' worn effects (Megingjord's carry weight, the Wishbone, the wisp...).</summary>
+		private static void UpdateEffects(Player p)
+		{
+			SEMan se = p.GetSEMan();
+			var want = new HashSet<int>();
+			foreach (ItemDrop.ItemData it in Extras)
+			{
+				StatusEffect e = it.m_shared.m_equipStatusEffect;
+				if (e == null) continue;
+				int hash = e.NameHash();
+				want.Add(hash);
+				if (!se.HaveStatusEffect(hash)) se.AddStatusEffect(hash, false, it.m_quality, 0f);
+				AddedEffects.Add(hash);
+			}
+			foreach (int hash in new List<int>(AddedEffects))
+			{
+				if (want.Contains(hash)) continue;
+				AddedEffects.Remove(hash);
+				bool vanillaHasIt = false;
+				foreach (StatusEffect e in p.m_equipmentStatusEffects) if (e != null && e.NameHash() == hash) vanillaHasIt = true;
+				if (!vanillaHasIt) se.RemoveStatusEffect(hash, true);
+			}
+		}
+
+		private static void ClearExtras(Player p)
+		{
+			foreach (ItemDrop.ItemData it in Extras) if (!p.IsItemEquiped(it)) it.m_equipped = false;
+			Extras.Clear();
+			if (p != null) UpdateEffects(p);
+			WornLast.Clear();
+		}
+
+		// ---------------- the panel ----------------
+
+		private static GameObject _root;
+		private static InventoryGrid _grid;
+		private static RectTransform _gridRt;
+		private static bool _failed, _sized;
+
+		[HarmonyPatch(typeof(InventoryGui), nameof(InventoryGui.Update))]
+		private static class Patch_GuiUpdate
+		{
+			private static void Postfix(InventoryGui __instance)
+			{
+				Player p = Player.m_localPlayer;
+				bool show = On && p != null && InventoryGui.IsVisible() && Mine(p.m_inventory);
+				if (!show) { if (_root != null && _root.activeSelf) _root.SetActive(false); return; }
+				if (_root == null)
+				{
+					if (_failed) return;
+					try { Build(__instance); }
+					catch (Exception ex) { _failed = true; Plugin.Log.LogWarning($"Equipment panel UI: {ex}"); return; }
+				}
+				if (!_root.activeSelf) _root.SetActive(true);
+				try
+				{
+					_grid.UpdateInventory(p.m_inventory, p, __instance.m_dragItem);
+					Layout(__instance);
+					UpdateLabels(p.m_inventory);
+				}
+				catch (Exception ex) { _failed = true; _root.SetActive(false); Plugin.Log.LogWarning($"Equipment panel UI: {ex}"); }
+			}
+		}
+
+		private static void Build(InventoryGui gui)
+		{
+			RectTransform player = gui.m_player;
+			_root = new GameObject("LLA_EquipPanel", typeof(RectTransform), typeof(CanvasGroup));
+			var rt = (RectTransform)_root.transform;
+			rt.SetParent(player.parent, false);
+			rt.SetSiblingIndex(player.GetSiblingIndex());   // behind the bag's tabs, like the bag panel itself
+			rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
+			rt.pivot = new Vector2(0f, 1f);
+
+			// Same background as the bag.
+			Image bg = player.GetComponent<Image>();
+			var img = _root.AddComponent<Image>();
+			if (bg != null)
+			{
+				img.sprite = bg.sprite;
+				img.type = bg.type;
+				img.color = bg.color;
+				img.material = bg.material;
+				img.pixelsPerUnitMultiplier = bg.pixelsPerUnitMultiplier;
+			}
+			else img.color = new Color(0.2f, 0.15f, 0.1f, 0.9f);
+
+			// A copy of the bag's grid, emptied.
+			GameObject copy = UnityEngine.Object.Instantiate(gui.m_playerGrid.gameObject, rt);
+			copy.name = "LLA_EquipGrid";
+			_grid = copy.GetComponent<InventoryGrid>();
+			_gridRt = (RectTransform)copy.transform;
+			if (_grid.m_gridRoot != null)
+				for (int i = _grid.m_gridRoot.childCount - 1; i >= 0; i--)
+					UnityEngine.Object.Destroy(_grid.m_gridRoot.GetChild(i).gameObject);
+			_grid.m_elements.Clear();
+			_grid.m_width = 0;
+			_grid.m_height = 0;
+			_grid.m_inventory = null;
+			_grid.m_onSelected = OnSelected;
+			_grid.m_onRightClick = OnRightClick;
+			_grid.m_onEnter = gui.m_playerGrid.m_onEnter;                     // delegates aren't copied with the object
+			_grid.CanDropDragOntoItem = gui.m_playerGrid.CanDropDragOntoItem;
+			_grid.m_onReleased = null;
+			_grid.OnSetTouchSelection = null;
+			_grid.OnMoveToUpperInventoryGrid = null;
+			_grid.OnMoveToLowerInventoryGrid = null;
+			foreach (ScrollRect sr in copy.GetComponentsInChildren<ScrollRect>(true)) sr.enabled = false;
+			if (_grid.m_scrollbar != null) _grid.m_scrollbar.gameObject.SetActive(false);
+
+			// Its own controller group, after the vanilla ones (LB/RB cycles to it).
+			UIGroupHandler group = copy.GetComponent<UIGroupHandler>();
+			if (group == null)
+			{
+				UIGroupHandler like = gui.m_playerGrid.m_uiGroup;
+				_root.SetActive(false);
+				group = _root.AddComponent<UIGroupHandler>();
+				group.m_canvasGroup = _root.GetComponent<CanvasGroup>();
+				if (like != null) group.m_groupPriority = like.m_groupPriority;
+				_root.SetActive(true);
+			}
+			group.m_defaultElement = null;
+			group.m_enableWhenActiveAndGamepad = null;
+			_grid.m_uiGroup = group;
+			var groups = new List<UIGroupHandler>(gui.m_uiGroups);
+			if (!groups.Contains(group)) { groups.Add(group); gui.m_uiGroups = groups.ToArray(); }
+			group.SetActive(false);
+			_sized = false;
+		}
+
+		/// <summary>To the right of the bag's armor and weight tabs, top-aligned with the bag.</summary>
+		private static void Layout(InventoryGui gui)
+		{
+			var rt = (RectTransform)_root.transform;
+			const float pad = 12f;
+			if (!_sized && _grid.m_width > 0)
+			{
+				Vector2 size = _grid.GetWidgetSize();
+				_gridRt.anchorMin = _gridRt.anchorMax = new Vector2(0f, 1f);
+				_gridRt.pivot = new Vector2(0f, 1f);
+				_gridRt.sizeDelta = size;
+				_gridRt.anchoredPosition = new Vector2(pad, -pad);
+				if (_grid.m_gridRoot != null && _grid.m_gridRoot != _gridRt)
+				{
+					_grid.m_gridRoot.anchorMin = _grid.m_gridRoot.anchorMax = new Vector2(0f, 1f);
+					_grid.m_gridRoot.pivot = new Vector2(0f, 1f);
+					_grid.m_gridRoot.anchoredPosition = Vector2.zero;
+					_grid.m_gridRoot.sizeDelta = size;
+				}
+				rt.sizeDelta = size + new Vector2(pad * 2f, pad * 2f);
+				_sized = true;
+			}
+			var corners = new Vector3[4];
+			gui.m_player.GetWorldCorners(corners);
+			float top = corners[1].y, right = corners[2].x;
+			RectTransform tab = gui.m_armor != null ? gui.m_armor.transform.parent as RectTransform : null;
+			if (tab != null)
+			{
+				tab.GetWorldCorners(corners);
+				right = Mathf.Max(right, corners[2].x);
+			}
+			Vector3 at = new Vector3(right + 10f * gui.m_player.lossyScale.x, top, rt.position.z);
+			if ((rt.position - at).sqrMagnitude > 0.01f) rt.position = at;
+		}
+
+		private static void UpdateLabels(Inventory inv)
+		{
+			if (_grid.m_elements == null || _grid.m_width != Cols) return;
+			TMP_FontAsset font = InventoryGui.instance?.m_armor?.font;
+			for (int i = 0; i < _grid.m_elements.Count && i < Cols * SectionCount; i++)
+			{
+				var el = _grid.m_elements[i];
+				if (el == null) continue;
+				GameObject go = el.gameObject;
+				int section = i / Cols, slot = i % Cols;
+				Transform lt = go.transform.Find("LLA_Label");
+				TextMeshProUGUI label;
+				if (lt == null)
+				{
+					var lgo = new GameObject("LLA_Label", typeof(RectTransform));
+					lgo.transform.SetParent(go.transform, false);
+					label = UiText.Add(lgo, font);
+					label.fontSize = 14;
+					label.color = new Color(0.62f, 0.6f, 0.55f, 0.85f);
+					label.alignment = TextAlignmentOptions.TopLeft;
+					label.raycastTarget = false;
+					label.enableWordWrapping = false;
+					var lrt = (RectTransform)lgo.transform;
+					lrt.anchorMin = Vector2.zero;
+					lrt.anchorMax = Vector2.one;
+					lrt.offsetMin = new Vector2(5f, 3f);
+					lrt.offsetMax = new Vector2(-3f, -3f);
+					label.text = Labels[section][slot];
+				}
+				else label = lt.GetComponent<TextMeshProUGUI>();
+				if (label != null) label.gameObject.SetActive(At(inv, section, slot) == null);
+			}
+		}
+
+		private static void OnSelected(InventoryGrid grid, ItemDrop.ItemData item, Vector2i pos, InventoryGrid.Modifier mod)
+		{
+			InventoryGui gui = InventoryGui.instance;
+			if (gui == null) return;
+			if (gui.m_dragItem != null && !Accepts(pos.y, pos.x, gui.m_dragItem))
+			{
+				Player.m_localPlayer?.Message(MessageHud.MessageType.Center, $"That goes in another slot");
+				return;
+			}
+			gui.OnSelectedItem(gui.m_playerGrid, item, ToBag(pos.y, pos.x), mod);
+			if (_grid != null && _grid.m_uiGroup != null) gui.SetActiveGroup(_grid.m_uiGroup, false);   // it switched to the bag's group
+		}
+
+		private static void OnRightClick(InventoryGrid grid, ItemDrop.ItemData item, Vector2i pos)
+		{
+			InventoryGui gui = InventoryGui.instance;
+			if (gui != null) gui.OnRightClickItem(gui.m_playerGrid, item, ToBag(pos.y, pos.x));
+		}
+
+		/// <summary>The panel's grid reads its slots from the hidden rows.</summary>
+		[HarmonyPatch(typeof(InventoryGrid), nameof(InventoryGrid.GetItem))]
+		private static class Patch_GridItem
+		{
+			private static bool Prefix(InventoryGrid __instance, Vector2i cursorPosition, ref ItemDrop.ItemData __result)
+			{
+				if (_grid == null || __instance != _grid || __instance.m_inventory == null) return true;
+				if (cursorPosition.x < 0 || cursorPosition.y < 0 || cursorPosition.x >= Cols || cursorPosition.y >= SectionCount) { __result = null; return false; }
+				Vector2i at = ToBag(cursorPosition.y, cursorPosition.x);
+				__result = __instance.m_inventory.GetItemAt(at.x, at.y);
+				return false;
+			}
+		}
+
+		private class GridState
+		{
+			public Inventory Inv;
+			public List<ItemDrop.ItemData> Items;
+			public int Width, Height;
+			public List<KeyValuePair<ItemDrop.ItemData, Vector2i>> Moved;
+		}
+
+		/// <summary>
+		/// While a grid draws: the bag's grid sees only the visible rows; the panel's grid sees only the hidden rows,
+		/// laid out as its 4 x 5 slots. Everything is put back right after.
+		/// </summary>
+		[HarmonyPatch(typeof(InventoryGrid), nameof(InventoryGrid.UpdateInventory))]
+		private static class Patch_GridDraw
+		{
+			private static void Prefix(InventoryGrid __instance, Inventory inventory, out GridState __state)
+			{
+				__state = null;
+				InventoryGui gui = InventoryGui.instance;
+				if (gui == null || !Mine(inventory)) return;
+				bool bag = __instance == gui.m_playerGrid, panel = _grid != null && __instance == _grid;
+				if (!bag && !panel) return;
+				__state = new GridState { Inv = inventory, Items = inventory.m_inventory, Width = inventory.m_width, Height = inventory.m_height };
+				if (bag)
+				{
+					int rows = Visible;
+					inventory.m_inventory = __state.Items.FindAll(it => it.m_gridPos.y < rows);
+					inventory.m_height = rows;
+				}
+				else
+				{
+					var list = new List<ItemDrop.ItemData>();
+					__state.Moved = new List<KeyValuePair<ItemDrop.ItemData, Vector2i>>();
+					foreach (ItemDrop.ItemData it in __state.Items)
+					{
+						if (!FromBag(it.m_gridPos, out int s, out int slot)) continue;
+						__state.Moved.Add(new KeyValuePair<ItemDrop.ItemData, Vector2i>(it, it.m_gridPos));
+						it.m_gridPos = new Vector2i(slot, s);
+						list.Add(it);
+					}
+					inventory.m_inventory = list;
+					inventory.m_width = Cols;
+					inventory.m_height = SectionCount;
+				}
+			}
+
+			private static void Finalizer(GridState __state)
+			{
+				if (__state == null) return;
+				if (__state.Moved != null)
+					foreach (KeyValuePair<ItemDrop.ItemData, Vector2i> kv in __state.Moved) kv.Key.m_gridPos = kv.Value;
+				__state.Inv.m_inventory = __state.Items;
+				__state.Inv.m_width = __state.Width;
+				__state.Inv.m_height = __state.Height;
+			}
+		}
+	}
+}

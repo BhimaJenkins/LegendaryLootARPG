@@ -33,7 +33,7 @@ namespace LegendaryLoot.Classes
 	///   Counterblow %         after a parry, your next hit deals this much more (within 5 s)
 	///   Rally %               a heavy attack with a shield taunts enemies within 10 m; you take this much less for 8 s (60 s)
 	///   LastStand %           dropping below 30% health: for 10 s blocking is free and each block heals this % (3 min)
-	///   Reckoning %           each block is stored (up to 5); your next normal attack that lands adds one extra hit per
+	///   Reckoning %           with a shield: each block is stored (up to 5); your next normal attack that lands adds one extra hit per
 	///                         stored block, each this % of that hit (like Windfury)
 	/// Only the local player's own talents count.
 	/// </summary>
@@ -119,6 +119,10 @@ namespace LegendaryLoot.Classes
 			if (rampage > 0f) Buffs.Add("rampage", rampage, RampageSeconds, RampageStacks);
 		}
 
+		/// <summary>True with a shield in the off hand (Reckoning only works with one).</summary>
+		public static bool HasShield(Humanoid h) =>
+			h != null && h.m_leftItem != null && h.m_leftItem.m_shared.m_itemType == ItemDrop.ItemData.ItemType.Shield;
+
 		/// <summary>Enemies within range turn on you (Rally, Unbroken).</summary>
 		public static void Taunt(Player p, float range)
 		{
@@ -195,7 +199,7 @@ namespace LegendaryLoot.Classes
 				}
 
 				// Reckoning: a normal attack that lands pays back the stored blocks as extra hits.
-				if (ReckoningStacks > 0 && !ExtraAttacks.InExtraHit && self.m_currentAttack != null && !self.m_currentAttackIsSecondary)
+				if (ReckoningStacks > 0 && HasShield(self) && !ExtraAttacks.InExtraHit && self.m_currentAttack != null && !self.m_currentAttackIsSecondary)
 				{
 					float share = Stat("Reckoning");
 					if (share > 0f)
@@ -398,7 +402,7 @@ namespace LegendaryLoot.Classes
 			{
 				if (!__result || __state < 0f) return;
 				if (Stat("BlockImmovable") > 0f) hit.m_pushForce = 0f; // Immovable: no knockback
-				if (Stat("Reckoning") > 0f && ReckoningStacks < ReckoningMax)
+				if (Stat("Reckoning") > 0f && ReckoningStacks < ReckoningMax && HasShield(__instance)) // shield blocks only
 				{
 					ReckoningStacks++;
 					SoundLibrary.PlayAt(ReckoningSound, __instance.transform.position);

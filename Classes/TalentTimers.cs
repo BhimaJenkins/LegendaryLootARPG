@@ -37,12 +37,14 @@ namespace LegendaryLoot.Classes
 		{
 			public string Id, Stat;
 			public System.Func<int> Count;
+			public System.Func<bool> Usable;
 			public int Max;
 		}
 
 		private static readonly List<Stack> Stacks = new List<Stack>
 		{
-			new Stack { Id = "W-B3b", Stat = "Reckoning", Count = () => WarriorEffects.ReckoningStacks, Max = WarriorEffects.ReckoningMax },
+			new Stack { Id = "W-B3b", Stat = "Reckoning", Count = () => WarriorEffects.ReckoningStacks, Max = WarriorEffects.ReckoningMax,
+				Usable = () => WarriorEffects.HasShield(Player.m_localPlayer) },
 		};
 
 		public static bool IsReady(string id)
@@ -130,7 +132,7 @@ namespace LegendaryLoot.Classes
 					}
 					int count = st.Count();
 					s.Fill.fillAmount = count > 0 ? 1f : 0f;       // lit while something is stored
-					s.Group.alpha = 1f;
+					s.Group.alpha = st.Usable == null || st.Usable() ? 1f : 0.4f; // faded when it can't be used (Reckoning: no shield)
 					s.Phase = 0f;
 					Label(s, size).text = count > 0 ? count.ToString() : "";
 				}

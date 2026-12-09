@@ -204,8 +204,8 @@ namespace LegendaryLoot.Classes
 			{
 				if (Current() == "Warrior")
 				{
-					// Wrath at 50 and at 100: a half-size bullseye played backward, and a claw slash.
-					ReverseVfx.Play(WarriorReadyFx, p.GetCenterPoint(), p.transform, 1f, 0f, scale: 0.5f);
+					// Wrath at 50 and at 100: a half-size bullseye on you, and a claw slash.
+					ReverseVfx.PlayAttached(WarriorReadyFx, p.transform, null, 6f, 0.5f);
 					Spawn(WarriorReadySound, p);
 				}
 				else

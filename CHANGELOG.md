@@ -3,6 +3,38 @@
 (Numbering restarted at 0.0.1 after 0.9.9. The history before the restart is in OLD_CHANGELOG.md on GitHub:
 https://github.com/BhimaJenkins/LegendaryLootARPG/blob/main/OLD_CHANGELOG.md)
 
+## 0.0.76
+**Now with Classes!** The Warrior and the Hunter are playable. The Mage and the Rogue are hidden until they're ready.
+- Classes are on by default (`6 - Classes / Enabled`). An existing config keeps its old setting.
+- The Warrior and Hunter trainers appear beside the spawn stones in every world (once per world, on the flattest
+  dry side), and each character gets a 15-second map and minimap ping to them on their first visit. Trainers can
+  still be built for free from the hammer's Misc tab.
+- Every Warrior and Hunter talent is now active (57 per class).
+- Warrior:
+  - New resource, **Wrath**: built by hits you deal (more for heavy attacks) and hits you take; drains once you've
+    been out of combat for 5 seconds. Abilities fire at 50 (weaker) or 100 (full), with a cue at each mark.
+  - **Blitz** (Weapon Master): plant your feet and unleash 6 swings, or 8 and a staggering finisher at 100.
+  - **Unbroken** (Shieldwall): 25% or 50% less damage for 8 seconds (taunting at 100), ending in a shield slam
+    that staggers enemies around you.
+  - Majors: Rampage, Executioner, Battle Cry, Warlord (a cone of force every 4th swing), Counterblow, Rally,
+    Last Stand and Reckoning (shield blocks store charges for extra strikes).
+  - Minors and class bonuses: armor, block power, Immovable, parry window, Momentum, Giant's Grip, Stoneheart and
+    more.
+- Hunter:
+  - Marksman majors work with spears too; Marked Prey and Long Shot toned down; reworked Marksman minors (bows,
+    crossbows and spears, pierce damage, stamina regen).
+  - Survivalist reworked: Trail Rations folded into Hardy; new Frenzied Slashes.
+  - Pets: Alpha gives +50% health and stagger without growing the pet; Call of the Wild spirit wolves; Instinct
+    also builds from knives, fists, axes and pet hits (not pet hits for Marksman).
+  - Pets get a taller health bar with their health in numbers, and drop no loot.
+- An icon tray by the XP bar shows talent cooldowns and Reckoning charges.
+- Class info page on the talent screen (LB or Tab): portrait, starting bonuses, class passive, resource and both
+  abilities.
+- The Character Sheet has Class and Talents sections and keeps its scroll position.
+- New sounds and icons for Rally and Reckoning; updated talent icons.
+- Fixes: Shieldwall armor and block talents now apply; Blitz no longer adds a vanilla hit; Keen Combat skill hits no
+  longer hurt your pets.
+
 ## 0.0.75
 - The class XP bar is half as tall (text and padding scaled to match) and 80% opaque, text included, so it sits
   more quietly on screen. Two new client settings under 6 - Classes adjust it live: XP bar size (0.3 - 1.5; 1 = the

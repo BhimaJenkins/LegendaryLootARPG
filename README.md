@@ -6,6 +6,11 @@ the server and every client; the server's settings and data files are synced to 
 
 **This is a beta (0.0.x).** Expect balance changes; your feedback shapes them.
 
+## Now with Classes!
+
+The Warrior and the Hunter are here, with talent trees, class resources and abilities. Their trainers wait beside
+the spawn stones in every world. [More below](#classes).
+
 ![The Legendary Loot and ARPG game loop: get work from the vendors, venture forth, sell your spare gear, and craft magic gear of your own](https://raw.githubusercontent.com/BhimaJenkins/LegendaryLootARPG/main/assets/gameloop.jpg)
 
 ## Loot
@@ -75,25 +80,38 @@ shows when the next ones appear.
   **Apex Predator** (two stars stronger, with much better odds of a Unique). Kill them all for a reward chest. No map
   circle, no timer: you won't see it coming.
 
-## Classes (in development)
+## Classes
 
-A class system is being built: Warrior, Mage, Hunter and Rogue, with XP, levels, starting bonuses and (later) class
-trainers, talent trees and class abilities. It's **off by default**; turn on `6 - Classes / Enabled` to try it. So far:
+Pick a class at its trainer and level it up to 60. Each class has its own talent tree, resource and abilities. The
+Warrior and the Hunter are playable now; the Mage and the Rogue are coming soon.
 
-- Kills give XP by the creature's home biome and stars (bosses give more). Everyone within 30 m of a kill gets the
-  full XP. Quests and won world events give XP too.
-- Each class adds skill levels (on top of your real skill, past 100 like +skill gear) and some health, stamina or Eitr.
-- Each class keeps its own level and XP; only your current class counts.
-- An XP bar at the bottom of the screen (its size and opacity are settings).
-- Class trainers in the hammer's Misc tab (free; any class you've played, or any with no class yet): become a class,
-  train your next level for gold once its XP is banked, reset your talents, and sell gear.
-- Levels 1 to 60 (7 or 8 per biome), with 60 talent points by level 60 (one a level, two at level 2).
-- A talent tree for each class (`talents.yml`): open it with K, with the left stick while your inventory grid has
-  focus, with the talent button under your weight in the inventory, or at your trainer. Each side is a chain of class bonuses and majors; each class bonus has two minors (up to 5 points
-  each), and inside each segment the next class bonus and the major each need 5 more points on that side. Talent effects are still being built.
-  Its icons are PNGs in `textures/talents` (white on transparent, named by talent: `H-A.png` for the Marksman class
-  bonuses, `H-AM2.png` for Volley...); replace any with your own.
-- `classes.yml` holds the classes, XP and levels.
+![The class info pages: Warrior and Hunter, with the Mage and Rogue coming soon](https://raw.githubusercontent.com/BhimaJenkins/LegendaryLootARPG/main/assets/classes.jpg)
+
+- **Warrior**: a front-line fighter with big weapons or a shield wall. Weapon Master or Shieldwall. Builds **Wrath**
+  in combat (it drains once the fight is over) and spends it at 50 or 100 on **Blitz**, a flurry of strikes, or
+  **Unbroken**, which cuts the damage you take and keeps enemies on you.
+- **Hunter**: a ranged fighter with a pet that's always at their side. Marksman or Tamer & Survivalist. Builds
+  **Instinct** and spends it on **Hawkeye** (faster draws, piercing arrows) or **Call of the Wild** (your pets
+  hit harder and two spirit wolves join the fight). Choose your pet at your trainer; you unlock more as you beat
+  bosses.
+- **Trainers by the spawn stones.** In every world, the Warrior and Hunter trainers stand beside the stone circle
+  where you start, and the map pings them the first time each character comes by. You can also build a trainer
+  for free from the hammer's Misc tab (any class you've played, or any if you have no class yet). At a trainer you
+  become a class, train your next level for gold once its XP is banked, reset your talents and sell gear.
+- **Talents**: two specializations per class, each a chain of class bonuses, minor talents (up to 5 points each)
+  and named major talents. You get 60 talent points by level 60. Open the tree with K, with the left stick while
+  your inventory grid has focus, with the talent button under your weight, or at your trainer. LB or Tab shows the
+  class info page.
+- **XP**: kills give XP by the creature's home biome and stars (bosses give more). Everyone within 30 m of a kill
+  gets the full XP. Bounties, delves and won world events give XP too. Each class keeps its own level and XP.
+- The Character Sheet (top of the Compendium) shows your class, specialization and every bonus your talents give.
+- Each class adds skill levels (on top of your real skill, past 100 like +skill gear) and some health, stamina or
+  Eitr.
+- Classes are on by default; turn off `6 - Classes / Enabled` to play without them (your class and XP are kept).
+- `classes.yml` holds the classes, XP and levels; `talents.yml` the talent trees. Talent icons are PNGs in
+  `textures/talents` (white on transparent, named by talent: `H-A.png`, `W-AM2.png`...); replace any with your own.
+
+![The Warrior and Hunter talent trees](https://raw.githubusercontent.com/BhimaJenkins/LegendaryLootARPG/main/assets/classtalents.jpg)
 
 ## Also
 
@@ -162,9 +180,9 @@ Enemies:
 - `lla-hunted [apex|normal]`: start a Hunted event on you now.
 - `lla-chestpings [clear]`: list (or clear) your reward chest map pings.
 
-Classes (with `6 - Classes / Enabled` on):
+Classes:
 
-- `lla-class [Warrior|Mage|Hunter|Rogue|none]`: show your class, or switch class.
+- `lla-class [Warrior|Hunter|none]`: show your class, or switch class.
 - `lla-xp <amount>`: add class XP.
 - `lla-train`: train your next level once its XP is banked (free, skipping the trainer).
 - `lla-items <text>`: list item prefab names containing the text, e.g. `lla-items flametal`.

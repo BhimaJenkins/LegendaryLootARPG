@@ -43,10 +43,17 @@ namespace LegendaryLoot.Enemies
 			return whole + (Random.value < m - whole ? 1 : 0);
 		}
 
+		/// <summary>Bosses, and creatures listed under countExcluded in enemies.yml (the Root Forest's roots).</summary>
 		private static bool IsBoss(GameObject prefab)
 		{
 			Character c = prefab != null ? prefab.GetComponent<Character>() : null;
-			return c != null && c.m_boss;
+			if (c == null) return false;
+			if (c.m_boss) return true;
+			List<string> skip = Data.DataStore.Enemies?.CountExcluded;
+			if (skip != null)
+				foreach (string s in skip)
+					if (!string.IsNullOrEmpty(s) && prefab.name.IndexOf(s, StringComparison.OrdinalIgnoreCase) >= 0) return true;
+			return false;
 		}
 
 		// ---------- overworld spawns and raids ----------

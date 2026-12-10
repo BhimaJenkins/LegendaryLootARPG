@@ -3,6 +3,10 @@
 (Numbering restarted at 0.0.1 after 0.9.9. The history before the restart is in OLD_CHANGELOG.md on GitHub:
 https://github.com/BhimaJenkins/LegendaryLootARPG/blob/main/OLD_CHANGELOG.md)
 
+## 0.0.82
+- The Enemy count setting no longer multiplies the roots of the Root Forest (TentaRoot_wild) or the Elder's
+  (TentaRoot): they spawn in vanilla numbers. Add others under `countExcluded` in `enemies.yml`.
+
 ## 0.0.81
 - **Inventory overhaul** (`7 - Inventory`, with a switch to turn it all off):
   - One more bag row for each boss defeated, up to the game's maximum of 9, plus an Extra rows setting.
@@ -13,8 +17,6 @@ https://github.com/BhimaJenkins/LegendaryLootARPG/blob/main/OLD_CHANGELOG.md)
 - The talent tab sits between the armor and weight tabs at any bag size.
 - **Bog Witch Brew** from the Bog Witch (200 gold): drinks one of every kind of mead you carry, skipping any you
   can't drink right now. It isn't used up.
-- The Enemy count setting no longer multiplies the roots of the Root Forest (TentaRoot_wild) or the Elder's
-  (TentaRoot): they spawn in vanilla numbers. Add others under `countExcluded` in `enemies.yml`.
 
 ## 0.0.80
 - No more "character used for Ellipsis is not available" warnings in the log when talking to Haldor, Hildir or the

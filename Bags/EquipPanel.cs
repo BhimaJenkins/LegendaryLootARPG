@@ -526,6 +526,7 @@ namespace LegendaryLoot.Bags
 					_grid.UpdateInventory(p.m_inventory, p, __instance.m_dragItem);
 					Layout(__instance);
 					HideHotkeys();
+					Gamepad(__instance);
 					UpdateLabels(p.m_inventory);
 				}
 				catch (Exception ex) { _failed = true; _root.SetActive(false); Plugin.Log.LogWarning($"Equipment panel UI: {ex}"); }
@@ -650,6 +651,37 @@ namespace LegendaryLoot.Bags
 			if (delta.sqrMagnitude > 0.25f) _gridRt.position += delta;
 		}
 
+		private static int _lastBagX = -1, _lastPanelX = -1;
+
+		/// <summary>
+		/// Controller: right from the bag's right edge goes into the panel, left from the panel's left edge comes back.
+		/// Uses last frame's column, so the move that reaches the edge doesn't also jump.
+		/// </summary>
+		private static void Gamepad(InventoryGui gui)
+		{
+			InventoryGrid bag = gui.m_playerGrid;
+			UIGroupHandler bagGroup = bag != null ? bag.m_uiGroup : null, panelGroup = _grid.m_uiGroup;
+			if (bag == null || bagGroup == null || panelGroup == null) return;
+			bool right = ZInput.GetButtonDown("JoyDPadRight") || ZInput.GetButtonDown("JoyLStickRight");
+			bool left = ZInput.GetButtonDown("JoyDPadLeft") || ZInput.GetButtonDown("JoyLStickLeft");
+			if (bagGroup.IsActive && right && _lastBagX >= bag.m_width - 1 && bag.m_width > 0)
+			{
+				gui.SetActiveGroup(panelGroup, true);
+				_grid.m_selected = new Vector2i(0, Mathf.Clamp(bag.m_selected.y, 0, SectionCount - 1));
+				_lastBagX = _lastPanelX = -1;
+				return;
+			}
+			if (panelGroup.IsActive && left && _lastPanelX == 0)
+			{
+				gui.SetActiveGroup(bagGroup, true);
+				bag.m_selected = new Vector2i(Mathf.Max(0, bag.m_width - 1), Mathf.Clamp(_grid.m_selected.y, 0, Mathf.Max(0, bag.m_height - 1)));
+				_lastBagX = _lastPanelX = -1;
+				return;
+			}
+			_lastBagX = bagGroup.IsActive ? bag.m_selected.x : -1;
+			_lastPanelX = panelGroup.IsActive ? _grid.m_selected.x : -1;
+		}
+
 		/// <summary>The panel's top row isn't the hotbar: hide the 1-4 key numbers vanilla puts on it.</summary>
 		private static void HideHotkeys()
 		{
@@ -704,14 +736,20 @@ namespace LegendaryLoot.Bags
 				Player.m_localPlayer?.Message(MessageHud.MessageType.Center, $"That goes in another slot");
 				return;
 			}
-			gui.OnSelectedItem(gui.m_playerGrid, item, ToBag(pos.y, pos.x), mod);
+			// The grid passes the item at the same spot in the bag (it reads the inventory directly): use the slot's own.
+			Vector2i at = ToBag(pos.y, pos.x);
+			item = Player.m_localPlayer?.m_inventory?.GetItemAt(at.x, at.y);
+			gui.OnSelectedItem(gui.m_playerGrid, item, at, mod);
 			if (_grid != null && _grid.m_uiGroup != null) gui.SetActiveGroup(_grid.m_uiGroup, false);   // it switched to the bag's group
 		}
 
 		private static void OnRightClick(InventoryGrid grid, ItemDrop.ItemData item, Vector2i pos)
 		{
 			InventoryGui gui = InventoryGui.instance;
-			if (gui != null) gui.OnRightClickItem(gui.m_playerGrid, item, ToBag(pos.y, pos.x));
+			if (gui == null) return;
+			Vector2i at = ToBag(pos.y, pos.x);
+			item = Player.m_localPlayer?.m_inventory?.GetItemAt(at.x, at.y);
+			if (item != null) gui.OnRightClickItem(gui.m_playerGrid, item, at);
 		}
 
 		/// <summary>The controller's selected slot in the panel, read from the hidden rows.</summary>

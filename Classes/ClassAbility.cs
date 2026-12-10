@@ -231,9 +231,30 @@ namespace LegendaryLoot.Classes
 			}
 			if ((rtDown || keyDown) && Ready && CanUse(p))
 			{
+				// Blitz with a bow, knife, fists...: as if Blitz were on cooldown. The press isn't swallowed, so Keen
+				// Combat (or another mod on the same button) still gets it; a short note now and then, never spammed.
+				if (AbilityName == "Blitz" && !WarriorAbilities.CanBlitz(p.GetCurrentWeapon()))
+				{
+					NoBlitzNote(p);
+					return;
+				}
 				Use(p);
 				Swallowing = true;
 			}
+		}
+
+		private static ItemDrop.ItemData _notedWeapon;
+		private static float _notedAt = -999f;
+		private const float NoteEvery = 60f;
+
+		/// <summary>Once per weapon you draw (and at most once a minute for the same one).</summary>
+		private static void NoBlitzNote(Player p)
+		{
+			ItemDrop.ItemData w = p.GetCurrentWeapon();
+			if (w == _notedWeapon && Time.time - _notedAt < NoteEvery) return;
+			_notedWeapon = w;
+			_notedAt = Time.time;
+			p.Message(MessageHud.MessageType.TopLeft, "Blitz needs a melee weapon (not bows, knives or fists)");
 		}
 
 		private static bool CanUse(Player p)
@@ -247,11 +268,6 @@ namespace LegendaryLoot.Classes
 
 		private static void Use(Player p)
 		{
-			if (AbilityName == "Blitz" && !WarriorAbilities.CanBlitz(p.GetCurrentWeapon()))
-			{
-				p.Message(MessageHud.MessageType.Center, "Blitz needs a melee weapon (not knives or fists)");
-				return;   // Wrath kept
-			}
 			bool full = Value >= Max;
 			Value = 0f;
 			Save();

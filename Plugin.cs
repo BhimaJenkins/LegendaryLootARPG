@@ -38,6 +38,7 @@ namespace LegendaryLoot
 		public static ConfigEntry<bool> NextBiomeDrops;
 		public static ConfigEntry<float> EnemyCount;
 		public static ConfigEntry<EnemyDifficulty> Difficulty;
+		public static ConfigEntry<bool> StackDrops;
 		public static ConfigEntry<float> WeaponShare;
 		public static ConfigEntry<float> PersonalLootMinutes;
 		public static ConfigEntry<float> BossLootRange;
@@ -146,6 +147,9 @@ namespace LegendaryLoot
 				                      "Very Hard: as Hard, but every creature has at least 1 star, and 2x as many unique enemies. " +
 				                      "Hel: every creature has at least 2 stars, each extra-star roll is twice as likely, biome caps +1, and 3x as many unique enemies. " +
 				                      "Bosses, bounty targets and Hunted packs with set stars are unchanged."));
+			StackDrops = config("5 - Enemies", "Stack creature drops", true,
+				"Creature drops land as stacks (30 resin is one item with 30 in it) instead of one item per unit, " +
+				"which lags with big swarms. Turn off if another drop mod needs vanilla's way.");
 			EnemyCount = config("5 - Enemies", "Enemy count", 1f,
 				new ConfigDescription("Multiplies how many creatures spawn, 1x (normal) to 3x: overworld spawns, raids, nests, camps, dungeons, Horde waves and Hunted packs. Bosses, Apex Predators and the other events are never multiplied.",
 					new AcceptableValueRange<float>(1f, 3f)));

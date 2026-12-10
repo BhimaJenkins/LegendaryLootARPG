@@ -247,6 +247,11 @@ namespace LegendaryLoot.Classes
 
 		private static void Use(Player p)
 		{
+			if (AbilityName == "Blitz" && !WarriorAbilities.CanBlitz(p.GetCurrentWeapon()))
+			{
+				p.Message(MessageHud.MessageType.Center, "Blitz needs a melee weapon (not knives or fists)");
+				return;   // Wrath kept
+			}
 			bool full = Value >= Max;
 			Value = 0f;
 			Save();

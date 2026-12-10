@@ -34,10 +34,29 @@ namespace LegendaryLoot.Classes
 		private static bool _hitIsFinisher;
 		private static ItemDrop.ItemData _weapon;
 
+		/// <summary>Swords, axes, clubs, maces, polearms, spears and other melee weapons; not bows, crossbows, knives, fists or staffs.</summary>
+		public static bool CanBlitz(ItemDrop.ItemData w)
+		{
+			if (w == null) return false;
+			ItemDrop.ItemData.SharedData s = w.m_shared;
+			if (s.m_itemType == ItemDrop.ItemData.ItemType.Bow || s.m_itemType == ItemDrop.ItemData.ItemType.Torch) return false;
+			switch (s.m_skillType)
+			{
+				case Skills.SkillType.Bows:
+				case Skills.SkillType.Crossbows:
+				case Skills.SkillType.Knives:
+				case Skills.SkillType.Unarmed:
+				case Skills.SkillType.ElementalMagic:
+				case Skills.SkillType.BloodMagic:
+					return false;
+			}
+			return string.IsNullOrEmpty(s.m_ammoType);
+		}
+
 		public static void Blitz(Player p, bool full)
 		{
 			_weapon = p.GetCurrentWeapon();
-			if (_weapon == null) return;
+			if (!CanBlitz(_weapon)) return;
 			_full = full;
 			_swings = full ? BlitzSwingsFull : BlitzSwingsHalf;
 			_swing = 0;

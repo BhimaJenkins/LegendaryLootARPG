@@ -546,6 +546,7 @@ namespace LegendaryLoot.Bags
 			rt.SetSiblingIndex(player.GetSiblingIndex());   // behind the bag's tabs, like the bag panel itself
 			rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
 			rt.pivot = new Vector2(0f, 1f);
+			rt.localScale = new Vector3(0.8f, 0.8f, 1f);   // a bit smaller than the bag (text and all)
 
 			// Dark like the item tooltips, with the plain-item tooltip frame around it (added last, on top).
 			var img = _root.AddComponent<Image>();
@@ -679,7 +680,9 @@ namespace LegendaryLoot.Bags
 				TextMeshProUGUI t = UiText.Add(hgo, font);
 				t.text = Headers[row];
 				t.fontSize = 22f;
-				t.color = new Color(1f, 0.56f, 0.12f, 1f);
+				t.color = new Color32(0xE6, 0xB7, 0x52, 0xFF);   // #e6b752
+				try { t.outlineWidth = 0.18f; t.outlineColor = new Color32(0, 0, 0, 255); }   // thin black outline
+				catch (Exception ex) { Plugin.Debug($"Equipment panel heading outline: {ex.Message}"); }
 				t.alignment = TextAlignmentOptions.BottomLeft;
 				t.enableWordWrapping = false;
 				t.raycastTarget = false;

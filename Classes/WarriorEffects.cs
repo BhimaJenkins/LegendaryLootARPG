@@ -432,13 +432,13 @@ namespace LegendaryLoot.Classes
 			}
 		}
 
-		/// <summary>Immovable: blocking doesn't stagger you.</summary>
+		/// <summary>Immovable: blocking doesn't stagger you; nothing staggers you during Blitz.</summary>
 		[HarmonyPatch(typeof(Character), nameof(Character.AddStaggerDamage))]
 		private static class Patch_NoBlockStagger
 		{
 			private static bool Prefix(Character __instance, ref bool __result)
 			{
-				if (!_blocking || __instance != Player.m_localPlayer) return true;
+				if (!(_blocking || WarriorAbilities.Blitzing) || __instance != Player.m_localPlayer) return true;
 				__result = false;
 				return false;
 			}
@@ -472,6 +472,11 @@ namespace LegendaryLoot.Classes
 					if (iron > 0f && p.GetHealth() > p.GetMaxHealth() * 0.5f) less += iron;
 				}
 				less += GuardianNear(p) + Buffs.Get("rally") + Buffs.Get("unbroken") + LoneWolf.DamageReduction;
+				if (WarriorAbilities.Blitzing)
+				{
+					less += WarriorAbilities.BlitzDamageReduction;   // Blitz: 20% less damage and immovable
+					hit.m_pushForce = 0f;
+				}
 				if (less > 0f) hit.m_damage.Modify(Mathf.Max(0.1f, 1f - less / 100f));
 			}
 

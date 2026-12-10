@@ -20,6 +20,7 @@ namespace LegendaryLoot.Classes
 		public const int BlitzSwingsHalf = 6, BlitzSwingsFull = 8;
 		public const float BlitzSwingTime = 3.5f / 8f, BlitzSwingDamage = 0.4f, BlitzFinisherDamage = 1.5f;
 		public const float BlitzAnimSpeed = 2.2f, BlitzArc = 150f;
+		public const float BlitzDamageReduction = 20f;   // percent less damage taken while Blitzing (you're also immovable)
 		public const float UnbrokenSeconds = 8f, UnbrokenFull = 50f, UnbrokenHalf = 25f, UnbrokenTauntRange = 10f, SlamRange = 6f;
 		private static readonly Color SlashColor = new Color(1f, 0.82f, 0.45f);
 		private static readonly Color UnbrokenColor = new Color(0.45f, 0.75f, 1f); // light blue

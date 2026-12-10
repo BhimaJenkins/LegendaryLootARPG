@@ -57,6 +57,9 @@ namespace LegendaryLoot.Vendors
 				s.m_value = 0;
 				s.m_teleportable = true;
 				drop.m_itemData.m_dropPrefab = _prefab;
+				// Your picture in textures/items/BogWitchBrew.png (square, transparent); else the mead's icon.
+				Sprite icon = LegendaryLoot.Weathering.LoadOverride(System.IO.Path.Combine("items", "BogWitchBrew.png"), 0, quiet: true);
+				if (icon != null) s.m_icons = new[] { icon };
 			}
 			if (!db.m_items.Contains(_prefab)) db.m_items.Add(_prefab);
 			db.m_itemByHash[PrefabName.GetStableHashCode()] = _prefab;
@@ -86,7 +89,11 @@ namespace LegendaryLoot.Vendors
 				foreach (Trader.TradeItem t in __result) if (t.m_prefab != null && t.m_prefab.gameObject == _prefab) return;
 				__result = new List<Trader.TradeItem>(__result)
 				{
-					new Trader.TradeItem { m_prefab = _prefab.GetComponent<ItemDrop>(), m_stack = 1, m_price = Price, m_requiredGlobalKey = "" }
+					new Trader.TradeItem
+					{
+						m_prefab = _prefab.GetComponent<ItemDrop>(), m_stack = 1, m_price = Price, m_requiredGlobalKey = "",
+						m_name = "", m_tooltip = "", m_buyPlayerEffects = new EffectList(),   // the shop list reads these; null breaks it
+					}
 				};
 			}
 		}

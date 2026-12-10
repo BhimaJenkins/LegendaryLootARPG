@@ -714,6 +714,21 @@ namespace LegendaryLoot.Bags
 			if (gui != null) gui.OnRightClickItem(gui.m_playerGrid, item, ToBag(pos.y, pos.x));
 		}
 
+		/// <summary>The controller's selected slot in the panel, read from the hidden rows.</summary>
+		[HarmonyPatch(typeof(InventoryGrid), nameof(InventoryGrid.GetGamepadSelectedItem))]
+		private static class Patch_GridPadItem
+		{
+			private static bool Prefix(InventoryGrid __instance, ref ItemDrop.ItemData __result)
+			{
+				if (_grid == null || __instance != _grid || __instance.m_inventory == null) return true;
+				Vector2i sel = __instance.m_selected;
+				if (sel.x < 0 || sel.y < 0 || sel.x >= Cols || sel.y >= SectionCount) { __result = null; return false; }
+				Vector2i at = ToBag(sel.y, sel.x);
+				__result = __instance.m_inventory.GetItemAt(at.x, at.y);
+				return false;
+			}
+		}
+
 		/// <summary>The panel's grid reads its slots from the hidden rows.</summary>
 		[HarmonyPatch(typeof(InventoryGrid), nameof(InventoryGrid.GetItem))]
 		private static class Patch_GridItem
@@ -740,12 +755,15 @@ namespace LegendaryLoot.Bags
 		/// While a grid draws: the bag's grid sees only the visible rows; the panel's grid sees only the hidden rows,
 		/// laid out as its 4 x 5 slots. Everything is put back right after.
 		/// </summary>
-		[HarmonyPatch(typeof(InventoryGrid), nameof(InventoryGrid.UpdateInventory))]
+		[HarmonyPatch(typeof(InventoryGrid), nameof(InventoryGrid.UpdateGui))]
 		private static class Patch_GridDraw
 		{
-			private static void Prefix(InventoryGrid __instance, Inventory inventory, out GridState __state)
+			// Only around the drawing, not UpdateInventory: its controller input (A = move an item) runs before the
+			// drawing, and must see the real inventory, or a moved item would come back when the list is restored.
+			private static void Prefix(InventoryGrid __instance, out GridState __state)
 			{
 				__state = null;
+				Inventory inventory = __instance.m_inventory;
 				InventoryGui gui = InventoryGui.instance;
 				if (gui == null || !Mine(inventory)) return;
 				bool bag = __instance == gui.m_playerGrid, panel = _grid != null && __instance == _grid;

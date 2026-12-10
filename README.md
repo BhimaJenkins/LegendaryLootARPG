@@ -12,6 +12,11 @@ The Warrior and the Hunter are here, with talent trees, class resources and abil
 the spawn stones in every world. Like the rest of the mod, the whole class UI is built for controllers as well as
 mouse and keyboard. [More below](#classes).
 
+## New: inventory overhaul
+
+No need for another inventory mod. One more bag row for every boss you defeat, an equipment panel for your gear,
+bigger stacks and lighter items if you want them. [More below](#inventory).
+
 ![The Legendary Loot and ARPG game loop: get work from the vendors, venture forth, sell your spare gear, and craft magic gear of your own](https://raw.githubusercontent.com/BhimaJenkins/LegendaryLootARPG/main/assets/gameloop.jpg)
 
 ## Loot
@@ -47,6 +52,11 @@ Enemies drop weapons, armor and trinkets with random affixes in six tiers:
   (a glowing creature near a dungeon's entrance carries what you seek; cleared dungeons fill back up) and the Bog
   Witch's trophy turn-ins. Each vendor has a set board each day.
 - Two buildable vendor stalls: Boogie's Bar (meads and dishes) and Grillo's General Store (arrows, bolts, bombs).
+- **Bog Witch Brew** (the Bog Witch, 200 gold): use it to drink one of every kind of mead you carry at once. Any you
+  can't drink right now (already active, or you're at full health) are skipped. The flask refills itself, so one
+  lasts forever.
+
+![Bog Witch Brew](https://raw.githubusercontent.com/BhimaJenkins/LegendaryLootARPG/main/assets/BogWitchBrew_readme.png)
 
 ![Boogie's Bar sells food and drinks once you know the recipes; Grillo's General Store sells the consumables you've discovered](https://raw.githubusercontent.com/BhimaJenkins/LegendaryLootARPG/main/assets/newnpcs.jpg)
 
@@ -134,6 +144,23 @@ and talents trigger from your normal attacks and blocks.
 
 ![The Warrior and Hunter talent trees](https://raw.githubusercontent.com/BhimaJenkins/LegendaryLootARPG/main/assets/classtalents.jpg)
 
+## Inventory
+
+All of it is under `7 - Inventory` in the config, with a switch to turn the whole thing off.
+
+- **More bag rows:** one more row for each boss defeated in the world, up to the game's maximum of 9. You can also add
+  rows without killing bosses (Extra rows). Rows bought from Haldor still count.
+- **Equipment panel** beside your bag, one row of four for each:
+  - **Armor:** head, cape, chest and legs. What you wear sits here; drop a piece in to put it on, drag it out to take it off.
+  - **Utility:** wear up to four at once (Megingjord and the Wishbone together, for example).
+  - **Trinkets:** four slots for trinkets and tomes from other mods, one of them from vanilla Valheim.
+  - **Food:** eat straight from here.
+  - **Ammo:** bows and crossbows shoot from the first ammo slot that fits, then the next.
+  - Fully controller friendly: move right from the bag's last column into the panel, and left to come back.
+  - Steps aside when ExtraSlots or AzuExtendedPlayerInventory is installed.
+- **Stack size multiplier:** up to 5x as many of an item in one stack (vanilla by default).
+- **Item weight:** down to a tenth of every item's weight (vanilla by default).
+
 ## Also
 
 - Recipe search above the crafting list. With a controller, press the right stick to type: Steam's keyboard in Big
@@ -149,7 +176,7 @@ Install with r2modman or Thunderstore Mod Manager, or copy `LegendaryLootARPG.dl
 
 - `BepInEx/config/BhimaJenkins.LegendaryLootARPG.cfg`: drop chance, Unique chance, drops from the next biome (off by
   default: gear stays in its biome), weapon/armor split, personal loot, light shafts, visuals, quests reset, enemy
-  count (1x-3x), enemy multiplayer health and more.
+  count (1x-3x), enemy multiplayer health, difficulty, the inventory features and more.
 - `BepInEx/config/LegendaryLootARPG/`: the data files. Edit one on the server and it reloads straight away for everyone.
   - `affixes.yml`, `uniques.yml`, `powers.yml`: every affix and Unique, where they roll and their values.
   - `loot.yml`: drop chances, tier odds by biome, creature and material biomes, and Eitr for the early feasts.
@@ -219,6 +246,8 @@ Classes:
   - Jewelcrafting (item affixes and sockets)
   - CreatureLevelAndLootControl (creature stars, affixes and drops)
   - Any other mod that adds item rarities or affixes, or creature stars or affixes.
+- **ExtraSlots and AzuExtendedPlayerInventory:** the equipment panel turns itself off so they keep your gear slots.
+  The extra bag rows, stacks and weight still work.
 - **Spawn That and other spawn-rule mods** are fine, but the levels they set are replaced by this mod's star roll.
 
 ## Credits

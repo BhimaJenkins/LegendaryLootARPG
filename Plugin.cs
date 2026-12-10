@@ -13,7 +13,7 @@ namespace LegendaryLoot
 	{
 		public const string ModGuid = "BhimaJenkins.LegendaryLootARPG";
 		public const string ModName = "Legendary Loot and ARPG";
-		public const string ModVersion = "0.0.80";
+		public const string ModVersion = "0.0.81";
 
 		public static Plugin Instance;
 		public static ManualLogSource Log;

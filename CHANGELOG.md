@@ -3,6 +3,17 @@
 (Numbering restarted at 0.0.1 after 0.9.9. The history before the restart is in OLD_CHANGELOG.md on GitHub:
 https://github.com/BhimaJenkins/LegendaryLootARPG/blob/main/OLD_CHANGELOG.md)
 
+## 0.0.81
+- **Inventory overhaul** (`7 - Inventory`, with a switch to turn it all off):
+  - One more bag row for each boss defeated, up to the game's maximum of 9, plus an Extra rows setting.
+  - An equipment panel beside the bag: armor (head, cape, chest, legs), 4 utility items worn at once, 4 trinkets
+    (one from vanilla Valheim), 4 food and 4 ammo slots (bows shoot from the first that fits). Controller friendly.
+    It turns itself off when ExtraSlots or AzuExtendedPlayerInventory is installed.
+  - Stack size multiplier (1x-5x) and item weight (down to 10%), vanilla by default.
+- The talent tab sits between the armor and weight tabs at any bag size.
+- **Bog Witch Brew** from the Bog Witch (200 gold): drinks one of every kind of mead you carry, skipping any you
+  can't drink right now. It isn't used up.
+
 ## 0.0.80
 - No more "character used for Ellipsis is not available" warnings in the log when talking to Haldor, Hildir or the
   Bog Witch: long bounty descriptions are now cut to fit with "..." by the mod.

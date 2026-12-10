@@ -23,13 +23,16 @@ namespace LegendaryLoot.Bags
 		public const int HiddenTop = 9, TotalHeight = 12, Cols = 4, SectionCount = 5;
 		public const int Armor = 0, Utility = 1, Trinket = 2, Food = 3, Ammo = 4;
 
+		private static readonly string[] Headers = { "Armor", "Utility", "Trinkets", "Food", "Ammo" };
+		private const float Gap = 4f, HeaderH = 30f, DividerGap = 10f, Pad = 20f;
+
 		private static readonly string[][] Labels =
 		{
 			new[] { "Head", "Cape", "Chest", "Legs" },
-			new[] { "Utility", "Utility", "Utility", "Utility" },
-			new[] { "Trinket", "Trinket", "Trinket", "Trinket" },
-			new[] { "Food", "Food", "Food", "Food" },
-			new[] { "Ammo", "Ammo", "Ammo", "Ammo" },
+			new[] { "", "", "", "" },
+			new[] { "", "", "", "" },
+			new[] { "", "", "", "" },
+			new[] { "", "", "", "" },
 		};
 
 		private static bool? _otherMod;
@@ -504,7 +507,7 @@ namespace LegendaryLoot.Bags
 		private static GameObject _root;
 		private static InventoryGrid _grid;
 		private static RectTransform _gridRt;
-		private static bool _failed, _sized;
+		private static bool _failed, _sized, _spaced;
 
 		[HarmonyPatch(typeof(InventoryGui), nameof(InventoryGui.Update))]
 		private static class Patch_GuiUpdate
@@ -524,6 +527,7 @@ namespace LegendaryLoot.Bags
 				try
 				{
 					_grid.UpdateInventory(p.m_inventory, p, __instance.m_dragItem);
+					Space();
 					Layout(__instance);
 					HideHotkeys();
 					Gamepad(__instance);
@@ -543,25 +547,9 @@ namespace LegendaryLoot.Bags
 			rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
 			rt.pivot = new Vector2(0f, 1f);
 
-			// Same background as the bag: its biggest picture (the wooden panel).
-			Image bg = null;
-			float best = 0f;
-			foreach (Image im in player.GetComponentsInChildren<Image>(true))
-			{
-				if (im.sprite == null || im.transform.IsChildOf(gui.m_playerGrid.transform)) continue;
-				Rect r = im.rectTransform.rect;
-				if (r.width * r.height > best) { best = r.width * r.height; bg = im; }
-			}
+			// Dark like the item tooltips, with the plain-item tooltip frame around it (added last, on top).
 			var img = _root.AddComponent<Image>();
-			if (bg != null)
-			{
-				img.sprite = bg.sprite;
-				img.type = bg.type;
-				img.color = bg.color;
-				img.material = bg.material;
-				img.pixelsPerUnitMultiplier = bg.pixelsPerUnitMultiplier;
-			}
-			else img.color = new Color(0.2f, 0.15f, 0.1f, 0.9f);
+			img.color = new Color(0.02f, 0.015f, 0.01f, 0.92f);
 
 			// A copy of the bag's grid, emptied.
 			GameObject copy = UnityEngine.Object.Instantiate(gui.m_playerGrid.gameObject, rt);
@@ -604,13 +592,25 @@ namespace LegendaryLoot.Bags
 			if (!groups.Contains(group)) { groups.Add(group); gui.m_uiGroups = groups.ToArray(); }
 			group.SetActive(false);
 			_sized = false;
+			_spaced = false;
+
+			var frameGo = new GameObject("LLA_Frame", typeof(RectTransform));
+			frameGo.transform.SetParent(rt, false);
+			var frt = (RectTransform)frameGo.transform;
+			frt.anchorMin = Vector2.zero;
+			frt.anchorMax = Vector2.one;
+			frt.offsetMin = frt.offsetMax = Vector2.zero;
+			var frame = frameGo.AddComponent<Image>();
+			frame.sprite = Weathering.Frame();
+			frame.type = Image.Type.Sliced;
+			frame.raycastTarget = false;
 		}
 
 		/// <summary>To the right of the bag's armor and weight tabs, top-aligned with the bag; the slots fill the box.</summary>
 		private static void Layout(InventoryGui gui)
 		{
 			var rt = (RectTransform)_root.transform;
-			const float pad = 12f;
+			const float pad = Pad;
 			float scale = Mathf.Max(0.0001f, rt.lossyScale.x);
 			if (!_sized && _grid.m_width > 0)
 			{
@@ -631,7 +631,7 @@ namespace LegendaryLoot.Bags
 				minY = Mathf.Min(minY, corners[0].y); maxY = Mathf.Max(maxY, corners[2].y);
 			}
 			if (minX > maxX) return;
-			rt.sizeDelta = new Vector2((maxX - minX) / scale + pad * 2f, (maxY - minY) / scale + pad * 2f);
+			rt.sizeDelta = new Vector2((maxX - minX) / scale + pad * 2f, (maxY - minY) / scale + pad * 2f + HeaderH);
 
 			// The box: right of the tabs, top-aligned with the bag.
 			gui.m_player.GetWorldCorners(corners);
@@ -646,9 +646,57 @@ namespace LegendaryLoot.Bags
 			if ((rt.position - at).sqrMagnitude > 0.01f) rt.position = at;
 
 			// Move the slots into the box.
-			Vector3 want = new Vector3(at.x + pad * scale, at.y - pad * scale, 0f);
+			Vector3 want = new Vector3(at.x + pad * scale, at.y - (pad + HeaderH) * scale, 0f);
 			Vector3 delta = new Vector3(want.x - minX, want.y - maxY, 0f);
 			if (delta.sqrMagnitude > 0.25f) _gridRt.position += delta;
+		}
+
+		/// <summary>
+		/// Slots a little closer than the bag's, each row under its own heading (orange, the tooltip heading font),
+		/// with a thin line between sections. Done once, after the grid makes its slots.
+		/// </summary>
+		private static void Space()
+		{
+			if (_spaced || _grid.m_elements.Count != Cols * SectionCount) return;
+			var first = (RectTransform)_grid.m_elements[0].transform;
+			Vector2 origin = first.anchoredPosition;
+			float w = first.rect.width, h = first.rect.height;
+			TMP_FontAsset font = TooltipFonts.Get(FontRole.Heading) ?? InventoryGui.instance?.m_armor?.font;
+			for (int i = 0; i < _grid.m_elements.Count; i++)
+			{
+				int row = i / Cols, col = i % Cols;
+				var e = (RectTransform)_grid.m_elements[i].transform;
+				e.anchoredPosition = origin + new Vector2(col * (w + Gap), -row * (h + Gap + HeaderH + DividerGap));
+				if (col != 0) continue;
+
+				var hgo = new GameObject("LLA_Header", typeof(RectTransform));
+				hgo.transform.SetParent(e, false);
+				var hrt = (RectTransform)hgo.transform;
+				hrt.anchorMin = hrt.anchorMax = new Vector2(0f, 1f);
+				hrt.pivot = new Vector2(0f, 0f);
+				hrt.sizeDelta = new Vector2(Cols * (w + Gap), HeaderH);
+				hrt.anchoredPosition = new Vector2(0f, 2f);
+				TextMeshProUGUI t = UiText.Add(hgo, font);
+				t.text = Headers[row];
+				t.fontSize = 22f;
+				t.color = new Color(1f, 0.56f, 0.12f, 1f);
+				t.alignment = TextAlignmentOptions.BottomLeft;
+				t.enableWordWrapping = false;
+				t.raycastTarget = false;
+
+				if (row == 0) continue;
+				var dgo = new GameObject("LLA_Divider", typeof(RectTransform));
+				dgo.transform.SetParent(e, false);
+				var drt = (RectTransform)dgo.transform;
+				drt.anchorMin = drt.anchorMax = new Vector2(0f, 1f);
+				drt.pivot = new Vector2(0f, 0.5f);
+				drt.sizeDelta = new Vector2(Cols * (w + Gap) - Gap, 2f);
+				drt.anchoredPosition = new Vector2(0f, HeaderH + DividerGap * 0.5f + Gap * 0.5f);
+				var line = dgo.AddComponent<Image>();
+				line.color = new Color(0.55f, 0.53f, 0.5f, 0.85f);
+				line.raycastTarget = false;
+			}
+			_spaced = true;
 		}
 
 		private static int _lastBagX = -1, _lastPanelX = -1;
@@ -689,7 +737,7 @@ namespace LegendaryLoot.Bags
 			{
 				if (el == null) continue;
 				foreach (TMP_Text t in el.GetComponentsInChildren<TMP_Text>(true))
-					if (t != el.m_amount && t != el.m_quality && t.name != "LLA_Label" && t.gameObject.activeSelf) t.gameObject.SetActive(false);
+					if (t != el.m_amount && t != el.m_quality && !t.name.StartsWith("LLA_") && t.gameObject.activeSelf) t.gameObject.SetActive(false);
 			}
 		}
 
@@ -723,7 +771,7 @@ namespace LegendaryLoot.Bags
 					label.text = Labels[section][slot];
 				}
 				else label = lt.GetComponent<TextMeshProUGUI>();
-				if (label != null) label.gameObject.SetActive(At(inv, section, slot) == null);
+				if (label != null) label.gameObject.SetActive(At(inv, section, slot) == null && label.text.Length > 0);
 			}
 		}
 

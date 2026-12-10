@@ -3,6 +3,11 @@
 (Numbering restarted at 0.0.1 after 0.9.9. The history before the restart is in OLD_CHANGELOG.md on GitHub:
 https://github.com/BhimaJenkins/LegendaryLootARPG/blob/main/OLD_CHANGELOG.md)
 
+## 0.0.83
+- Blitz only works with melee weapons: not with bows, crossbows, knives, fists, staffs or torches (your Wrath is kept).
+- Creature drops land as stacks: 30 resin is one item with 30 in it, instead of 30 items each with its own physics,
+  puff and sound. Much less lag in big fights. "5 - Enemies / Stack creature drops" turns it off.
+
 ## 0.0.82
 - The Enemy count setting no longer multiplies the roots of the Root Forest (TentaRoot_wild) or the Elder's
   (TentaRoot): they spawn in vanilla numbers. Add others under `countExcluded` in `enemies.yml`.

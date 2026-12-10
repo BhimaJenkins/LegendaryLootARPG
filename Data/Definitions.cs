@@ -415,7 +415,7 @@ namespace LegendaryLoot.Data
 		public float InfusionChance = 50f;
 		public List<string> Excluded = new List<string>();
 		/// <summary>Creatures the Enemy count setting never multiplies (name contains any of these).</summary>
-		public List<string> CountExcluded = new List<string> { "TentaRoot" };
+		public List<string> CountExcluded = new List<string> { "TentaRoot", "TentaRoot_wild" };
 		public Dictionary<string, Dictionary<string, float>> Effects = new Dictionary<string, Dictionary<string, float>>();
 		public Dictionary<string, Dictionary<string, float>> Infusions = new Dictionary<string, Dictionary<string, float>>();
 		public int AffixLootStars = 1;

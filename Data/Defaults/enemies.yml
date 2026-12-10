@@ -27,8 +27,8 @@ infusionChance: 50        # percent
 # Prefab names that never level up.
 excluded: [Chicken, Hen]
 # Prefab names (or parts of names) the Enemy count setting never multiplies: they spawn in vanilla numbers.
-# TentaRoot: the roots of the Root Forest (Black Forest), far too many when multiplied.
-countExcluded: [TentaRoot]
+# TentaRoot (the Elder's roots) and TentaRoot_wild (the Root Forest's), far too many when multiplied.
+countExcluded: [TentaRoot, TentaRoot_wild]
 
 # Effects (the name prefix, e.g. "Quick Greydwarf"). minStars: lowest star level that can roll it. weight: how often.
 # minBiome (optional): only on creatures in that biome or later, by position on the biome ladder (Meadows 0 ...

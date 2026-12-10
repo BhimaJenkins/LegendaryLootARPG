@@ -13,6 +13,8 @@ https://github.com/BhimaJenkins/LegendaryLootARPG/blob/main/OLD_CHANGELOG.md)
 - The talent tab sits between the armor and weight tabs at any bag size.
 - **Bog Witch Brew** from the Bog Witch (200 gold): drinks one of every kind of mead you carry, skipping any you
   can't drink right now. It isn't used up.
+- The Enemy count setting no longer multiplies the roots of the Root Forest (TentaRoot_wild) or the Elder's
+  (TentaRoot): they spawn in vanilla numbers. Add others under `countExcluded` in `enemies.yml`.
 
 ## 0.0.80
 - No more "character used for Ellipsis is not available" warnings in the log when talking to Haldor, Hildir or the

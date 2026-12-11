@@ -3,6 +3,11 @@
 (Numbering restarted at 0.0.1 after 0.9.9. The history before the restart is in OLD_CHANGELOG.md on GitHub:
 https://github.com/BhimaJenkins/LegendaryLootARPG/blob/main/OLD_CHANGELOG.md)
 
+## 0.0.84
+- Blitz: you can't be knocked back or staggered while Blitzing, and take 20% less damage.
+- Blitz with a bow, crossbow, knife, fists or staff now acts as if it's on cooldown: the button press passes on to
+  Keen Combat (or any other mod on that button), and the "needs a melee weapon" note shows once instead of on every press.
+
 ## 0.0.83
 - Blitz only works with melee weapons: not with bows, crossbows, knives, fists, staffs or torches (your Wrath is kept).
 - Creature drops land as stacks: 30 resin is one item with 30 in it, instead of 30 items each with its own physics,

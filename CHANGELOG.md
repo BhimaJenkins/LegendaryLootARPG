@@ -3,6 +3,12 @@
 (Numbering restarted at 0.0.1 after 0.9.9. The history before the restart is in OLD_CHANGELOG.md on GitHub:
 https://github.com/BhimaJenkins/LegendaryLootARPG/blob/main/OLD_CHANGELOG.md)
 
+## 0.0.85
+- Hunter: Forager is now part of the class (+50% from berries, mushrooms and thistle for every Hunter).
+- Hunter, Tamer & Survivalist: **Regenerative Bond** replaces Forager. While dual wielding (dual knives, dual axes,
+  fist weapons, other mods' dual weapons, a weapon in each hand, or a weapon and a torch): a parry window 30 ms
+  longer, +50% parry bonus, and each parry heals you and your pets 5% of max health over 6 seconds.
+
 ## 0.0.84
 - Blitz: you can't be knocked back or staggered while Blitzing, and take 20% less damage.
 - Blitz with a bow, crossbow, knife, fists or staff now acts as if it's on cooldown: the button press passes on to

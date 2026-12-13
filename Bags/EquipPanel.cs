@@ -702,6 +702,33 @@ namespace LegendaryLoot.Bags
 			_spaced = true;
 		}
 
+		/// <summary>
+		/// An item's description for something in the panel opens to the left, over the bag, instead of on top of the
+		/// panel (vanilla puts it to the right of the bag, which is where the panel is).
+		/// </summary>
+		[HarmonyPatch(typeof(UITooltip), nameof(UITooltip.LateUpdate))]
+		private static class Patch_TooltipSide
+		{
+			[HarmonyPriority(Priority.Last)]
+			private static void Postfix(UITooltip __instance)
+			{
+				if (_root == null || !_root.activeInHierarchy || UITooltip.m_current != __instance || UITooltip.m_tooltip == null) return;
+				if (!__instance.transform.IsChildOf(_root.transform)) return;
+				var tip = UITooltip.m_tooltip.transform as RectTransform;
+				if (tip == null) return;
+				var corners = new Vector3[4];
+				((RectTransform)_root.transform).GetWorldCorners(corners);
+				float panelLeft = corners[0].x;
+				tip.GetWorldCorners(corners);
+				float tipRight = corners[2].x, tipLeft = corners[0].x;
+				if (tipRight <= panelLeft) return;   // already clear of the panel
+				float gap = 8f * _root.transform.lossyScale.x;
+				float shift = panelLeft - gap - tipRight;
+				if (tipLeft + shift < 0f) shift = -tipLeft;   // never off the left of the screen
+				tip.position += new Vector3(shift, 0f, 0f);
+			}
+		}
+
 		private static int _lastBagX = -1, _lastPanelX = -1;
 
 		/// <summary>

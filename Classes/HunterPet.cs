@@ -203,12 +203,43 @@ namespace LegendaryLoot.Classes
 
 		private static float Stat(string key) => PlayerStats.Get(Player.m_localPlayer, key);
 
+		/// <summary>Every pet: +20% health.</summary>
+		public const float BaseHealthBonus = 20f;
+
+		/// <summary>Harder difficulties toughen pets too: +20% health and armor on Hard, +40% on Very Hard, +60% on Hel.</summary>
+		public static float DifficultyBonus
+		{
+			get
+			{
+				switch (Plugin.Difficulty != null ? Plugin.Difficulty.Value : EnemyDifficulty.Normal)
+				{
+					case EnemyDifficulty.Hard: return 20f;
+					case EnemyDifficulty.VeryHard: return 40f;
+					case EnemyDifficulty.Hel: return 60f;
+					default: return 0f;
+				}
+			}
+		}
+
+		/// <summary>"Armor" from the difficulty: pets take damage / (1 + bonus).</summary>
+		[HarmonyPatch(typeof(Character), nameof(Character.ApplyDamage))]
+		private static class Patch_PetArmor
+		{
+			private static void Prefix(Character __instance, HitData hit)
+			{
+				float bonus = DifficultyBonus;
+				if (bonus <= 0f || hit == null || !IsAnyPet(__instance)) return;
+				hit.ApplyModifier(1f / (1f + bonus / 100f));
+			}
+		}
+
 		public static float MaxHealthFor(PetDef d, bool hungry)
 		{
 			List<PetTier> tiers = Data.Tiers;
 			float baseHp = tiers.Count > 0 ? tiers[Mathf.Clamp(Tier(), 0, tiers.Count - 1)].Health : 100f;
 			float hp = baseHp * d.Health * (1f + Stat("PetHealth") / 100f) * ((Plugin.PetHealth?.Value ?? 100f) / 100f);
 			if (Stat("PetAlpha") > 0f) hp *= 1f + AlphaHealth / 100f;
+			hp *= 1f + (BaseHealthBonus + DifficultyBonus) / 100f;
 			if (hungry) hp *= 0.5f;
 			return Mathf.Max(1f, Mathf.Round(hp));
 		}

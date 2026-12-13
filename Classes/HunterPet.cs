@@ -312,7 +312,27 @@ namespace LegendaryLoot.Classes
 				MonsterAI ai = s.Pet.GetComponent<MonsterAI>();
 				if (ai == null || ai.GetTargetCreature() == null) s.Pet.Heal(max * regen / 100f, false);
 			}
+			RememberName(p, s);
 			HungerCue(p, s, hungry);
+		}
+
+		// The name you give your pet (Rename) is kept with your character, per pet slot and kind of creature,
+		// so it comes back with the same name after it dies, after a relog, or on another world.
+		private const string NameKey = "LLA.pet.name";
+		private static string DefaultName(Player p, PetDef d) => $"{p.GetPlayerName()}'s {d.Name}";
+		private static string NameKeyFor(Slot s, PetDef d) => $"{NameKey}{s.Suffix}.{d.Prefab}";
+
+		private static string SavedName(Player p, Slot s, PetDef d) =>
+			d != null && p.m_customData.TryGetValue(NameKeyFor(s, d), out string n) && !string.IsNullOrWhiteSpace(n) ? n : null;
+
+		private static void RememberName(Player p, Slot s)
+		{
+			if (s.Pet == null || s.Def == null || s.Pet.m_nview == null || !s.Pet.m_nview.IsValid()) return;
+			string now = s.Pet.m_nview.GetZDO().GetString(ZDOVars.s_tamedName);
+			if (string.IsNullOrWhiteSpace(now)) return;
+			string key = NameKeyFor(s, s.Def);
+			if (now == DefaultName(p, s.Def)) { p.m_customData.Remove(key); return; }
+			if (!p.m_customData.TryGetValue(key, out string had) || had != now) p.m_customData[key] = now;
 		}
 
 		private static double RespawnAt(Player p, Slot s) =>
@@ -379,7 +399,7 @@ namespace LegendaryLoot.Classes
 
 		private static void Spawn(Player p, Slot s, PetDef d)
 		{
-			Character c = Summon(p, d.Prefab, s.Index, $"{p.GetPlayerName()}'s {d.Name}", d.Size);
+			Character c = Summon(p, d.Prefab, s.Index, SavedName(p, s, d) ?? DefaultName(p, d), d.Size);
 			if (c == null) return;
 			s.Pet = c;
 			s.Def = d;

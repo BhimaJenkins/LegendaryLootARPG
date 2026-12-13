@@ -194,6 +194,7 @@ namespace LegendaryLoot
 				case "frenzy": return "Frenzied Slashes (attack speed)";
 				case "momentum": return "Momentum (movement speed)";
 				case "regenbond": return "Regenerative Bond (healing you and your pets)";
+				case "leftovers": return "Leftovers (healing your pets)";
 				case "lonewolf": return "Lone Wolf (health and stamina regeneration)";
 				case "rampage": return "Rampage (damage)";
 				case "battlecry": return "Battle Cry (damage)";

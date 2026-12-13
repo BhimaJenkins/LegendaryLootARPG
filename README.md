@@ -15,7 +15,7 @@ mouse and keyboard. [More below](#classes).
 ## New: inventory overhaul
 
 No need for another inventory mod. One more bag row for every boss you defeat, an equipment panel for your gear,
-bigger stacks and lighter items if you want them. [More below](#inventory).
+The Bag of Holding for all your crafting materials, bigger stacks and lighter items if you want them. [More below](#inventory).
 
 ![The Legendary Loot and ARPG game loop: get work from the vendors, venture forth, sell your spare gear, and craft magic gear of your own](https://raw.githubusercontent.com/BhimaJenkins/LegendaryLootARPG/main/assets/gameloop.jpg)
 
@@ -162,6 +162,16 @@ All of it is under `7 - Inventory` in the config, with a switch to turn the whol
   - **Ammo:** bows and crossbows shoot from the first ammo slot that fits, then the next.
   - Fully controller friendly: move right from the bag's last column into the panel, and left to come back.
   - Steps aside when ExtraSlots or AzuExtendedPlayerInventory is installed.
+- **The Bag of Holding** (Haldor, 250 gold): one slot that holds your crafting materials as counts, so modpacks full
+  of new resources (Magic Supremacy, Warrior Glory, Hunter Legacy...) don't clog your bag.
+  - Materials you pick up, or take all from a chest, go straight in, from any mod. Ores, metals and anything else that
+    can't go through portals stay out, and so do coins and valuables (so you can still sell them).
+  - Workbenches, forges, building, upgrades, fuel, kilns, windmills, spinning wheels and cooking stations use what's inside.
+  - Use it to look inside: click a material (A) to take a stack, right-click (X) to choose how many, ctrl-click for all of
+    it. With a chest open, what you take goes into the chest. Drop materials on it to store them, or use Store all (RS).
+    Pickups can be turned off from there (View).
+  - It's an item: put it in a chest, drop it, hand it to a friend, or lose it in your grave; the materials go with it.
+    It weighs half of what's inside (Bag of Holding weight), with no limit on how much it holds (Bag of Holding capacity).
 - **Stack size multiplier:** up to 5x as many of an item in one stack (vanilla by default).
 - **Item weight:** down to a tenth of every item's weight (vanilla by default).
 

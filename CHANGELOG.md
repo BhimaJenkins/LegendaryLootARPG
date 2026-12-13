@@ -3,6 +3,15 @@
 (Numbering restarted at 0.0.1 after 0.9.9. The history before the restart is in OLD_CHANGELOG.md on GitHub:
 https://github.com/BhimaJenkins/LegendaryLootARPG/blob/main/OLD_CHANGELOG.md)
 
+## 0.0.88
+- **The Bag of Holding** from Haldor (250 gold): one slot that holds your crafting materials as counts. Materials you
+  pick up (any mod's) go straight in, and crafting, building, upgrades, fuel, kilns and cooking stations draw from it.
+  Ores and metals, coins and valuables stay out. Use it to take materials out (a stack, an amount you choose, or
+  straight into an open chest) or store them. It goes into chests, graves and friends' hands with its contents.
+  Settings under `7 - Inventory`: Bag of Holding, Bag of Holding capacity (0 = no limit), Bag of Holding weight (0.5).
+- The equipment panel: item descriptions open over the bag with a controller too.
+- Vendor shops: the last item in the list shows in full when you scroll to the bottom.
+
 ## 0.0.87
 - Hunter pets keep the name you give them after they die and come back (and after a relog), per pet slot and kind of creature.
 - Hunter pets are tougher: +20% max health. On harder difficulties they also get more health and take less damage:

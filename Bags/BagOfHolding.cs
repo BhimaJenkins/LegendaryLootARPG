@@ -27,7 +27,7 @@ namespace LegendaryLoot.Bags
 	{
 		public const string PrefabName = "LLA_BagOfHolding";
 		private const string BasePrefab = "LeatherScraps";
-		public const int Price = 500;
+		public const int Price = 250;
 		private const string KeyContents = "LLA.boh", KeyOff = "LLA.boh.off";
 		public const string DisplayName = "The Bag of Holding";
 

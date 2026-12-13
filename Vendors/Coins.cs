@@ -143,9 +143,17 @@ namespace LegendaryLoot.Vendors
 		{
 			VendorTables v = DataStore.Vendors;
 			if (item == null || !v.SellResources || item.m_equipped || item.IsMagic() || Coins.IsCoin(item)) return 0;
+			if (IsOwnItem(item)) return 0;
 			if (IsTreasure(item)) return 0;
 			return Mathf.Max(0, v.SilverPerItem) * Mathf.Max(1, item.m_stack);
 		}
+
+		/// <summary>
+		/// The mod's own vendor items never sell: a Bag of Holding full of materials (or the Brew, or Leftovers) isn't
+		/// worth a silver, and losing one by accident would hurt. The sell box won't take them.
+		/// </summary>
+		public static bool IsOwnItem(ItemDrop.ItemData item) =>
+			Bags.BagOfHolding.Is(item) || BogWitchBrew.Is(item) || Leftovers.Is(item);
 
 		/// <summary>Valuables the vendors already pay gold for in the shop (amber, rubies, silver necklaces...).</summary>
 		public static bool IsTreasure(ItemDrop.ItemData item) => item != null && item.m_shared.m_value > 0;

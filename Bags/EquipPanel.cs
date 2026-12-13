@@ -520,7 +520,7 @@ namespace LegendaryLoot.Bags
 				if (_root == null)
 				{
 					if (_failed) return;
-					try { Build(__instance); HookTooltip(); }
+					try { Build(__instance); }
 					catch (Exception ex) { _failed = true; Plugin.Log.LogWarning($"Equipment panel UI: {ex}"); return; }
 				}
 				if (!_root.activeSelf) _root.SetActive(true);
@@ -704,34 +704,28 @@ namespace LegendaryLoot.Bags
 
 		/// <summary>
 		/// An item's description for something in the panel opens to the left, over the bag, instead of on top of the
-		/// panel (vanilla puts it to the right of the bag, which is where the panel is). Done just before the screen
-		/// is drawn, after every tooltip has placed itself: with a controller the game re-anchors the tooltip every
-		/// frame, so moving it any earlier gets undone.
+		/// panel (vanilla puts it to the right of the bag, which is where the panel is). Measured on the visible box
+		/// (the tooltip's first child): with a controller the tooltip's own root is a point at its anchor, not the box.
+		/// Done in the tooltip's LateUpdate, before the clipping for long (scrolling) descriptions is worked out.
 		/// </summary>
-		private static bool _hooked;
-
-		private static void HookTooltip()
+		[HarmonyPatch(typeof(UITooltip), nameof(UITooltip.LateUpdate))]
+		private static class Patch_TooltipSide
 		{
-			if (_hooked) return;
-			_hooked = true;
-			Canvas.willRenderCanvases += MoveTooltip;
-		}
-
-		private static void MoveTooltip()
-		{
-			try
+			[HarmonyPriority(Priority.Last)]
+			private static void Postfix(UITooltip __instance)
 			{
-				if (_root == null || !_root.activeInHierarchy || UITooltip.m_tooltip == null || !UITooltip.m_tooltip.activeInHierarchy) return;
-				UITooltip owner = UITooltip.m_current;
-				bool ours = owner != null && owner.transform.IsChildOf(_root.transform);
+				if (_root == null || !_root.activeInHierarchy || UITooltip.m_current != __instance || UITooltip.m_tooltip == null) return;
+				if (!UITooltip.m_tooltip.activeInHierarchy) return;
+				bool ours = __instance.transform.IsChildOf(_root.transform);
 				bool padHere = ZInput.IsGamepadActive() && _grid != null && _grid.m_uiGroup != null && _grid.m_uiGroup.IsActive;
 				if (!ours && !padHere) return;
 				var tip = UITooltip.m_tooltip.transform as RectTransform;
 				if (tip == null) return;
+				RectTransform box = tip.childCount > 0 ? tip.GetChild(0) as RectTransform : null;
 				var corners = new Vector3[4];
 				((RectTransform)_root.transform).GetWorldCorners(corners);
 				float panelLeft = corners[0].x;
-				tip.GetWorldCorners(corners);
+				(box != null && box.rect.width > 1f ? box : tip).GetWorldCorners(corners);
 				float tipRight = corners[2].x, tipLeft = corners[0].x;
 				if (tipRight <= panelLeft) return;   // already clear of the panel
 				float gap = 8f * _root.transform.lossyScale.x;
@@ -739,7 +733,6 @@ namespace LegendaryLoot.Bags
 				if (tipLeft + shift < 0f) shift = -tipLeft;   // never off the left of the screen
 				tip.position += new Vector3(shift, 0f, 0f);
 			}
-			catch (Exception ex) { Plugin.Debug($"Equipment panel tooltip: {ex.Message}"); }
 		}
 
 		private static int _lastBagX = -1, _lastPanelX = -1;

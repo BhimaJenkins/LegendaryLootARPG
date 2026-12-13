@@ -86,42 +86,83 @@ namespace LegendaryLoot.Vendors
 					rt.anchoredPosition = new Vector2(rt.anchoredPosition.x, rt.anchoredPosition.y - (Room + TopPad) * (1f - rt.pivot.y));
 				}
 			}
-			// The list's inner frames (the visible window it scrolls in) may have a fixed height: they moved down with
-			// the top edge and now hang below the shop's frame, so the last row scrolls to a spot you can't see.
-			// Trim each to fit inside the one around it.
-			Canvas.ForceUpdateCanvases();
-			KeepInside(store.m_listRoot != null ? store.m_listRoot.parent : null, panel);
-			KeepInside(store.m_listScroll != null ? store.m_listScroll.transform : null, panel);
+			Transform lt = store.m_listRoot;
+			while (lt != null && lt.parent != null && lt.parent != panel && !title.IsChildOf(lt.parent)) lt = lt.parent;
+			_listFrame = lt as RectTransform;
 		}
 
+		private static RectTransform _listFrame;
+
 		/// <summary>
-		/// From the outermost frame under the panel down to <paramref name="from"/>: any frame taller than the one
-		/// around it (at the top or bottom) is cut to fit, keeping its other edge where it was.
+		/// After the list is filled: the last row must be able to scroll fully into view.
+		///  - The list's height covers every row (from the top of the list to the bottom of the lowest row).
+		///  - The window it scrolls in (the scroll view, and any mask that clips it) fits inside the list's frame,
+		///    which was shortened from the top to make room for the note.
 		/// </summary>
-		private static void KeepInside(Transform from, Transform panel)
+		public static void FitList(StoreGui store)
 		{
-			if (from == null) return;
-			var chain = new List<RectTransform>();
-			for (Transform t = from; t != null && t != panel; t = t.parent)
-				if (t is RectTransform rt) chain.Add(rt);
-			chain.Reverse();   // outermost first, so each one is trimmed against an already-trimmed parent
-			var c = new Vector3[4];
-			foreach (RectTransform rt in chain)
+			if (store == null || store.m_listRoot == null) return;
+			try
 			{
-				if (!(rt.parent is RectTransform parent) || parent == panel) continue;
-				if (rt.anchorMin.y != rt.anchorMax.y) continue;   // stretches with its parent already
-				parent.GetWorldCorners(c);
-				float pTop = c[1].y, pBottom = c[0].y;
-				rt.GetWorldCorners(c);
-				float top = c[1].y, bottom = c[0].y;
-				float newTop = Mathf.Min(top, pTop), newBottom = Mathf.Max(bottom, pBottom);
-				if (newTop - newBottom < 1f || (Mathf.Abs(newTop - top) < 0.5f && Mathf.Abs(newBottom - bottom) < 0.5f)) continue;
-				float sy = Mathf.Max(0.0001f, rt.lossyScale.y);
-				rt.sizeDelta = new Vector2(rt.sizeDelta.x, (newTop - newBottom) / sy);
-				Vector3 pos = rt.position;
-				rt.position = new Vector3(pos.x, newBottom + (newTop - newBottom) * rt.pivot.y, pos.z);
-				Plugin.Debug($"Shop list: trimmed {rt.name} to fit inside {parent.name}.");
+				Canvas.ForceUpdateCanvases();
+				RectTransform root = store.m_listRoot;
+
+				// 1. Content tall enough for every row.
+				float top = root.rect.yMax, lowest = top;
+				foreach (GameObject row in store.m_itemList)
+				{
+					if (row == null || !(row.transform is RectTransform r)) continue;
+					float bottom = root.InverseTransformPoint(r.TransformPoint(new Vector3(0f, r.rect.yMin, 0f))).y;
+					lowest = Mathf.Min(lowest, bottom);
+				}
+				float need = top - lowest + 6f;
+				if (need > root.rect.height + 0.5f)
+				{
+					root.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, need);
+					Plugin.Debug($"Shop list: content {root.rect.height:0} -> {need:0}.");
+				}
+
+				// 2. The scroll window inside the visible frame.
+				if (_listFrame == null) return;
+				var c = new Vector3[4];
+				_listFrame.GetWorldCorners(c);
+				float bandTop = c[1].y, bandBottom = c[0].y;
+				for (Transform t = root.parent; t != null && t != _listFrame.parent; t = t.parent)
+				{
+					if (!(t is RectTransform rt)) continue;
+					if (t.GetComponent<Mask>() == null && t.GetComponent<RectMask2D>() == null) continue;
+					rt.GetWorldCorners(c);
+					bandTop = Mathf.Min(bandTop, c[1].y);
+					bandBottom = Mathf.Max(bandBottom, c[0].y);
+				}
+				ScrollRect sr = root.GetComponentInParent<ScrollRect>();
+				RectTransform view = sr != null ? (sr.viewport != null ? sr.viewport : (RectTransform)sr.transform) : root.parent as RectTransform;
+				if (view != null) Clamp(view, bandTop, bandBottom);
+				if (store.m_listScroll != null) Clamp((RectTransform)store.m_listScroll.transform, bandTop, bandBottom);
 			}
+			catch (System.Exception ex) { Plugin.Debug($"Shop list fit: {ex.Message}"); }
+		}
+
+		/// <summary>Pulls a box's top and bottom edges inside the band (world heights). Works for any anchors.</summary>
+		private static void Clamp(RectTransform rt, float bandTop, float bandBottom)
+		{
+			var c = new Vector3[4];
+			rt.GetWorldCorners(c);
+			float top = c[1].y, bottom = c[0].y;
+			float dTop = top > bandTop + 0.5f ? bandTop - top : 0f;
+			float dBottom = bottom < bandBottom - 0.5f ? bandBottom - bottom : 0f;
+			if (dTop == 0f && dBottom == 0f) return;
+			float sy = rt.parent != null ? Mathf.Max(0.0001f, rt.parent.lossyScale.y) : 1f;
+			rt.offsetMax = new Vector2(rt.offsetMax.x, rt.offsetMax.y + dTop / sy);
+			rt.offsetMin = new Vector2(rt.offsetMin.x, rt.offsetMin.y + dBottom / sy);
+			Plugin.Debug($"Shop list: fitted {rt.name} (top {dTop / sy:0}, bottom {dBottom / sy:0}).");
+		}
+
+		[HarmonyPatch(typeof(StoreGui), nameof(StoreGui.FillList))]
+		private static class Patch_FitList
+		{
+			[HarmonyPriority(Priority.Last)]
+			private static void Postfix(StoreGui __instance) => FitList(__instance);
 		}
 
 		public const string QuestText = "Up to 3 quests at a time. Accepted quests are marked on your map.";

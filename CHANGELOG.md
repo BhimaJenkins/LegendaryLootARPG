@@ -3,6 +3,11 @@
 (Numbering restarted at 0.0.1 after 0.9.9. The history before the restart is in OLD_CHANGELOG.md on GitHub:
 https://github.com/BhimaJenkins/LegendaryLootARPG/blob/main/OLD_CHANGELOG.md)
 
+## 0.0.86
+- **Leftovers** from Hildir (200 gold): feeds your Hunter pets 2 raw foods from your bag (anything that cooks on a
+  cooking station, other mods' meats included) and heals them 40% of their max health over 10 seconds. Heals both
+  pets with Two of a Kind. One-minute cooldown; it isn't used up.
+
 ## 0.0.85
 - Hunter: Forager is now part of the class (+50% from berries, mushrooms and thistle for every Hunter).
 - Hunter, Tamer & Survivalist: **Regenerative Bond** replaces Forager. While dual wielding (dual knives, dual axes,

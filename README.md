@@ -58,6 +58,10 @@ Enemies drop weapons, armor and trinkets with random affixes in six tiers:
 
 ![Bog Witch Brew](https://raw.githubusercontent.com/BhimaJenkins/LegendaryLootARPG/main/assets/BogWitchBrew_readme.png)
 
+- **Leftovers** (Hildir, 200 gold): use it to feed your Hunter pets 2 raw foods from your bag (raw meat, fish, any
+  food that cooks on a cooking station); they heal 40% of their health over 10 seconds. One-minute cooldown. It isn't
+  used up.
+
 ![Boogie's Bar sells food and drinks once you know the recipes; Grillo's General Store sells the consumables you've discovered](https://raw.githubusercontent.com/BhimaJenkins/LegendaryLootARPG/main/assets/newnpcs.jpg)
 
 ## Enemy scaling

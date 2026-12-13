@@ -3,6 +3,14 @@
 (Numbering restarted at 0.0.1 after 0.9.9. The history before the restart is in OLD_CHANGELOG.md on GitHub:
 https://github.com/BhimaJenkins/LegendaryLootARPG/blob/main/OLD_CHANGELOG.md)
 
+## 0.0.87
+- Hunter pets keep the name you give them after they die and come back (and after a relog), per pet slot and kind of creature.
+- Hunter pets are tougher: +20% max health. On harder difficulties they also get more health and take less damage:
+  +20% on Hard, +40% on Very Hard, +60% on Hel.
+- Pets and Call of the Wild's spirit wolves follow you into dungeons (they were placed outside, at the terrain height).
+  Rain of Arrows' falling arrows land inside dungeons too.
+- The equipment panel: an item's description opens over the bag instead of on top of the panel.
+
 ## 0.0.86
 - **Leftovers** from Hildir (200 gold): feeds your Hunter pets 2 raw foods from your bag (anything that cooks on a
   cooking station, other mods' meats included) and heals them 40% of their max health over 10 seconds. Heals both

@@ -361,7 +361,13 @@ namespace LegendaryLoot.Classes
 		{
 			Vector2 r = UnityEngine.Random.insideUnitCircle.normalized * 2.5f;
 			Vector3 pos = p.transform.position + new Vector3(r.x, 0.5f, r.y);
-			if (ZoneSystem.instance != null && ZoneSystem.instance.GetSolidHeight(pos, out float h)) pos.y = h + 0.2f;
+			// The floor near you: in a dungeon (they sit high above the world) the world's height would put it outside,
+			// or on the dungeon's roof. Outdoors, the ground height as before.
+			if (Physics.Raycast(pos + Vector3.up * 1.5f, Vector3.down, out RaycastHit hit, 4f,
+			                    LayerMask.GetMask("Default", "static_solid", "terrain", "piece", "vehicle")))
+				pos.y = hit.point.y + 0.2f;
+			else if (p.InInterior()) pos = p.transform.position + new Vector3(r.x * 0.4f, 0.3f, r.y * 0.4f);
+			else if (ZoneSystem.instance != null && ZoneSystem.instance.GetSolidHeight(pos, out float h)) pos.y = h + 0.2f;
 			return pos;
 		}
 

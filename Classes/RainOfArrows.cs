@@ -64,7 +64,8 @@ namespace LegendaryLoot.Classes
 			if (prefab == null) return;
 			Vector2 r = Random.insideUnitCircle * Radius;
 			Vector3 land = center + new Vector3(r.x, 0f, r.y);
-			if (ZoneSystem.instance != null && ZoneSystem.instance.GetGroundHeight(land, out float h)) land.y = h;
+			bool inside = Player.m_localPlayer != null && Player.m_localPlayer.InInterior();   // dungeons sit far above the terrain
+			if (!inside && ZoneSystem.instance != null && ZoneSystem.instance.GetGroundHeight(land, out float h)) land.y = h;
 			Vector3 from = land + new Vector3(Random.Range(-2f, 2f), Height, Random.Range(-2f, 2f));
 
 			// Made switched off, stripped of everything but its looks, then switched on.

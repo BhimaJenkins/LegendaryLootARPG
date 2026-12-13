@@ -44,7 +44,7 @@ trees:
       - { id: H-B1a, name: "Pack Bond", ranks: ["Your pet has +20% health"], stats: { PetHealth: [20] } }
       - { id: H-B1a1, ranks: ["+3% pet health", "+5% pet health", "+8% pet health", "+10% pet health", "+13% pet health"], stats: { PetHealth: [3, 5, 8, 10, 13] } }
       - { id: H-B1a2, ranks: ["+3% pet damage", "+5% pet damage", "+8% pet damage", "+10% pet damage", "+13% pet damage"], stats: { PetDamage: [3, 5, 8, 10, 13] } }
-      - { id: H-B1b, name: "Forager", ranks: ["+50% from berries, mushrooms and thistle"], stats: { ForagerYield: [50] } }
+      - { id: H-B1b, name: "Regenerative Bond", ranks: ["While dual wielding (dual knives, dual axes, fist weapons, a weapon in each hand, or a weapon and a torch): parry window 30 ms longer, +50% parry bonus, and each parry heals you and your pets 5% of max health over 6 s"], stats: { RegenerativeBond: [1] } }
       - { id: H-B1b1, ranks: ["+3 health", "+5 health", "+8 health", "+10 health", "+13 health"], stats: { IncreaseHealth: [3, 5, 8, 10, 13] } }
       - { id: H-B1b2, ranks: ["+1 Sneak", "+2 Sneak", "+3 Sneak", "+4 Sneak", "+5 Sneak"], skills: { Sneak: [1, 2, 3, 4, 5] } }
       - { id: H-BM1, name: "Alpha's Call", ranks: ["Your pet attacks what you attack and returns after 5 minutes instead of 10"], stats: { PetAssist: [1], PetQuickReturn: [1] } }

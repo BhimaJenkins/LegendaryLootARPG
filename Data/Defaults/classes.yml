@@ -120,7 +120,7 @@ classes:
     name: Hunter
     description: "Ranged fighter with a pet that's always at their side."
     skills: { Bows: 10, Crossbows: 10, Spears: 10 }
-    stats: { IncreaseStamina: 15 }
+    stats: { IncreaseStamina: 15, ForagerYield: 50 }
     resource: { name: Instinct, fills: "Bow, crossbow, spear, knife, fist and axe hits (4 each); perfect dodges (10); your pet's hits (4 each) when your ability is Call of the Wild. Nothing while an ability is running.", empties: "Never drains: it's kept with your character until you use it; the ability spends all of it." }
     abilities:
       - { side: 0, name: "Hawkeye", text: "For 10 s: +50% bow and crossbow draw and reload speed, +25% spear attack speed, and your arrows and bolts pierce 2 more enemies.", built: true }

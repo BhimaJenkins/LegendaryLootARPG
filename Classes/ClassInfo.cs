@@ -182,6 +182,7 @@ namespace LegendaryLoot.Classes
 			{
 				case "IncreaseHealth": return $"+{Num(v)} health";
 				case "IncreaseStamina": return $"+{Num(v)} stamina";
+				case "ForagerYield": return $"+{Num(v)}% from berries, mushrooms and thistle (Forager)";
 				case "IncreaseEitr": return $"+{Num(v)} Eitr";
 				case "PetHealth": return $"+{Num(v)}% pet health";
 				case "PetDamage": return $"+{Num(v)}% pet damage";

@@ -366,7 +366,8 @@ namespace LegendaryLoot.Classes
 					_timerWas = __instance.m_blockTimer;
 					__instance.m_blockTimer = 0.249f;
 				}
-				else if (window > 0f && __instance.m_blockTimer >= 0.25f && __instance.m_blockTimer < 0.25f * (1f + window / 100f))
+				else if ((window > 0f || RegenerativeBond.Active(__instance)) && __instance.m_blockTimer >= 0.25f
+				         && __instance.m_blockTimer < 0.25f * (1f + window / 100f) + (RegenerativeBond.Active(__instance) ? RegenerativeBond.ExtraWindow : 0f))
 				{
 					_timerWas = __instance.m_blockTimer;
 					__instance.m_blockTimer = 0.249f;
@@ -378,11 +379,14 @@ namespace LegendaryLoot.Classes
 				ItemDrop.ItemData blocker = __instance.GetCurrentBlocker();
 				_parried = blocker != null && blocker.m_shared.m_timedBlockBonus > 1f && __instance.m_blockTimer >= 0f && __instance.m_blockTimer < 0.25f;
 				float twoHanded = Stat("TwoHandedBlock");
-				if (twoHanded > 0f && IsTwoHanded(blocker))
+				float parryMult = 1f;
+				if (twoHanded > 0f && IsTwoHanded(blocker)) parryMult *= 1f + twoHanded / 100f;
+				if (blocker != null && RegenerativeBond.Active(__instance)) parryMult *= 1f + RegenerativeBond.ParryBonus / 100f;
+				if (blocker != null && parryMult != 1f)
 				{
 					_parryItem = blocker;
 					_parryWas = blocker.m_shared.m_timedBlockBonus;
-					blocker.m_shared.m_timedBlockBonus *= 1f + twoHanded / 100f;
+					blocker.m_shared.m_timedBlockBonus *= parryMult;
 				}
 			}
 
@@ -407,6 +411,7 @@ namespace LegendaryLoot.Classes
 					ReckoningStacks++;
 					SoundLibrary.PlayAt(ReckoningSound, __instance.transform.position);
 				}
+				if (_parried) RegenerativeBond.Parried(__instance);
 				if (_parried && Stat("Counterblow") > 0f)
 				{
 					_counterUntil = Time.time + CounterSeconds;

@@ -77,7 +77,7 @@ namespace LegendaryLoot
 					if (_hint.gameObject.activeSelf != showHint) _hint.gameObject.SetActive(showHint);
 					if (showHint) _hint.text = Localization.instance.GetBoundKeyString("JoyRStick", true);
 				}
-				if (shown && pad && !Focused && ZInput.GetButtonDown("JoyRStick"))
+				if (shown && pad && !Focused && !Bags.BagOfHolding.IsOpen && ZInput.GetButtonDown("JoyRStick"))
 				{
 					// Steam's keyboard where Steam offers it (unless set to always use the mod's); otherwise the mod's own.
 					if (!Plugin.AlwaysModKeyboard.Value && SteamKeyboardAvailable())

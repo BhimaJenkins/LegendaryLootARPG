@@ -520,7 +520,7 @@ namespace LegendaryLoot.Bags
 				if (_root == null)
 				{
 					if (_failed) return;
-					try { Build(__instance); }
+					try { Build(__instance); HookTooltip(); }
 					catch (Exception ex) { _failed = true; Plugin.Log.LogWarning($"Equipment panel UI: {ex}"); return; }
 				}
 				if (!_root.activeSelf) _root.SetActive(true);
@@ -704,16 +704,28 @@ namespace LegendaryLoot.Bags
 
 		/// <summary>
 		/// An item's description for something in the panel opens to the left, over the bag, instead of on top of the
-		/// panel (vanilla puts it to the right of the bag, which is where the panel is).
+		/// panel (vanilla puts it to the right of the bag, which is where the panel is). Done just before the screen
+		/// is drawn, after every tooltip has placed itself: with a controller the game re-anchors the tooltip every
+		/// frame, so moving it any earlier gets undone.
 		/// </summary>
-		[HarmonyPatch(typeof(UITooltip), nameof(UITooltip.LateUpdate))]
-		private static class Patch_TooltipSide
+		private static bool _hooked;
+
+		private static void HookTooltip()
 		{
-			[HarmonyPriority(Priority.Last)]
-			private static void Postfix(UITooltip __instance)
+			if (_hooked) return;
+			_hooked = true;
+			Canvas.willRenderCanvases += MoveTooltip;
+		}
+
+		private static void MoveTooltip()
+		{
+			try
 			{
-				if (_root == null || !_root.activeInHierarchy || UITooltip.m_current != __instance || UITooltip.m_tooltip == null) return;
-				if (!__instance.transform.IsChildOf(_root.transform)) return;
+				if (_root == null || !_root.activeInHierarchy || UITooltip.m_tooltip == null || !UITooltip.m_tooltip.activeInHierarchy) return;
+				UITooltip owner = UITooltip.m_current;
+				bool ours = owner != null && owner.transform.IsChildOf(_root.transform);
+				bool padHere = ZInput.IsGamepadActive() && _grid != null && _grid.m_uiGroup != null && _grid.m_uiGroup.IsActive;
+				if (!ours && !padHere) return;
 				var tip = UITooltip.m_tooltip.transform as RectTransform;
 				if (tip == null) return;
 				var corners = new Vector3[4];
@@ -727,6 +739,7 @@ namespace LegendaryLoot.Bags
 				if (tipLeft + shift < 0f) shift = -tipLeft;   // never off the left of the screen
 				tip.position += new Vector3(shift, 0f, 0f);
 			}
+			catch (Exception ex) { Plugin.Debug($"Equipment panel tooltip: {ex.Message}"); }
 		}
 
 		private static int _lastBagX = -1, _lastPanelX = -1;

@@ -117,7 +117,9 @@ namespace LegendaryLoot.Vendors
 		}
 
 		/// <summary>Raw foods: whatever cooks on a cooking station (so other mods' meats count too).</summary>
-		private static bool IsRaw(ItemDrop.ItemData it)
+		private static bool IsRaw(ItemDrop.ItemData it) => it.m_dropPrefab != null && IsRawPrefab(it.m_dropPrefab.name);
+
+		private static bool IsRawPrefab(string prefab)
 		{
 			if (_raw == null)
 			{
@@ -131,7 +133,7 @@ namespace LegendaryLoot.Vendors
 							if (c?.m_from != null) _raw.Add(c.m_from.gameObject.name);
 					}
 			}
-			return it.m_dropPrefab != null && _raw.Contains(it.m_dropPrefab.name);
+			return _raw.Contains(prefab);
 		}
 
 		private static void Feed(Player p)
@@ -153,6 +155,8 @@ namespace LegendaryLoot.Vendors
 			var raw = new List<ItemDrop.ItemData>();
 			int have = 0;
 			foreach (ItemDrop.ItemData it in inv.GetAllItems()) if (IsRaw(it)) { raw.Add(it); have += it.m_stack; }
+			int inBag = Bags.BagOfHolding.CountWhere(inv, IsRawPrefab);
+			have += inBag;
 			if (have < FoodCost) { p.Message(MessageHud.MessageType.Center, $"Leftovers needs {FoodCost} raw foods (meat, fish...)"); return; }
 			raw.Sort((a, b) => b.m_stack.CompareTo(a.m_stack));   // the biggest stack first
 			int left = FoodCost;
@@ -163,6 +167,7 @@ namespace LegendaryLoot.Vendors
 				left -= take;
 				if (left <= 0) break;
 			}
+			if (left > 0) Bags.BagOfHolding.TakeWhere(inv, IsRawPrefab, left);
 
 			_readyAt = Time.time + Cooldown;
 			Buffs.Add(Buff, 1f, HealSeconds, 1);

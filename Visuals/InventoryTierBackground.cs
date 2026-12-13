@@ -14,23 +14,23 @@ namespace LegendaryLoot
 		private const string ChildName = "LLA_TierBackground";
 
 		/// <summary>Shows or hides the gradient in one slot.</summary>
-		public static void Apply(Transform slot, Image icon, MagicItem magic)
+		public static void Apply(Transform slot, Image icon, Tier tier)
 		{
 			if (slot == null) return;
 			Transform existing = slot.Find(ChildName);
 			Image bg = existing != null ? existing.GetComponent<Image>() : null;
-			if (magic == null)
+			if (tier == Tier.None)
 			{
 				if (bg != null) { bg.enabled = false; IconShine.Set(bg, false); UniqueStyle.SetSparkles(bg, false); }
 				return;
 			}
 			if (bg == null) bg = Create(slot, icon);
 			bg.enabled = true;
-			bool unique = magic.Tier == Tier.Unique;
+			bool unique = tier == Tier.Unique;
 			// Uniques: polished gold foil with sparkles. Other tiers: the weathered gradient in their color.
 			Sprite want = unique ? UniqueStyle.SlotFoil() : Weathering.SlotGradient();
 			if (bg.sprite != want) bg.sprite = want;
-			bg.color = unique ? Color.white : Tiers.GetColor(magic.Tier);
+			bg.color = unique ? Color.white : Tiers.GetColor(tier);
 			UniqueStyle.SetSparkles(bg, unique);
 			IconShine.Set(bg, unique);
 		}
@@ -71,7 +71,7 @@ namespace LegendaryLoot
 				{
 					InventoryElement element = __instance.GetElement(x, y, __instance.m_width);
 					if (element == null) continue;
-					Apply(element.transform, element.m_icon, inv.GetItemAt(x, y)?.GetMagic());
+					Apply(element.transform, element.m_icon, ItemLook.TierOf(inv.GetItemAt(x, y)));
 				}
 			}
 		}
@@ -87,11 +87,11 @@ namespace LegendaryLoot
 				{
 					HotkeyBar.ElementData e = __instance.m_elements[i];
 					if (e?.m_go == null) continue;
-					MagicItem magic = null;
+					Tier tier = Tier.None;
 					if (__instance.m_items != null)
 						foreach (ItemDrop.ItemData item in __instance.m_items)
-							if (item != null && item.m_gridPos.x == i) { magic = item.GetMagic(); break; }
-					Apply(e.m_go.transform, e.m_icon, magic);
+							if (item != null && item.m_gridPos.x == i) { tier = ItemLook.TierOf(item); break; }
+					Apply(e.m_go.transform, e.m_icon, tier);
 				}
 			}
 		}

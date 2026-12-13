@@ -35,7 +35,7 @@ namespace LegendaryLoot
 		{
 			if (tooltip == null) return;
 			if (ItemTooltips.Count > 512) ItemTooltips.Clear();
-			ItemTooltips[tooltip] = item?.GetMagic()?.Tier ?? Tier.None;
+			ItemTooltips[tooltip] = ItemLook.TierOf(item);
 		}
 
 		[HarmonyPatch(typeof(UITooltip), nameof(UITooltip.UpdateTextElements))]

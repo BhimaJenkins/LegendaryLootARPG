@@ -90,8 +90,14 @@ namespace LegendaryLoot
 
 			private static void Postfix(ItemDrop.ItemData item, UITooltip tooltip)
 			{
-				if (item == null || tooltip == null || !item.IsMagic()) return;
+				if (item == null || tooltip == null) return;
 				string vanilla = Localization.instance.Localize(item.m_shared.m_name);
+				if (ItemLook.LooksUnique(item))
+				{
+					tooltip.Set(Tiers.Colorize(GoldShine.Wrap(vanilla), Tier.Unique), tooltip.m_text, tooltip.m_anchor, tooltip.m_fixedPosition);
+					return;
+				}
+				if (!item.IsMagic()) return;
 				string name = GetDisplayName(item, vanilla);
 				// A Unique's own name, with the item it is underneath: same font, smaller.
 				MagicItem magic = item.GetMagic();
@@ -129,6 +135,8 @@ namespace LegendaryLoot
 			{
 				if (__instance.m_itemData != null && __instance.m_itemData.IsMagic())
 					__result = GetDisplayName(__instance.m_itemData, Localization.instance.Localize(__instance.m_itemData.m_shared.m_name));
+				else if (ItemLook.LooksUnique(__instance.m_itemData))
+					__result = Tiers.Colorize(Localization.instance.Localize(__instance.m_itemData.m_shared.m_name), Tier.Unique);
 			}
 		}
 	}

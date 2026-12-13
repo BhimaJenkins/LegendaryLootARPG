@@ -68,9 +68,7 @@ namespace LegendaryLoot.Bags
 				ItemDrop drop = _prefab.GetComponent<ItemDrop>();
 				ItemDrop.ItemData.SharedData s = drop.m_itemData.m_shared;   // a copy (Instantiate copies it)
 				s.m_name = DisplayName;
-				s.m_description = "A worn leather bag that is far bigger on the inside. Crafting materials you pick up go " +
-				                  "straight into it, and workbenches, forges and building draw from it. Use it to open it: " +
-				                  "click a material to take a stack, right-click to choose how many. Ores and metals won't fit.";
+				s.m_description = "A worn leather bag, far bigger on the inside than out.";
 				s.m_itemType = ItemDrop.ItemData.ItemType.Misc;
 				s.m_maxStackSize = 1;
 				s.m_weight = 1f;
@@ -481,17 +479,34 @@ namespace LegendaryLoot.Bags
 			}
 		}
 
+		public const string HowItWorks =
+			"Crafting materials you pick up go straight into it, and workbenches, forges and building draw from it. " +
+			"Use it to look inside. Click a material to take a stack, or right-click to choose how many. " +
+			"Ores and metals won't fit.";
+
+		/// <summary>
+		/// Its contents under the weight, then a Unique-style section (gold "Unique" heading and the how-it-works text
+		/// in gold italics). Runs before the mod's own tooltip styling, which leaves that marked section as it is.
+		/// </summary>
 		[HarmonyPatch(typeof(ItemDrop.ItemData), nameof(ItemDrop.ItemData.GetTooltip),
 			new[] { typeof(ItemDrop.ItemData), typeof(int), typeof(bool), typeof(float), typeof(int), typeof(bool) })]
+		[HarmonyPriority(Priority.High)]
 		private static class Patch_Tooltip
 		{
 			private static void Postfix(ItemDrop.ItemData item, ref string __result)
 			{
-				if (!Is(item)) return;
+				if (!Is(item) || __result == null || __result.Contains("<link=\"lla_affixes\">")) return;
 				int total = Total(item), kinds = Read(item).Count;
 				string cap = Capacity > 0 ? $" / {Capacity:N0}" : "";
-				__result += $"\n\nHolds: <color=orange>{total:N0}{cap}</color> materials ({kinds} kinds)" +
-				            $"\nPickups: <color=orange>{(PickupsOn(item) ? "On" : "Off")}</color>";
+				string hex = Core.Tiers.GetHex(Core.Tier.Unique);
+				string label = Core.Tiers.GetLabel(Core.Tier.Unique);
+				if (!TooltipFonts.Active) label = "<b>" + label + "</b>";
+				__result = __result.TrimEnd() +
+				           $"\nHolds: <color=orange>{total:N0}{cap}</color> materials ({kinds} kinds)" +
+				           $"\nPickups: <color=orange>{(PickupsOn(item) ? "On" : "Off")}</color>" +
+				           "\n\n<link=\"lla_affixes\"></link>\n" +
+				           $"<color={hex}>{TooltipFonts.Wrap(FontRole.Heading, GoldShine.Wrap(label))}</color>\n" +
+				           $"<color={hex}>{TooltipFonts.Wrap(FontRole.Description, HowItWorks)}</color>\n";
 			}
 		}
 

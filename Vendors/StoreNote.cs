@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using HarmonyLib;
 using TMPro;
 using UnityEngine;
@@ -84,6 +85,42 @@ namespace LegendaryLoot.Vendors
 					rt.sizeDelta = new Vector2(rt.sizeDelta.x, h - Room - TopPad);
 					rt.anchoredPosition = new Vector2(rt.anchoredPosition.x, rt.anchoredPosition.y - (Room + TopPad) * (1f - rt.pivot.y));
 				}
+			}
+			// The list's inner frames (the visible window it scrolls in) may have a fixed height: they moved down with
+			// the top edge and now hang below the shop's frame, so the last row scrolls to a spot you can't see.
+			// Trim each to fit inside the one around it.
+			Canvas.ForceUpdateCanvases();
+			KeepInside(store.m_listRoot != null ? store.m_listRoot.parent : null, panel);
+			KeepInside(store.m_listScroll != null ? store.m_listScroll.transform : null, panel);
+		}
+
+		/// <summary>
+		/// From the outermost frame under the panel down to <paramref name="from"/>: any frame taller than the one
+		/// around it (at the top or bottom) is cut to fit, keeping its other edge where it was.
+		/// </summary>
+		private static void KeepInside(Transform from, Transform panel)
+		{
+			if (from == null) return;
+			var chain = new List<RectTransform>();
+			for (Transform t = from; t != null && t != panel; t = t.parent)
+				if (t is RectTransform rt) chain.Add(rt);
+			chain.Reverse();   // outermost first, so each one is trimmed against an already-trimmed parent
+			var c = new Vector3[4];
+			foreach (RectTransform rt in chain)
+			{
+				if (!(rt.parent is RectTransform parent) || parent == panel) continue;
+				if (rt.anchorMin.y != rt.anchorMax.y) continue;   // stretches with its parent already
+				parent.GetWorldCorners(c);
+				float pTop = c[1].y, pBottom = c[0].y;
+				rt.GetWorldCorners(c);
+				float top = c[1].y, bottom = c[0].y;
+				float newTop = Mathf.Min(top, pTop), newBottom = Mathf.Max(bottom, pBottom);
+				if (newTop - newBottom < 1f || (Mathf.Abs(newTop - top) < 0.5f && Mathf.Abs(newBottom - bottom) < 0.5f)) continue;
+				float sy = Mathf.Max(0.0001f, rt.lossyScale.y);
+				rt.sizeDelta = new Vector2(rt.sizeDelta.x, (newTop - newBottom) / sy);
+				Vector3 pos = rt.position;
+				rt.position = new Vector3(pos.x, newBottom + (newTop - newBottom) * rt.pivot.y, pos.z);
+				Plugin.Debug($"Shop list: trimmed {rt.name} to fit inside {parent.name}.");
 			}
 		}
 

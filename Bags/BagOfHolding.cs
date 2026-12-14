@@ -365,6 +365,25 @@ namespace LegendaryLoot.Bags
 			private static void Finalizer(bool __state) { if (__state) _grave--; }
 		}
 
+		/// <summary>
+		/// Discovering materials (and the recipes they unlock): vanilla learns them from what's in your inventory
+		/// whenever it changes. Materials in a bag count too, so picking one up straight into the bag teaches it.
+		/// </summary>
+		[HarmonyPatch(typeof(Player), nameof(Player.OnInventoryChanged))]
+		private static class Patch_Discover
+		{
+			private static void Prefix(Player __instance)
+			{
+				if (__instance == null || __instance != Player.m_localPlayer || __instance.m_isLoading) return;
+				foreach (ItemDrop.ItemData bag in BagsIn(__instance.m_inventory))
+					foreach (string prefab in Read(bag).Keys)
+					{
+						ItemDrop d = PrefabOf(prefab);
+						if (d != null && !__instance.IsMaterialKnown(d.m_itemData.m_shared.m_name)) __instance.AddKnownItem(d.m_itemData);
+					}
+			}
+		}
+
 		// ---------------- crafting, building, fuel ----------------
 
 		[HarmonyPatch(typeof(Inventory), nameof(Inventory.CountItems))]

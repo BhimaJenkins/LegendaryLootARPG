@@ -43,6 +43,7 @@ namespace LegendaryLoot.Classes
 		{
 			public int Index;
 			public Character Pet;
+			public float NextMove;
 			public PetDef Def;
 			public float AvgHit = -1f;
 			public bool HungryShown;
@@ -326,8 +327,13 @@ namespace LegendaryLoot.Classes
 			// Not while you're still teleporting (into or out of a dungeon, through a portal): the ground there may not
 			// exist yet, so it would land in nothing and keep being moved (it blinks in and out until it settles).
 			if (Vector3.Distance(s.Pet.transform.position, p.transform.position) > 60f && !p.IsTeleporting() &&
-			    ZNetScene.instance.IsAreaReady(p.transform.position))
-				s.Pet.transform.position = NearPlayer(p);
+			    ZNetScene.instance.IsAreaReady(p.transform.position) && Time.time >= s.NextMove)
+			{
+				Vector3 from = s.Pet.transform.position, to = NearPlayer(p);
+				MovePet(s.Pet, to);
+				s.NextMove = Time.time + 3f;   // once: give the move time to take before checking the distance again
+				Plugin.Debug($"[Pet] {s.Def?.Name ?? "pet"} came to you: {from} -> {to} ({(p.InInterior() ? "inside" : "outside")}).");
+			}
 
 			// Health from the tier, talents and settings; halved while hungry.
 			bool hungry = IsHungry(s);
@@ -389,6 +395,24 @@ namespace LegendaryLoot.Classes
 				return c;
 			}
 			return null;
+		}
+
+		/// <summary>
+		/// Moves a pet in one go: its body, its position and its network position together. Setting only the position
+		/// lets the body (and the synced position) pull it back for a moment, so it flickers between the two spots.
+		/// </summary>
+		private static void MovePet(Character c, Vector3 pos)
+		{
+			if (c == null) return;
+			Rigidbody body = c.GetComponent<Rigidbody>();
+			if (body != null)
+			{
+				body.position = pos;
+				body.velocity = Vector3.zero;
+				body.angularVelocity = Vector3.zero;
+			}
+			c.transform.position = pos;
+			if (c.m_nview != null && c.m_nview.IsValid() && c.m_nview.IsOwner()) c.m_nview.GetZDO().SetPosition(pos);
 		}
 
 		private static Vector3 NearPlayer(Player p)

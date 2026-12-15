@@ -323,7 +323,10 @@ namespace LegendaryLoot.Classes
 			if (!nv.IsOwner()) nv.ClaimOwnership();
 
 			// Keep up: too far (or a portal later), it comes to you.
-			if (Vector3.Distance(s.Pet.transform.position, p.transform.position) > 60f)
+			// Not while you're still teleporting (into or out of a dungeon, through a portal): the ground there may not
+			// exist yet, so it would land in nothing and keep being moved (it blinks in and out until it settles).
+			if (Vector3.Distance(s.Pet.transform.position, p.transform.position) > 60f && !p.IsTeleporting() &&
+			    ZNetScene.instance.IsAreaReady(p.transform.position))
 				s.Pet.transform.position = NearPlayer(p);
 
 			// Health from the tier, talents and settings; halved while hungry.

@@ -3,6 +3,13 @@
 (Numbering restarted at 0.0.1 after 0.9.9. The history before the restart is in OLD_CHANGELOG.md on GitHub:
 https://github.com/BhimaJenkins/LegendaryLootARPG/blob/main/OLD_CHANGELOG.md)
 
+## 0.0.90
+- Fixed: a black screen after leaving a dungeon (or using a portal) when the console filled with
+  `ZNetScene.RemoveObjects` errors. When a mod deletes a networked object the wrong way, the game trips over it
+  every frame and the world stops loading. Legendary Loot now removes the broken entry, and logs what it was.
+- The Bag of Holding: materials that go straight into it are discovered, and unlock their recipes, as if they were in your inventory.
+- The Bag of Holding, the Bog Witch Brew and Leftovers can't be sold, so you can't lose them by accident.
+
 ## 0.0.89
 - Fixed: item descriptions over the equipment panel flickered and cut off their text with a mouse.
 - The equipment panel: item descriptions now open over the bag with a controller too (this fix didn't work in 0.0.88).

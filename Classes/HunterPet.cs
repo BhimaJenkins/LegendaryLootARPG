@@ -44,6 +44,8 @@ namespace LegendaryLoot.Classes
 			public int Index;
 			public Character Pet;
 			public float NextMove;
+			public float NextGuard;
+			public float CalmUntil;
 			public PetDef Def;
 			public float AvgHit = -1f;
 			public bool HungryShown;
@@ -355,8 +357,76 @@ namespace LegendaryLoot.Classes
 				MonsterAI ai = s.Pet.GetComponent<MonsterAI>();
 				if (ai == null || ai.GetTargetCreature() == null) s.Pet.Heal(max * regen / 100f, false);
 			}
+			Guard(p, s);
 			RememberName(p, s);
 			HungerCue(p, s, hungry);
+		}
+
+		// ---------- fighting for you ----------
+
+		private const float GuardRange = 15f;      // enemies this close to you (or 10 m to the pet) get attacked
+		private const float PetSeeRange = 10f;
+		private const float LeashRange = 25f;      // a fight that takes it this far from you is dropped: it comes back
+		private const float GuardInterval = 0.5f;
+
+		/// <summary>
+		/// Pets fight like Keen Combat's Primal Rally beasts: they go for an enemy near you (the one closest to you
+		/// first, so they tank for you), keep at it while you stay within 25 m, then break off and come back.
+		/// The game's own following would drop the fight as soon as you walked a couple of meters away.
+		/// Only while it's following you (not when told to stay).
+		/// </summary>
+		private static void Guard(Player p, Slot s)
+		{
+			if (Time.time < s.NextGuard) return;
+			s.NextGuard = Time.time + GuardInterval;
+			MonsterAI ai = s.Pet.GetComponent<MonsterAI>();
+			if (ai == null || ai.GetFollowTarget() != p.gameObject) return;
+			ai.m_viewRange = Mathf.Max(ai.m_viewRange, 30f);
+			ai.m_alertRange = Mathf.Max(ai.m_alertRange, 30f);
+			ai.m_hearRange = Mathf.Max(ai.m_hearRange, 30f);
+			ai.m_viewAngle = 180f;
+
+			float fromYou = Vector3.Distance(s.Pet.transform.position, p.transform.position);
+			Character target = ai.m_targetCreature;
+			bool alive = target != null && !target.IsDead();
+
+			// Too far from you: drop it and come back (and don't pick a new fight for a moment).
+			if (fromYou > LeashRange)
+			{
+				if (alive || target != null)
+				{
+					ai.m_targetCreature = null;
+					ai.SetAlerted(false);
+					s.CalmUntil = Time.time + 3f;
+					Plugin.Debug($"[Pet] {s.Def?.Name ?? "pet"} left the fight to come back to you ({fromYou:0} m away).");
+				}
+				return;
+			}
+
+			if (alive)
+			{
+				ai.m_updateTargetTimer = 1f;   // keep this fight: don't let the game swap to following
+				return;
+			}
+			if (Time.time < s.CalmUntil) return;
+
+			Character best = null;
+			float bestDist = float.MaxValue;
+			foreach (Character c in Character.GetAllCharacters())
+			{
+				if (c == null || c == s.Pet || c.IsPlayer() || c.IsDead() || c.IsTamed()) continue;
+				if (c.m_faction == Character.Faction.AnimalsVeg && !(c.GetComponent<MonsterAI>() is MonsterAI m && m.m_targetCreature != null)) continue;
+				if (!BaseAI.IsEnemy(s.Pet, c)) continue;
+				float toYou = Vector3.Distance(c.transform.position, p.transform.position);
+				float toPet = Vector3.Distance(c.transform.position, s.Pet.transform.position);
+				if (toYou > GuardRange && toPet > PetSeeRange) continue;
+				if (toYou < bestDist) { best = c; bestDist = toYou; }
+			}
+			if (best == null) return;
+			ai.m_targetCreature = best;
+			ai.SetAlerted(true);
+			ai.m_updateTargetTimer = 1f;
+			Plugin.Debug($"[Pet] {s.Def?.Name ?? "pet"} goes for {best.m_name} ({bestDist:0} m from you).");
 		}
 
 		// The name you give your pet (Rename) is kept with your character, per pet slot and kind of creature,

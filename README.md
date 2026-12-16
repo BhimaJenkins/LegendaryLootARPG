@@ -35,7 +35,7 @@ Enemies drop weapons, armor and trinkets with random affixes in six tiers:
 - Every drop shows a beam of light in its tier color. Crafted gear rolls too. Loot is personal for a while, so friends
   don't snatch each other's drops.
 - Over 50 Uniques with named powers (Windforce, Thunderstroke, the One-Eyed King and more), each limited to the items
-  it suits.
+  it suits. Uniques have three times the durability.
 - Tier odds rise with the biome and with the stars of what you kill.
 - Dungeon and treasure chests can hold gear too: the first time you open one, it rolls like two enemies from its biome.
 
@@ -128,7 +128,8 @@ and talents trigger from your normal attacks and blocks.
 - **Hunter**: a ranged fighter with a pet that's always at their side. Marksman or Tamer & Survivalist. Builds
   **Instinct** and spends it on **Hawkeye** (faster draws, piercing arrows) or **Call of the Wild** (your pets
   hit harder and two spirit wolves join the fight). Choose your pet at your trainer; you unlock more as you beat
-  bosses.
+  bosses. Your pet guards you: it goes for enemies near you (the one closest to you first), holds the fight while
+  you're within 25 m, then comes back. It follows you into dungeons and through portals.
 - **Trainers by the spawn stones.** In every world, the Warrior and Hunter trainers stand beside the stone circle
   where you start, and the map pings them the first time each character comes by. You can also build a trainer
   for free from the hammer's Misc tab (any class you've played, or any if you have no class yet). At a trainer you

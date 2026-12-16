@@ -3,6 +3,15 @@
 (Numbering restarted at 0.0.1 after 0.9.9. The history before the restart is in OLD_CHANGELOG.md on GitHub:
 https://github.com/BhimaJenkins/LegendaryLootARPG/blob/main/OLD_CHANGELOG.md)
 
+## 0.0.91
+- **Uniques have three times the durability.** Fresh drops start fully repaired; repair the ones you already have once
+  to fill them up.
+- **Hunter pets guard you,** like Keen Combat's Primal Rally beasts: they go for enemies within 15 m of you (the one
+  closest to you first, so they tank for you), keep fighting while you're within 25 m, then break off and come back.
+- Pets: no more flickering after leaving a dungeon or using a portal. They wait until the area around you has loaded,
+  then appear beside you once (and are only spawned once the area is ready).
+- Fixed: frost, fire and poison immunities from gear threw an error on every hit of that element.
+
 ## 0.0.90
 - Fixed: a black screen after leaving a dungeon (or using a portal) when the console filled with
   `ZNetScene.RemoveObjects` errors. When a mod deletes a networked object the wrong way, the game trips over it

@@ -204,6 +204,32 @@ namespace LegendaryLoot.Powers
 
 			private static readonly string[] ImmunityNames = { "Burning", "Freezing", "Frost", "Cold", "Wet", "Poison", "Tared" };
 		}
+
+		/// <summary>
+		/// The damage-over-time side of an immunity: a frost, fire or poison hit adds to that status effect, and the
+		/// game assumes the effect starts. With the immunity it never does, so skip adding to it (it used to throw an
+		/// error on every such hit).
+		/// </summary>
+		private static bool Immune(Character c, string effect) =>
+			IsLocal(c) && PlayerStats.Get((Player)c, "Immune" + effect) > 0f;
+
+		[HarmonyPatch(typeof(Character), nameof(Character.AddFrostDamage))]
+		private static class Patch_ImmuneFrost
+		{
+			private static bool Prefix(Character __instance) => !Immune(__instance, "Frost");
+		}
+
+		[HarmonyPatch(typeof(Character), nameof(Character.AddFireDamage))]
+		private static class Patch_ImmuneFire
+		{
+			private static bool Prefix(Character __instance) => !Immune(__instance, "Burning");
+		}
+
+		[HarmonyPatch(typeof(Character), nameof(Character.AddPoisonDamage))]
+		private static class Patch_ImmunePoison
+		{
+			private static bool Prefix(Character __instance) => !Immune(__instance, "Poison");
+		}
 	
 		/// <summary>onDodge: an attack would have hit you, but you dodged through it (the game's perfect dodge).</summary>
 		[HarmonyPatch(typeof(Player), nameof(Player.RPC_HitWhileDodging))]

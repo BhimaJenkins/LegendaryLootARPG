@@ -315,12 +315,15 @@ namespace LegendaryLoot.Classes
 			if (s.Pet == null)
 			{
 				if (Now < RespawnAt(p, s)) return;
+				// Not mid-teleport or while the world around you is still loading: a pet made then can be unloaded
+				// again straight away (and another one made), or land where the ground isn't yet.
+				if (p.IsTeleporting() || !ZNetScene.instance.IsAreaReady(p.transform.position)) return;
 				Spawn(p, s, want);
 				return;
 			}
 
 			ZNetView nv = s.Pet.m_nview;
-			if (nv == null || !nv.IsValid()) { s.Pet = null; return; }
+			if (nv == null || !nv.IsValid()) { s.Pet = null; Plugin.Debug($"[Pet] pet {s.Index + 1} was unloaded by the game."); return; }
 			if (!nv.IsOwner()) nv.ClaimOwnership();
 
 			// Keep up: too far (or a portal later), it comes to you.

@@ -98,8 +98,16 @@ namespace LegendaryLoot.Core
 		{
 			if (item == null) return;
 			if (item.m_customData == null) item.m_customData = new Dictionary<string, string>();
+			// Uniques have triple durability: keep the item as worn as it was (a fresh drop stays fully repaired).
+			bool durable = item.m_shared != null && item.m_shared.m_useDurability;
+			float oldMax = durable ? item.GetMaxDurability() : 0f;
 			if (magic == null) item.m_customData.Remove(MagicItem.Key);
 			else item.m_customData[MagicItem.Key] = magic.Serialize();
+			if (durable && oldMax > 0f)
+			{
+				float newMax = item.GetMaxDurability();
+				if (!UnityEngine.Mathf.Approximately(newMax, oldMax)) item.m_durability = item.m_durability / oldMax * newMax;
+			}
 		}
 
 		/// <summary>Sum of every rolled value of one affix on this item (an affix only rolls once per item, but this stays safe).</summary>

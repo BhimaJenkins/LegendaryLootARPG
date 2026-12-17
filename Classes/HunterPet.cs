@@ -44,6 +44,7 @@ namespace LegendaryLoot.Classes
 			public int Index;
 			public Character Pet;
 			public float NextMove;
+			public float CarryHealth;
 			public float NextGuard;
 			public float CalmUntil;
 			public PetDef Def;
@@ -308,6 +309,19 @@ namespace LegendaryLoot.Classes
 				if (s.Pet != null && !wanted) Despawn(s);
 				return;
 			}
+			// Teleporting (portal, dungeon door): the pet is sent away and made fresh beside you once you arrive and the
+			// area has loaded, with the health it had. Left behind, its network object keeps being claimed from far
+			// away, which in multiplayer floods the connection and the portal never finishes loading.
+			if (p.IsTeleporting())
+			{
+				if (s.Pet != null)
+				{
+					s.CarryHealth = s.Pet.GetMaxHealth() > 0f ? Mathf.Clamp01(s.Pet.GetHealth() / s.Pet.GetMaxHealth()) : 1f;
+					Plugin.Debug($"[Pet] {s.Def?.Name ?? "pet"} waits while you teleport.");
+					Despawn(s);
+				}
+				return;
+			}
 			if (s.Pet == null) s.Pet = FindMine(p, s);
 
 			PetDef want = Chosen(s.Index);
@@ -545,7 +559,8 @@ namespace LegendaryLoot.Classes
 			MakeHappy(s); // a pet spawns happy
 			float max = MaxHealthFor(d, false);
 			c.SetMaxHealth(max);
-			c.SetHealth(max);
+			c.SetHealth(s.CarryHealth > 0f ? Mathf.Max(1f, max * s.CarryHealth) : max);   // back from a teleport: as hurt as it was
+			s.CarryHealth = 0f;
 			p.m_customData.Remove(RespawnKey + s.Suffix);
 			Plugin.Debug($"[Pet] spawned {d.Name} (pet {s.Index + 1}): {max} health, {DamageFor(d):0} per hit (its average hit was {s.AvgHit:0}).");
 		}

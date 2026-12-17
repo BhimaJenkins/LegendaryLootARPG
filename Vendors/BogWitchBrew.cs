@@ -114,8 +114,12 @@ namespace LegendaryLoot.Vendors
 		private static bool IsMead(ItemDrop.ItemData it)
 		{
 			ItemDrop.ItemData.SharedData s = it.m_shared;
-			return s.m_itemType == ItemDrop.ItemData.ItemType.Consumable && s.m_consumeStatusEffect != null
-			       && s.m_food <= 0f && s.m_foodStamina <= 0f && s.m_foodEitr <= 0f;
+			if (s.m_itemType != ItemDrop.ItemData.ItemType.Consumable || s.m_consumeStatusEffect == null
+			    || s.m_food > 0f || s.m_foodStamina > 0f || s.m_foodEitr > 0f) return false;
+			// Pukeberries (empty your stomach) aren't a mead: never drink them.
+			if (it.m_dropPrefab != null && it.m_dropPrefab.name.IndexOf("Pukeberr", System.StringComparison.OrdinalIgnoreCase) >= 0) return false;
+			string se = s.m_consumeStatusEffect.name ?? "";
+			return se.IndexOf("Puke", System.StringComparison.OrdinalIgnoreCase) < 0;
 		}
 
 		private static void Drink(Player p, Inventory inv)

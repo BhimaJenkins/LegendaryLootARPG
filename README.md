@@ -129,7 +129,8 @@ and talents trigger from your normal attacks and blocks.
   **Instinct** and spends it on **Hawkeye** (faster draws, piercing arrows) or **Call of the Wild** (your pets
   hit harder and two spirit wolves join the fight). Choose your pet at your trainer; you unlock more as you beat
   bosses. Your pet guards you: it goes for enemies near you (the one closest to you first), holds the fight while
-  you're within 25 m, then comes back. It follows you into dungeons and through portals.
+  you're within 25 m, then comes back. It follows you into dungeons and through portals, and you can walk
+  through it (it never blocks you).
 - **Trainers by the spawn stones.** In every world, the Warrior and Hunter trainers stand beside the stone circle
   where you start, and the map pings them the first time each character comes by. You can also build a trainer
   for free from the hammer's Misc tab (any class you've played, or any if you have no class yet). At a trainer you

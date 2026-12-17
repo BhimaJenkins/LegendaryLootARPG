@@ -3,6 +3,15 @@
 (Numbering restarted at 0.0.1 after 0.9.9. The history before the restart is in OLD_CHANGELOG.md on GitHub:
 https://github.com/BhimaJenkins/LegendaryLootARPG/blob/main/OLD_CHANGELOG.md)
 
+## 0.0.92
+- **Pets pass through players.** You walk through Hunter pets and spirit wolves and they through you, instead of
+  getting stuck on each other. They still stand on the ground, hit walls and fight normally. Setting:
+  `6 - Classes / Pets pass through players` (on).
+- Pets wait out teleports: when you use a portal or a dungeon door, your pet is sent away and comes back beside you,
+  as hurt as it was, once you arrive and the area has loaded. This should fix multiplayer portals hanging (and
+  needing a relog) for Hunters with a pet out.
+- The Bog Witch Brew never drinks Pukeberries.
+
 ## 0.0.91
 - **Uniques have three times the durability.** Fresh drops start fully repaired; repair the ones you already have once
   to fill them up.

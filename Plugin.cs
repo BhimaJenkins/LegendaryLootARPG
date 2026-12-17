@@ -68,6 +68,7 @@ namespace LegendaryLoot
 		public static ConfigEntry<KeyboardShortcut> TalentKey, ClassAbilityKey;
 		public static ConfigEntry<string> TalentPadButton;
 		public static ConfigEntry<bool> BagOfHolding;
+		public static ConfigEntry<bool> PetsPassThrough;
 		public static ConfigEntry<int> BagCapacity;
 		public static ConfigEntry<float> BagWeight;
 
@@ -165,6 +166,9 @@ namespace LegendaryLoot
 			ClassesEnabled = config("6 - Classes", "Enabled", true,
 				"Turns the class system on: classes, XP, levels, talents and the class trainers by the spawn stones. " +
 				"Your class, level and XP are kept when it's off.");
+			PetsPassThrough = config("6 - Classes", "Pets pass through players", true,
+				"Hunter pets and spirit wolves don't block players: you walk through them and they through you. " +
+				"They still stand on the ground, hit walls and fight normally. Your own game only (not synced).", synced: false);
 			XpMultiplier = config("6 - Classes", "XP multiplier", 1f,
 				new ConfigDescription("Multiplies all class XP. 1 = normal.", new AcceptableValueRange<float>(0.1f, 5f)));
 			LevelCap = config("6 - Classes", "Level cap", 60,

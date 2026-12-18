@@ -37,6 +37,7 @@ namespace LegendaryLoot.Classes
 
 		public const float HawkeyeSeconds = 10f;
 		public const string ReadySound = "hawkeyeready.ogg";   // audio folder: plays (for you) when Instinct fills
+		public const string TempestReadySound = "tempestready.ogg";   // audio folder: plays (for you) when Tempest is ready
 		public const string WarriorReadyFx = "vfx_archerytarget_bullseye_quint";
 		public const string WarriorReadySound = "sfx_bear_claw_attack slash";  // the prefab's name has a space in it
 		private const string ActiveIcon = "hawkeyeactive.png"; // textures folder: the buff icon while Hawkeye runs
@@ -211,6 +212,10 @@ namespace LegendaryLoot.Classes
 					// Wrath at 50 and at 100: a half-size bullseye on you, and a claw slash.
 					ReverseVfx.PlayAttached(WarriorReadyFx, p.transform, null, 6f, 0.5f);
 					Spawn(WarriorReadySound, p);
+				}
+				else if (Current() == "Mage")
+				{
+					if (ready && !_wasReady) LegendaryLoot.SoundLibrary.PlayAt(TempestReadySound, p.GetCenterPoint(), 1f, 30f);
 				}
 				else
 				{

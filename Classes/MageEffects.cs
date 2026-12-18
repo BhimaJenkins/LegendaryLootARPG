@@ -458,7 +458,8 @@ namespace LegendaryLoot.Classes
 			if (ready && !_overloadWasReady)
 			{
 				SoundLibrary.PlayAt(OverloadReadySound, Me.GetCenterPoint(), 1f, 30f);
-				ReverseVfx.PlayAttached(OverloadReadyFx, Me.transform, OverloadReadyTint, 3f, 0.5f);   // half size, magenta
+				GameObject fx = ReverseVfx.PlayAttached(OverloadReadyFx, Me.transform, OverloadReadyTint, 3f, 0.5f);   // half size, magenta
+				if (fx != null) fx.transform.position = Me.GetCenterPoint();   // at chest height, still following you
 			}
 			_overloadWasReady = ready;
 		}

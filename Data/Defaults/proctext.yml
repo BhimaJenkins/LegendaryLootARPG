@@ -1,0 +1,49 @@
+# Legendary Loot: the words that pop up over your head when a talent goes off ("Overload!").
+#
+# Tune them in game: edit this file, save it, then type   lla-proctext Overload   in the console (F5) to see
+# the result on your character straight away (no restart; the file is re-read every time). lla-proctext on its own
+# lists the effects. This file is yours: it's only replaced by a newer built-in one while you haven't edited it.
+#
+#   text           the words shown
+#   icon           a talent's icon (its id, e.g. M-AM3) or a picture in the textures folder (e.g. staticshield.png);
+#                  "" for none
+#   iconSide       right or left of the words
+#   iconScale      icon size compared to the text height (1 = as tall as the letters)
+#   iconGap        space between the words and the icon (pixels)
+#   font           Norse (Valheim's runic font), Title, Heading, Description, Value, or part of any game font's name
+#   size           text size
+#   colors         one colour, or several (#RRGGBB) that flow across the words and the icon as a gradient
+#   gradientSpeed  how fast the gradient flows (0 = still)
+#   stroke         black outline thickness (0 = none; about 0.1 to 0.3)
+#   boldness       how much the letters are fattened before the outline (keeps the colour visible inside it)
+#   height         meters above your feet
+#   popFrom        size it starts at (1 = full size)
+#   popPeak        size it swells to before settling at full size
+#   popTime        seconds to swell to popPeak
+#   settleTime     seconds to settle back to full size
+#   holdStill      seconds it stays still before rising
+#   rise           meters it drifts up over the rest of its time
+#   fadeStart      second it starts fading
+#   duration       seconds on screen in all (fully faded by then)
+effects:
+  Overload:
+    text: "Overload!"
+    icon: M-AM3
+    iconSide: right
+    iconScale: 1.1
+    iconGap: 8
+    font: Norse
+    size: 40
+    colors: ["#FF8C1F", "#FFE040", "#8CD1FF"]
+    gradientSpeed: 1.6
+    stroke: 0.18
+    boldness: 0.2
+    height: 2.4
+    popFrom: 0.6
+    popPeak: 1.15
+    popTime: 0.12
+    settleTime: 0.13
+    holdStill: 0.5
+    rise: 0.15
+    fadeStart: 1.0
+    duration: 1.5

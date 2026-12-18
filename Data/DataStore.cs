@@ -80,7 +80,7 @@ namespace LegendaryLoot.Data
 		///  - written by a version before this check existed: replaced, with the old copy saved as .bak.
 		///  - edited: kept as it is (powers.yml and loot.yml still pick up new built-in entries on load).
 		/// </summary>
-		private static void UpdateFromDefault(string file, string path)
+		internal static void UpdateFromDefault(string file, string path)
 		{
 			string def = ReadDefault(file);
 			if (string.IsNullOrEmpty(def)) return;
@@ -314,7 +314,7 @@ namespace LegendaryLoot.Data
 			return mine;
 		}
 
-		private static string ReadDefault(string file)
+		internal static string ReadDefault(string file)
 		{
 			Assembly asm = Assembly.GetExecutingAssembly();
 			using (Stream s = asm.GetManifestResourceStream("LegendaryLoot.Defaults." + file))

@@ -140,7 +140,7 @@ trees:
       - { id: M-A1b1, ranks: ["+1% elemental damage", "+2% elemental damage", "+3% elemental damage", "+4% elemental damage", "+5% elemental damage"], stats: { ElementalDamage: [1, 2, 3, 4, 5] } }
       - { id: M-A1b2, ranks: ["+2% Eitr regeneration", "+3% Eitr regeneration", "+5% Eitr regeneration", "+6% Eitr regeneration", "+8% Eitr regeneration"], stats: { ModifyEitrRegen: [2, 3, 5, 6, 8] } }
       - { id: M-AM1, name: "Arcane Surge", ranks: ["Every 4th spell costs no Eitr"], stats: { ArcaneSurge: [4] } }
-      - { id: M-A2a, name: "Static", ranks: ["Lightning hits jump to the nearest other enemy within 8 m for 50% of their damage"], stats: { StaticJump: [50] } }
+      - { id: M-A2a, name: "Eitr Ward", ranks: ["10% of damage taken drains Eitr instead of health"], stats: { EitrWard: [10] } }
       - { id: M-A2a1, ranks: ["+1 Elemental Magic", "+2 Elemental Magic", "+3 Elemental Magic", "+4 Elemental Magic", "+5 Elemental Magic"], skills: { ElementalMagic: [1, 2, 3, 4, 5] } }
       - { id: M-A2a2, ranks: ["+3 Eitr", "+5 Eitr", "+8 Eitr", "+10 Eitr", "+13 Eitr"], stats: { IncreaseEitr: [3, 5, 8, 10, 13] } }
       - { id: M-A2b, name: "Focus", ranks: ["+10% spell damage while above 50% Eitr"], stats: { Focus: [10] } }
@@ -157,7 +157,7 @@ trees:
       - { id: M-A4a, name: "Spell Echo", ranks: ["10% chance a spell casts again for free"], stats: { SpellEcho: [10] } }
       - { id: M-A4a1, ranks: ["+1 Elemental Magic", "+2 Elemental Magic", "+3 Elemental Magic", "+4 Elemental Magic", "+5 Elemental Magic"], skills: { ElementalMagic: [1, 2, 3, 4, 5] } }
       - { id: M-A4a2, ranks: ["+3 Eitr", "+5 Eitr", "+8 Eitr", "+10 Eitr", "+13 Eitr"], stats: { IncreaseEitr: [3, 5, 8, 10, 13] } }
-      - { id: M-A4b, name: "Eitr Ward", ranks: ["10% of damage taken drains Eitr instead of health"], stats: { EitrWard: [10] } }
+      - { id: M-A4b, name: "Static", ranks: ["Lightning hits jump to the nearest other enemy within 8 m for 50% of their damage"], stats: { StaticJump: [50] } }
       - { id: M-A4b1, ranks: ["+1% elemental damage", "+2% elemental damage", "+3% elemental damage", "+4% elemental damage", "+5% elemental damage"], stats: { ElementalDamage: [1, 2, 3, 4, 5] } }
       - { id: M-A4b2, ranks: ["+2% Eitr regeneration", "+3% Eitr regeneration", "+5% Eitr regeneration", "+6% Eitr regeneration", "+8% Eitr regeneration"], stats: { ModifyEitrRegen: [2, 3, 5, 6, 8] } }
       - { id: M-AM4, name: "Static Shield", ranks: ["Your Eitr Shield grows to 200% of your maximum Eitr, starts refilling 15 s after you were last hit and refills in 10 s. Enemies that hit you while it holds are struck by lightning for 20% of your spell damage"], stats: { StaticShield: [20] } }

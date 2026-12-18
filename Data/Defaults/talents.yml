@@ -137,21 +137,21 @@ trees:
       - { id: M-A1a1, ranks: ["+1 Elemental Magic", "+2 Elemental Magic", "+3 Elemental Magic", "+4 Elemental Magic", "+5 Elemental Magic"], skills: { ElementalMagic: [1, 2, 3, 4, 5] } }
       - { id: M-A1a2, ranks: ["+3 Eitr", "+5 Eitr", "+8 Eitr", "+10 Eitr", "+13 Eitr"], stats: { IncreaseEitr: [3, 5, 8, 10, 13] } }
       - { id: M-A1b, name: "Eitr Shield", ranks: ["A shield worth 125% of your maximum Eitr takes damage before your health. It starts refilling 30 s after you were last hit and refills fully in 20 s"], stats: { EitrShield: [125] } }
-      - { id: M-A1b1, ranks: ["+0.6% Critical Strike Chance", "+1.1% Critical Strike Chance", "+1.5% Critical Strike Chance", "+2% Critical Strike Chance", "+2.5% Critical Strike Chance"], stats: { CritChance: [0.6, 1.1, 1.5, 2, 2.5] } }
+      - { id: M-A1b1, ranks: ["+1% elemental damage", "+2% elemental damage", "+3% elemental damage", "+4% elemental damage", "+5% elemental damage"], stats: { ElementalDamage: [1, 2, 3, 4, 5] } }
       - { id: M-A1b2, ranks: ["+2% Eitr regeneration", "+3% Eitr regeneration", "+5% Eitr regeneration", "+6% Eitr regeneration", "+8% Eitr regeneration"], stats: { ModifyEitrRegen: [2, 3, 5, 6, 8] } }
       - { id: M-AM1, name: "Arcane Surge", ranks: ["Every 4th spell costs no Eitr"], stats: { ArcaneSurge: [4] } }
       - { id: M-A2a, name: "Eitr Ward", ranks: ["10% of damage taken drains Eitr instead of health"], stats: { EitrWard: [10] } }
       - { id: M-A2a1, ranks: ["+1 Elemental Magic", "+2 Elemental Magic", "+3 Elemental Magic", "+4 Elemental Magic", "+5 Elemental Magic"], skills: { ElementalMagic: [1, 2, 3, 4, 5] } }
       - { id: M-A2a2, ranks: ["+3 Eitr", "+5 Eitr", "+8 Eitr", "+10 Eitr", "+13 Eitr"], stats: { IncreaseEitr: [3, 5, 8, 10, 13] } }
       - { id: M-A2b, name: "Focus", ranks: ["+10% spell damage while above 50% Eitr"], stats: { Focus: [10] } }
-      - { id: M-A2b1, ranks: ["+1% elemental damage", "+2% elemental damage", "+3% elemental damage", "+4% elemental damage", "+5% elemental damage"], stats: { ElementalDamage: [1, 2, 3, 4, 5] } }
+      - { id: M-A2b1, ranks: ["+0.6% Critical Strike Chance", "+1.1% Critical Strike Chance", "+1.5% Critical Strike Chance", "+2% Critical Strike Chance", "+2.5% Critical Strike Chance"], stats: { CritChance: [0.6, 1.1, 1.5, 2, 2.5] } }
       - { id: M-A2b2, ranks: ["+2% Eitr regeneration", "+3% Eitr regeneration", "+5% Eitr regeneration", "+6% Eitr regeneration", "+8% Eitr regeneration"], stats: { ModifyEitrRegen: [2, 3, 5, 6, 8] } }
       - { id: M-AM2, name: "Attunement", ranks: ["Hitting an enemy with fire then frost (or frost then fire) within 5 s shatters it for +50% damage (once every 3 s per enemy)"], stats: { Attunement: [50] } }
       - { id: M-A3a, name: "Swift Casting", ranks: ["+10% casting speed with staffs"], stats: { CastSpeed: [10] } }
       - { id: M-A3a1, ranks: ["+1 Elemental Magic", "+2 Elemental Magic", "+3 Elemental Magic", "+4 Elemental Magic", "+5 Elemental Magic"], skills: { ElementalMagic: [1, 2, 3, 4, 5] } }
       - { id: M-A3a2, ranks: ["+3 Eitr", "+5 Eitr", "+8 Eitr", "+10 Eitr", "+13 Eitr"], stats: { IncreaseEitr: [3, 5, 8, 10, 13] } }
       - { id: M-A3b, name: "Wellspring", ranks: ["+20 Eitr"], stats: { IncreaseEitr: [20] } }
-      - { id: M-A3b1, ranks: ["+1% elemental damage", "+2% elemental damage", "+3% elemental damage", "+4% elemental damage", "+5% elemental damage"], stats: { ElementalDamage: [1, 2, 3, 4, 5] } }
+      - { id: M-A3b1, ranks: ["+1% Critical Strike Chance", "+2% Critical Strike Chance", "+3% Critical Strike Chance", "+4% Critical Strike Chance", "+5% Critical Strike Chance"], stats: { CritChance: [1, 2, 3, 4, 5] } }
       - { id: M-A3b2, ranks: ["+2% Eitr regeneration", "+3% Eitr regeneration", "+5% Eitr regeneration", "+6% Eitr regeneration", "+8% Eitr regeneration"], stats: { ModifyEitrRegen: [2, 3, 5, 6, 8] } }
       - { id: M-AM3, name: "Overload", ranks: ["Casting at full Eitr deals +30% damage and knocks enemies back (10 s cooldown)"], stats: { Overload: [30] } }
       - { id: M-A4a, name: "Spell Echo", ranks: ["Your spells have a 20% chance on hit to cast again for free"], stats: { SpellEcho: [20] } }

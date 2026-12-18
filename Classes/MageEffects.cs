@@ -422,6 +422,7 @@ namespace LegendaryLoot.Classes
 			private static void Postfix(Player __instance)
 			{
 				if (__instance != Me) return;
+				OverloadReadyCue();
 				float max = ShieldMax;
 				SEMan se = __instance.GetSEMan();
 				int hash = ShieldName.GetStableHashCode();
@@ -442,6 +443,18 @@ namespace LegendaryLoot.Classes
 				if (se != null && se.HaveStatusEffect(hash) && _iconStatic != StaticShieldOn) se.RemoveStatusEffect(hash, true);
 				if (se != null && !se.HaveStatusEffect(hash)) AddIcon(se);
 			}
+		}
+
+		public const string OverloadReadySound = "overloadready.ogg";   // audio folder: plays (for you) when Overload is ready again
+		private static bool _overloadWasReady = true;
+
+		/// <summary>Overload coming off cooldown: its sound, once (not on loading in, when it's ready anyway).</summary>
+		private static void OverloadReadyCue()
+		{
+			if (!IsMage || Stat("Overload") <= 0f) { _overloadWasReady = true; return; }
+			bool ready = TalentTimers.IsReady("M-AM3");
+			if (ready && !_overloadWasReady) SoundLibrary.PlayAt(OverloadReadySound, Me.GetCenterPoint(), 1f, 30f);
+			_overloadWasReady = ready;
 		}
 
 		private static Sprite _icon, _staticIcon;

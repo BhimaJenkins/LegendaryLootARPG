@@ -343,7 +343,7 @@ namespace LegendaryLoot.Classes
 						_jumping = true;
 						try { next.Damage(h2); }
 						finally { _jumping = false; }
-						Proc("Static jump", "lightning hits", next.GetCenterPoint(), "Static!");
+						Proc("Static jump", "lightning hits", next.GetCenterPoint(), popup: false);
 					}
 				}
 			}

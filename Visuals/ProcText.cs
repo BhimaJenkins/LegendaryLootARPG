@@ -27,7 +27,20 @@ namespace LegendaryLoot
 				t.alignment = TextAlignmentOptions.Center;
 				t.enableWordWrapping = false;
 				t.raycastTarget = false;
-				try { t.outlineWidth = 0.2f; t.outlineColor = new Color32(0, 0, 0, 255); } catch { /* font without outline */ }
+				// No outline: on the Norse font a thick one swallows the letters (they came out solid black). A soft
+				// dark shadow behind them instead, on this text's own copy of the material (never the game's).
+				try
+				{
+					Material m = t.fontMaterial;   // an instance for this text only
+					m.EnableKeyword("UNDERLAY_ON");
+					m.SetColor("_UnderlayColor", new Color(0f, 0f, 0f, 0.85f));
+					m.SetFloat("_UnderlayOffsetX", 0.6f);
+					m.SetFloat("_UnderlayOffsetY", -0.6f);
+					m.SetFloat("_UnderlayDilate", 0.3f);
+					m.SetFloat("_UnderlaySoftness", 0.4f);
+					t.fontMaterial = m;
+				}
+				catch { /* a material without a shadow: plain text */ }
 				((RectTransform)go.transform).sizeDelta = new Vector2(600f, 80f);
 				var anim = go.AddComponent<Anim>();
 				anim.Follow = follow;

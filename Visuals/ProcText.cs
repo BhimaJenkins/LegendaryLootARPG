@@ -33,6 +33,7 @@ namespace LegendaryLoot
 			public float Stroke { get; set; } = 0.18f;
 			public float Boldness { get; set; } = 0.2f;
 			public float Height { get; set; } = 2.4f;
+			public float Offset { get; set; } = 0f;
 			public float PopFrom { get; set; } = 0.6f;
 			public float PopPeak { get; set; } = 1.15f;
 			public float PopTime { get; set; } = 0.12f;
@@ -288,7 +289,7 @@ namespace LegendaryLoot
 				Canvas canvas = GetComponentInParent<Canvas>();
 				Camera uiCam = canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay ? canvas.worldCamera : null;
 				if (parent != null && RectTransformUtility.ScreenPointToLocalPointInRectangle(parent, screen, uiCam, out Vector2 local))
-					((RectTransform)transform).localPosition = local;
+					((RectTransform)transform).localPosition = local + new Vector2(St.Offset, 0f);
 			}
 		}
 

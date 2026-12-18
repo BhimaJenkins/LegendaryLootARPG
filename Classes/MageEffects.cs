@@ -215,6 +215,14 @@ namespace LegendaryLoot.Classes
 			}
 		}
 
+		/// <summary>A game effect played once at a spot (with its own sound, if it has one).</summary>
+		private static void SpawnAt(string name, Vector3 at)
+		{
+			GameObject prefab = ZNetScene.instance != null ? ZNetScene.instance.GetPrefab(name) : null;
+			if (prefab == null) { Plugin.Debug($"[Vfx] {name} not found"); return; }
+			UnityEngine.Object.Instantiate(prefab, at, Quaternion.identity);
+		}
+
 		// ---------- your spell hits ----------
 
 		private class Attune { public bool Fire; public float At; public float Ready; }
@@ -247,20 +255,31 @@ namespace LegendaryLoot.Classes
 					bool isFire = hit.m_damage.m_fire >= hit.m_damage.m_frost;
 					int id = __instance.GetInstanceID();
 					Chance("Attunement shatter", "fire or frost hits");
-					if (Attunes.TryGetValue(id, out Attune a) && a.Fire != isFire && Time.time - a.At <= AttuneWindow && Time.time >= a.Ready)
+					Attunes.TryGetValue(id, out Attune a);
+					if (a != null && Time.time < a.Ready) { }   // just shattered: hits don't prime it again until the cooldown is over
+					else if (a != null && a.At > 0f && a.Fire != isFire && Time.time - a.At <= AttuneWindow)
 					{
 						pct += attune;
 						a.Ready = Time.time + AttuneCooldown;
-						Proc("Attunement shatter", "fire or frost hits", __instance.GetCenterPoint(), "Shatter!");
+						a.At = 0f;   // spent: the next fire or frost hit (after the cooldown) starts a new one
+						Proc("Attunement shatter", "fire or frost hits", __instance.GetCenterPoint(), null, false);
+						ProcText.Show("Shatter", Me.transform);
+						AttuneMark.Shatter(__instance, isFire);
+						SpawnAt(ShatterFx, __instance.GetCenterPoint());
 					}
-					if (a == null)
+					else
 					{
-						if (Attunes.Count > 200) Attunes.Clear();
-						a = new Attune();
-						Attunes[id] = a;
+						if (a == null)
+						{
+							if (Attunes.Count > 200) Attunes.Clear();
+							a = new Attune();
+							Attunes[id] = a;
+						}
+						// The element that primed it stays until it runs out; a same-element hit keeps it going.
+						if (a.At <= 0f || Time.time - a.At > AttuneWindow) a.Fire = isFire;
+						a.At = Time.time;
+						AttuneMark.Prime(__instance, a.Fire, AttuneWindow);
 					}
-					a.Fire = isFire;
-					a.At = Time.time;
 				}
 
 				if (pct != 0f) hit.m_damage.Modify(1f + pct / 100f);
@@ -447,6 +466,7 @@ namespace LegendaryLoot.Classes
 
 		public const string OverloadReadySound = "overloadready.ogg";   // audio folder: plays (for you) when Overload is ready again
 		public const string OverloadReadyFx = "vfx_ColdBall_Hit";
+		public const string ShatterFx = "fx_altar_crystal_destruction";   // has its own sound
 		private static readonly Color OverloadReadyTint = new Color(1f, 0.1f, 0.9f);   // magenta
 		private static bool _overloadWasReady = true;
 
@@ -601,6 +621,7 @@ namespace LegendaryLoot.Classes
 				_shield = 0f;
 				_cast = _free = _echo = null;
 				Attunes.Clear();
+				AttuneMark.ClearAll();
 			}
 		}
 	}

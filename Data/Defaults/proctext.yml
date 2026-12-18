@@ -17,6 +17,7 @@
 #   stroke         black outline thickness (0 = none; about 0.1 to 0.3)
 #   boldness       how much the letters are fattened before the outline (keeps the colour visible inside it)
 #   height         meters above your feet
+#   offset         sideways, in pixels: + to the right of your character, - to the left (0 = centred)
 #   popFrom        size it starts at (1 = full size)
 #   popPeak        size it swells to before settling at full size
 #   popTime        seconds to swell to popPeak
@@ -39,6 +40,29 @@ effects:
     stroke: 0.1
     boldness: 0.2
     height: 2.4
+    popFrom: 0.6
+    popPeak: 1.15
+    popTime: 0.12
+    settleTime: 0.13
+    holdStill: 0.8
+    rise: 0.25
+    fadeStart: 0.8
+    duration: 1.1
+
+  Shatter:
+    text: "Shatter!"
+    icon: M-AM2
+    iconSide: left
+    iconScale: 0.8
+    iconGap: 8
+    font: Norse
+    size: 32
+    colors: ["#FF8C1F", "#8CD1FF"]
+    gradientSpeed: 1.6
+    stroke: 0.1
+    boldness: 0.2
+    height: 2.4
+    offset: 160
     popFrom: 0.6
     popPeak: 1.15
     popTime: 0.12

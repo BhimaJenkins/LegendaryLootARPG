@@ -23,7 +23,7 @@ namespace LegendaryLoot
 
 		private static void Prefix(Terminal __instance, ref string word, ref List<string> options, bool usePrefix)
 		{
-			if (usePrefix) return; // completing the command itself: the game's own list
+			if (usePrefix || ServerDevcommands) return; // the command itself: the game's own list. Server Devcommands: its own (below)
 			try
 			{
 				// The console box (read by reflection: its type lives in a game assembly this mod doesn't reference).
@@ -41,6 +41,62 @@ namespace LegendaryLoot
 				options = opts;
 			}
 			catch (Exception ex) { Plugin.Debug($"Console completion: {ex.Message}"); }
+		}
+
+		// ---------- Server Devcommands ----------
+		// That mod replaces the console's autocomplete with its own (and shows "No autocomplete available." for commands
+		// it doesn't know). When it's installed, the same lists are handed to it instead, through its public
+		// AutoComplete.Register (found by name, so it isn't needed to build or run this mod).
+
+		private static readonly string[] Commands =
+		{
+			"lla-class", "lla-drop", "lla-tier", "lla-unique", "lla-affix", "lla-kill100", "lla-enemy", "lla-uniqueenemy",
+			"lla-boss", "lla-event", "lla-hunted", "lla-chestpings", "lla-procs", "lla-proctext",
+		};
+
+		private static bool? _sdc;
+		private static bool ServerDevcommands => _sdc ?? (_sdc = AccessTools.TypeByName("ServerDevcommands.AutoComplete") != null).Value;
+		private static bool _registered;
+
+		[HarmonyPatch(typeof(Terminal), nameof(Terminal.InitTerminal))]
+		private static class Patch_Init
+		{
+			[HarmonyPriority(Priority.Last)]
+			private static void Postfix()
+			{
+				if (_registered || !ServerDevcommands) return;
+				try
+				{
+					Type ac = AccessTools.TypeByName("ServerDevcommands.AutoComplete");
+					var fn = typeof(Func<int, int, string[], List<string>>);
+					var register = AccessTools.Method(ac, "Register", new[] { typeof(string), fn });
+					if (register == null) { Plugin.Debug("Server Devcommands: no AutoComplete.Register to hand the lla- lists to."); return; }
+					foreach (string cmd in Commands)
+					{
+						string c = cmd;
+						Func<int, int, string[], List<string>> options = (index, sub, args) => ForSdc(c, index, args);
+						register.Invoke(null, new object[] { c, options });
+					}
+					_registered = true;
+					Plugin.Debug("Server Devcommands: lla- autocomplete registered.");
+				}
+				catch (Exception ex) { Plugin.Debug($"Server Devcommands autocomplete: {ex.Message}"); }
+			}
+		}
+
+		/// <summary>Server Devcommands asks for the options of word 'index' (0 = the first after the command).</summary>
+		private static List<string> ForSdc(string cmd, int index, string[] args)
+		{
+			try
+			{
+				var words = new List<string>(args ?? new string[0]);
+				if (words.Count > 0 && words[0].StartsWith("lla-", StringComparison.OrdinalIgnoreCase)) words.RemoveAt(0);
+				var before = new List<string>();
+				for (int i = 0; i < index && i < words.Count; i++)
+					if (words[i].Length > 0 && !int.TryParse(words[i], out _)) before.Add(words[i]);
+				return For(cmd, before);
+			}
+			catch (Exception ex) { Plugin.Debug($"lla- autocomplete: {ex.Message}"); return null; }
 		}
 
 		/// <summary>What can go in the next word of this command, given the words before it (numbers left out).</summary>

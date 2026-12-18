@@ -21,7 +21,7 @@ namespace LegendaryLoot.Classes
 	///   SpellEcho %         chance a spell fires a second, free time
 	///   CastSpeed %         faster casting (Powers/AttackSpeed.cs; Tempest adds the "castSpeed" buff)
 	///   EitrShield %        a shield of this % of max Eitr takes damage first; no stagger while it holds
-	///   StaticShield %      the shield grows to 400% and refills faster; attackers are struck by lightning (this % of spell damage)
+	///   StaticShield %      the shield grows to 300% and refills faster; attackers are struck by lightning (this % of spell damage)
 	///   EitrWard %          this % of damage taken comes out of Eitr instead of health
 	/// Every proc pops up as text and is counted: console command lla-procs shows the counts (lla-procs reset clears them).
 	/// </summary>
@@ -29,7 +29,7 @@ namespace LegendaryLoot.Classes
 	{
 		public const float OverloadCooldown = 10f, OverloadWindow = 2.5f, OverloadPush = 40f;
 		public const float AttuneWindow = 5f, AttuneCooldown = 3f, StaticRange = 8f;
-		public const float ShieldDelay = 30f, ShieldRefill = 20f, StaticShieldDelay = 15f, StaticShieldRefill = 10f, StaticShieldPercent = 400f;
+		public const float ShieldDelay = 30f, ShieldRefill = 20f, StaticShieldDelay = 15f, StaticShieldRefill = 10f, StaticShieldPercent = 300f;
 		private const string ShieldName = "LLA_EitrShield";
 
 		private static Player Me => Player.m_localPlayer;

@@ -29,7 +29,7 @@ effects:
   Overload:
     text: "Overload!"
     icon: M-AM3
-    iconSide: right
+    iconSide: left
     iconScale: 1.1
     iconGap: 8
     font: Norse

@@ -136,7 +136,7 @@ trees:
       - { id: M-A1a, name: "Kindling", ranks: ["Elemental magic skills deal +10% damage"] }
       - { id: M-A1a1, ranks: ["+1 Elemental Magic", "+2 Elemental Magic", "+3 Elemental Magic", "+4 Elemental Magic", "+5 Elemental Magic"] }
       - { id: M-A1a2, ranks: ["+3 Eitr", "+5 Eitr", "+8 Eitr", "+10 Eitr", "+13 Eitr"] }
-      - { id: M-A1b, name: "Rimefrost", ranks: ["Frost spells slow enemies 20% more"] }
+      - { id: M-A1b, name: "Eitr Shield", ranks: ["A shield worth 300% of your maximum Eitr takes damage before your health. It starts refilling 30 s after you were last hit and refills fully in 20 s"] }
       - { id: M-A1b1, ranks: ["+1% elemental damage", "+2% elemental damage", "+3% elemental damage", "+4% elemental damage", "+5% elemental damage"] }
       - { id: M-A1b2, ranks: ["+2% Eitr regeneration", "+3% Eitr regeneration", "+5% Eitr regeneration", "+6% Eitr regeneration", "+8% Eitr regeneration"] }
       - { id: M-AM1, name: "Arcane Surge", ranks: ["Every 4th elemental spell costs no Eitr"] }
@@ -160,7 +160,7 @@ trees:
       - { id: M-A4b, name: "Eitr Ward", ranks: ["10% of damage taken drains Eitr instead of health"] }
       - { id: M-A4b1, ranks: ["+1% elemental damage", "+2% elemental damage", "+3% elemental damage", "+4% elemental damage", "+5% elemental damage"] }
       - { id: M-A4b2, ranks: ["+2% Eitr regeneration", "+3% Eitr regeneration", "+5% Eitr regeneration", "+6% Eitr regeneration", "+8% Eitr regeneration"] }
-      - { id: M-AM4, name: "Storm Caller", ranks: ["Every 30 s, lightning strikes the 3 nearest enemies for 200% spell damage"] }
+      - { id: M-AM4, name: "Static Shield", ranks: ["Your Eitr Shield grows to 400% of your maximum Eitr, starts refilling 15 s after you were last hit and refills in 10 s. Enemies that hit you while it holds are struck by lightning for 30% of your spell damage"] }
       - { id: M-B1a, name: "Blood Pact", ranks: ["A summoned creature of darkness always fights beside you; choose it at your Mage trainer from the ones you've unlocked. If it dies, it returns after 10 s. Your summons have +20% health."] }
       - { id: M-B1a1, ranks: ["+1 Blood Magic", "+2 Blood Magic", "+3 Blood Magic", "+4 Blood Magic", "+5 Blood Magic"] }
       - { id: M-B1a2, ranks: ["+3 health", "+5 health", "+8 health", "+10 health", "+13 health"] }

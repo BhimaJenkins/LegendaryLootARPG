@@ -140,7 +140,7 @@ namespace LegendaryLoot.Classes
 						_overloadUntil = Time.time + OverloadWindow;
 						TalentTimers.Use("M-AM3", OverloadCooldown, OverloadWindow);
 						Proc("Overload", "spells cast at full Eitr", at, popup: false);
-						ProcText.Show("Overload!", new Color(0.62f, 0.83f, 1f), Me.transform);
+						ProcText.Show("Overload!", ProcText.Storm, Me.transform);
 					}
 				}
 

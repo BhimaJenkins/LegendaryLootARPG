@@ -103,7 +103,7 @@ namespace LegendaryLoot
 
 		private static readonly Dictionary<string, TMP_FontAsset> GameFonts = new Dictionary<string, TMP_FontAsset>();
 
-		private static TMP_FontAsset FindGameFont(string contains)
+		internal static TMP_FontAsset FindGameFont(string contains)
 		{
 			if (GameFonts.TryGetValue(contains, out TMP_FontAsset cached) && cached != null) return cached;
 			TMP_FontAsset best = null;

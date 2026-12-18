@@ -21,7 +21,7 @@ namespace LegendaryLoot.Classes
 	///   SpellEcho %         chance a spell fires a second, free time
 	///   CastSpeed %         faster casting (Powers/AttackSpeed.cs; Tempest adds the "castSpeed" buff)
 	///   EitrShield %        a shield of this % of max Eitr takes damage first; no stagger while it holds
-	///   StaticShield %      the shield grows to 300% and refills faster; attackers are struck by lightning (this % of spell damage)
+	///   StaticShield %      the shield grows to 200% and refills faster; attackers are struck by lightning (this % of spell damage)
 	///   EitrWard %          this % of damage taken comes out of Eitr instead of health
 	/// Every proc pops up as text and is counted: console command lla-procs shows the counts (lla-procs reset clears them).
 	/// </summary>
@@ -29,7 +29,7 @@ namespace LegendaryLoot.Classes
 	{
 		public const float OverloadCooldown = 10f, OverloadWindow = 2.5f, OverloadPush = 40f;
 		public const float AttuneWindow = 5f, AttuneCooldown = 3f, StaticRange = 8f;
-		public const float ShieldDelay = 30f, ShieldRefill = 20f, StaticShieldDelay = 15f, StaticShieldRefill = 10f, StaticShieldPercent = 300f;
+		public const float ShieldDelay = 30f, ShieldRefill = 20f, StaticShieldDelay = 15f, StaticShieldRefill = 10f, StaticShieldPercent = 200f;
 		private const string ShieldName = "LLA_EitrShield";
 
 		private static Player Me => Player.m_localPlayer;
@@ -468,6 +468,106 @@ namespace LegendaryLoot.Classes
 		public class ShieldIcon : StatusEffect
 		{
 			public override string GetIconText() => Mathf.CeilToInt(_shield) + " HP";
+		}
+
+		// ---------- no other shields on top ----------
+
+		/// <summary>
+		/// With Eitr Shield, other shields don't stack: shield staffs (the Staff of Protection, and any mod's staff whose
+		/// spell gives a shield) won't cast, and a shield cast on you by someone else doesn't take. A "shield" here is
+		/// the game's own shield effect (SE_Shield) or one built on it.
+		/// </summary>
+		private static bool BlocksShields(Character c) => c != null && c == Me && ShieldMax > 0f;
+
+		private static readonly Dictionary<ItemDrop.ItemData.SharedData, bool> ShieldStaffs = new Dictionary<ItemDrop.ItemData.SharedData, bool>();
+
+		private static bool IsShieldEffect(int hash)
+		{
+			if (hash == 0 || ObjectDB.instance == null) return false;
+			return ObjectDB.instance.GetStatusEffect(hash) is SE_Shield;
+		}
+
+		private static bool IsShieldEffect(string name) => !string.IsNullOrEmpty(name) && IsShieldEffect(name.GetStableHashCode());
+
+		/// <summary>Does this weapon's spell put a shield on anyone? (looked at once per item kind)</summary>
+		public static bool IsShieldStaff(ItemDrop.ItemData w)
+		{
+			if (w?.m_shared == null) return false;
+			if (ShieldStaffs.TryGetValue(w.m_shared, out bool known)) return known;
+			bool found = false;
+			try
+			{
+				found = (w.m_shared.m_attackStatusEffect != null && w.m_shared.m_attackStatusEffect is SE_Shield)
+				        || Spawns(w.m_shared.m_attack) || Spawns(w.m_shared.m_secondaryAttack);
+			}
+			catch (Exception ex) { Plugin.Debug($"Shield staff check: {ex.Message}"); }
+			ShieldStaffs[w.m_shared] = found;
+			return found;
+		}
+
+		private static bool Spawns(Attack a)
+		{
+			if (a == null) return false;
+			return Gives(a.m_attackProjectile, 0) || Gives(a.m_spawnOnTrigger, 0);
+		}
+
+		private static bool Gives(GameObject go, int depth)
+		{
+			if (go == null || depth > 2) return false;
+			foreach (Aoe aoe in go.GetComponentsInChildren<Aoe>(true))
+				if (IsShieldEffect(aoe.m_statusEffect) || IsShieldEffect(aoe.m_statusEffectIfPlayer)) return true;
+			foreach (Projectile pr in go.GetComponentsInChildren<Projectile>(true))
+			{
+				if (IsShieldEffect(pr.m_statusEffect)) return true;
+				if (Gives(pr.m_spawnOnHit, depth + 1)) return true;
+			}
+			return false;
+		}
+
+		private static float _lastShieldNote = -100f;
+
+		private static void ShieldNote()
+		{
+			if (Time.time - _lastShieldNote < 3f) return;
+			_lastShieldNote = Time.time;
+			Me?.Message(MessageHud.MessageType.Center, "Your Eitr Shield doesn't stack with other shields");
+		}
+
+		[HarmonyPatch(typeof(Attack), nameof(Attack.Start))]
+		private static class Patch_NoShieldStaff
+		{
+			[HarmonyPriority(Priority.First)]
+			private static bool Prefix(Humanoid character, ItemDrop.ItemData weapon, ref bool __result)
+			{
+				if (!BlocksShields(character) || !IsShieldStaff(weapon)) return true;
+				ShieldNote();
+				__result = false;
+				return false;
+			}
+		}
+
+		[HarmonyPatch(typeof(SEMan), nameof(SEMan.Internal_AddStatusEffect))]
+		private static class Patch_NoOtherShieldHash
+		{
+			private static bool Prefix(SEMan __instance, int nameHash, ref StatusEffect __result)
+			{
+				if (!BlocksShields(__instance.m_character) || !IsShieldEffect(nameHash)) return true;
+				ShieldNote();
+				__result = null;
+				return false;
+			}
+		}
+
+		[HarmonyPatch(typeof(SEMan), nameof(SEMan.AddStatusEffect), new[] { typeof(StatusEffect), typeof(bool), typeof(int), typeof(float), typeof(short) })]
+		private static class Patch_NoOtherShield
+		{
+			private static bool Prefix(SEMan __instance, StatusEffect statusEffect, ref StatusEffect __result)
+			{
+				if (!(statusEffect is SE_Shield) || !BlocksShields(__instance.m_character)) return true;
+				ShieldNote();
+				__result = null;
+				return false;
+			}
 		}
 
 		[HarmonyPatch(typeof(Game), nameof(Game.Start))]

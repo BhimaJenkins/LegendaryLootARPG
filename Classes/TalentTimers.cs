@@ -40,12 +40,16 @@ namespace LegendaryLoot.Classes
 			public System.Func<int> Count;
 			public System.Func<bool> Usable;
 			public int Max;
+			public System.Func<bool> Ready;     // builds up to something (Arcane Surge): fills as the count grows, bright when ready
+			public System.Func<int> Needed;
 		}
 
 		private static readonly List<Stack> Stacks = new List<Stack>
 		{
 			new Stack { Id = "W-B3b", Stat = "Reckoning", Count = () => WarriorEffects.ReckoningStacks, Max = WarriorEffects.ReckoningMax,
 				Usable = () => WarriorEffects.HasShield(Player.m_localPlayer) },
+			new Stack { Id = "M-AM1", Stat = "ArcaneSurge", Count = () => MageEffects.SurgeCount,
+				Ready = () => MageEffects.SurgeReady, Needed = () => MageEffects.SurgeNeeded },
 		};
 
 		public static bool IsReady(string id)
@@ -132,6 +136,16 @@ namespace LegendaryLoot.Classes
 						s.Fill.sprite = icon;
 					}
 					int count = st.Count();
+					if (st.Ready != null)
+					{
+						// Fills from the bottom as the count grows; fully bright (no number) when ready.
+						bool ready = st.Ready();
+						s.Fill.fillAmount = ready ? 1f : Mathf.Clamp01(count / (float)Mathf.Max(1, st.Needed()));
+						s.Group.alpha = 1f;
+						s.Phase = 0f;
+						Label(s, size).text = !ready && count > 0 ? count.ToString() : "";
+						continue;
+					}
 					s.Fill.fillAmount = count > 0 ? 1f : 0f;       // lit while something is stored
 					s.Group.alpha = st.Usable == null || st.Usable() ? 1f : 0.4f; // faded when it can't be used (Reckoning: no shield)
 					s.Phase = 0f;

@@ -239,7 +239,7 @@ namespace LegendaryLoot
 			ItemWeight.SettingChanged += (_, __) => Bags.InventoryTweaks.ApplyItems();
 
 			DataStore.Init(this);
-			SoundLibrary.Load(this, DropSound.File, DropSound.UniqueFile, Powers.RavenSound.File, "thrashersound.ogg", "windfurysound.ogg", "throatcuttersound.ogg", "mistcloaksound.ogg", Classes.RainOfArrows.Sound, Classes.ClassAbility.ReadySound, Classes.WarriorEffects.RallySound, Classes.WarriorEffects.ReckoningSound, Classes.MageEffects.OverloadReadySound);
+			SoundLibrary.Load(this, DropSound.File, DropSound.UniqueFile, Powers.RavenSound.File, "thrashersound.ogg", "windfurysound.ogg", "throatcuttersound.ogg", "mistcloaksound.ogg", Classes.RainOfArrows.Sound, Classes.ClassAbility.ReadySound, Classes.WarriorEffects.RallySound, Classes.WarriorEffects.ReckoningSound, Classes.MageEffects.OverloadReadySound, Classes.MageEffects.ArcaneSurgeSound);
 
 			foreach (Data.StallDef stall in DataStore.Vendors.Stalls.Values)
 				if (stall != null && !string.IsNullOrEmpty(stall.Voice)) SoundLibrary.LoadPrefix(this, stall.Voice);

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 using HarmonyLib;
+using LegendaryLoot.Data;
 using LegendaryLoot.Effects;
 using LegendaryLoot.Powers;
 using UnityEngine;
@@ -132,7 +133,22 @@ namespace LegendaryLoot.Classes
 				if (surge > 0)
 				{
 					Chance("Arcane Surge", "spells");
-					if (_casts % surge == 0) { _free = __instance; Proc("Arcane Surge", "spells", at); }
+					if (SurgeReady)
+					{
+						// This is the free one: it uses up the surge, and counting starts again.
+						_free = __instance;
+						SurgeReady = false;
+						SurgeCount = 0;
+						Proc("Arcane Surge", "spells", at, popup: false);
+						Me.GetSEMan()?.RemoveStatusEffect(SurgeName.GetStableHashCode(), true);
+					}
+					else if (++SurgeCount >= surge - 1)
+					{
+						// Enough paid spells: the next one is free.
+						SurgeReady = true;
+						SoundLibrary.PlayAt(ArcaneSurgeSound, Me.GetCenterPoint(), 1f, 30f);
+						AddSurgeIcon(Me.GetSEMan());
+					}
 				}
 
 				if (Stat("Overload") > 0f && __state)
@@ -469,6 +485,7 @@ namespace LegendaryLoot.Classes
 			{
 				if (__instance != Me) return;
 				OverloadReadyCue();
+				SurgeTick(__instance.GetSEMan());
 				float max = ShieldMax;
 				SEMan se = __instance.GetSEMan();
 				int hash = ShieldName.GetStableHashCode();
@@ -493,6 +510,14 @@ namespace LegendaryLoot.Classes
 
 		public const string OverloadReadySound = "overloadready.ogg";   // audio folder: plays (for you) when Overload is ready again
 		public const string OverloadReadyFx = "vfx_ColdBall_Hit";
+		public const string ArcaneSurgeSound = "arcanesurge.ogg";   // audio folder: plays (for you) when your next spell is free
+		private const string SurgeName = "LLA_ArcaneSurge", SurgeIconFile = "arcanesurge.png";   // textures folder: its buff icon
+
+		/// <summary>Arcane Surge: paid spells counted toward the free one, and whether the next spell is free.</summary>
+		public static int SurgeCount { get; private set; }
+		public static bool SurgeReady { get; private set; }
+		public static int SurgeNeeded => Mathf.Max(1, Mathf.RoundToInt(Stat("ArcaneSurge")) - 1);
+
 		public const string ShatterFx = "fx_altar_crystal_destruction";   // has its own sound
 		private static readonly Color OverloadReadyTint = new Color(1f, 0.1f, 0.9f);   // magenta
 		private static bool _overloadWasReady = true;
@@ -509,6 +534,40 @@ namespace LegendaryLoot.Classes
 				if (fx != null) fx.transform.position = Me.GetCenterPoint();   // at chest height, still following you
 			}
 			_overloadWasReady = ready;
+		}
+
+		private static Sprite _surgeIcon;
+
+		private static void AddSurgeIcon(SEMan se)
+		{
+			if (se == null || se.HaveStatusEffect(SurgeName.GetStableHashCode())) return;
+			if (_surgeIcon == null) _surgeIcon = Weathering.LoadOverride(SurgeIconFile, 0, quiet: true);
+			if (_surgeIcon == null)
+			{
+				TalentNode node = ClassSystem.Tree?.Get("M-AM1");   // until arcanesurge.png is there, the talent's own icon
+				if (node != null) _surgeIcon = TalentScreen.IconFor(node);
+			}
+			var icon = ScriptableObject.CreateInstance<StatusEffect>();
+			icon.name = SurgeName;
+			icon.m_name = "Arcane Surge";
+			icon.m_tooltip = "Your next spell costs no Eitr.";
+			icon.m_icon = _surgeIcon;
+			icon.m_ttl = 0f;
+			se.AddStatusEffect(icon, true, 0, 0f, 0);
+		}
+
+		/// <summary>The surge's buff icon stays while it's waiting (and comes back after loading in); gone if the talent is.</summary>
+		private static void SurgeTick(SEMan se)
+		{
+			if (se == null) return;
+			int hash = SurgeName.GetStableHashCode();
+			if (!IsMage || Stat("ArcaneSurge") <= 0f)
+			{
+				SurgeReady = false; SurgeCount = 0;
+				if (se.HaveStatusEffect(hash)) se.RemoveStatusEffect(hash, true);
+			}
+			else if (SurgeReady && !se.HaveStatusEffect(hash)) AddSurgeIcon(se);
+			else if (!SurgeReady && se.HaveStatusEffect(hash)) se.RemoveStatusEffect(hash, true);
 		}
 
 		private static Sprite _icon, _staticIcon;
@@ -647,6 +706,8 @@ namespace LegendaryLoot.Classes
 				_shieldInit = false;
 				_shield = 0f;
 				_cast = _free = _echo = _lastSpell = null;
+				SurgeReady = false;
+				SurgeCount = 0;
 				Attunes.Clear();
 				AttuneMark.ClearAll();
 			}

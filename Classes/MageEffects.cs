@@ -183,7 +183,8 @@ namespace LegendaryLoot.Classes
 				_inEcho = true;
 				try
 				{
-					Proc("Spell Echo", "spell hits", Me.GetCenterPoint());
+					Proc("Spell Echo", "spell hits", Me.GetCenterPoint(), popup: false);
+					ProcText.Show("SpellEcho", Me.transform);
 					__instance.FireProjectileBurst();
 				}
 				finally { _inEcho = false; }
@@ -249,7 +250,8 @@ namespace LegendaryLoot.Classes
 			_cast = last;
 			try
 			{
-				Proc("Spell Echo", "spell hits", Me.GetCenterPoint());
+				Proc("Spell Echo", "spell hits", Me.GetCenterPoint(), popup: false);
+					ProcText.Show("SpellEcho", Me.transform);
 				last.FireProjectileBurst();
 			}
 			catch (Exception ex) { Plugin.Debug($"Spell Echo: {ex.Message}"); }

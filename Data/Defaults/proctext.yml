@@ -71,3 +71,26 @@ effects:
     rise: 0.25
     fadeStart: 0.8
     duration: 1.1
+
+  SpellEcho:
+    text: "Spell Echo!"
+    icon: M-A4a
+    iconSide: left
+    iconScale: 0.8
+    iconGap: 8
+    font: Norse
+    size: 32
+    colors: ["#4FA8FF", "#9D5CFF"]
+    gradientSpeed: 1.6
+    stroke: 0.1
+    boldness: 0.2
+    height: 2.4
+    offset: 0
+    popFrom: 0.6
+    popPeak: 1.15
+    popTime: 0.12
+    settleTime: 0.13
+    holdStill: 0.8
+    rise: 0.25
+    fadeStart: 0.8
+    duration: 1.1

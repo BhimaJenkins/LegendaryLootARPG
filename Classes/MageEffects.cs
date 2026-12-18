@@ -18,7 +18,7 @@ namespace LegendaryLoot.Classes
 	///   Attunement %        fire then frost (or frost then fire) on one enemy within 5 s: that hit shatters (3 s per enemy)
 	///   StaticJump %        a lightning hit jumps to the nearest other enemy within 8 m for this % of its damage
 	///   ArcaneSurge n       every nth spell costs no Eitr
-	///   SpellEcho %         chance a spell fires a second, free time
+	///   SpellEcho %         chance (on a spell hit, at most every 0.25 s) the spell fires a second, free time
 	///   CastSpeed %         faster casting (Powers/AttackSpeed.cs; Tempest adds the "castSpeed" buff)
 	///   EitrShield %        a shield of this % of max Eitr takes damage first; no stagger while it holds
 	///   StaticShield %      the shield grows to 200% and refills faster; attackers are struck by lightning (this % of spell damage)
@@ -104,6 +104,9 @@ namespace LegendaryLoot.Classes
 		private static Attack _cast;        // the attack whose projectiles or Eitr are being handled right now
 		private static Attack _free;        // Arcane Surge: this attack costs no Eitr
 		private static Attack _echo;        // Spell Echo: this attack fires once more
+		private static Attack _lastSpell;   // the last spell attack that fired (Spell Echo repeats it)
+		private static float _echoRollAt;   // Spell Echo rolls at most this often, so one blast hitting a crowd counts once
+		public const float EchoRollGap = 0.25f;
 		private static bool _inEcho, _wardDrain;
 		private static int _casts;
 		private static float _overloadUntil = -100f;
@@ -144,12 +147,6 @@ namespace LegendaryLoot.Classes
 					}
 				}
 
-				float echo = Stat("SpellEcho");
-				if (echo > 0f)
-				{
-					Chance("Spell Echo", "spells");
-					if (Random.value * 100f < echo) _echo = __instance;
-				}
 			}
 		}
 
@@ -160,6 +157,7 @@ namespace LegendaryLoot.Classes
 			{
 				__state = _cast;
 				_cast = __instance;
+				if (__instance.m_character == Me && IsSpell(__instance.m_weapon)) _lastSpell = __instance;
 			}
 
 			private static void Postfix(Attack __instance)
@@ -169,7 +167,7 @@ namespace LegendaryLoot.Classes
 				_inEcho = true;
 				try
 				{
-					Proc("Spell Echo", "spells", Me.GetCenterPoint());
+					Proc("Spell Echo", "spell hits", Me.GetCenterPoint());
 					__instance.FireProjectileBurst();
 				}
 				finally { _inEcho = false; }
@@ -221,6 +219,25 @@ namespace LegendaryLoot.Classes
 			GameObject prefab = ZNetScene.instance != null ? ZNetScene.instance.GetPrefab(name) : null;
 			if (prefab == null) { Plugin.Debug($"[Vfx] {name} not found"); return; }
 			UnityEngine.Object.Instantiate(prefab, at, Quaternion.identity);
+		}
+
+		/// <summary>Spell Echo went off: the spell you're casting fires once more, free (now if it's already done).</summary>
+		private static void EchoNow()
+		{
+			Attack cur = Me.m_currentAttack;
+			if (cur != null && Me.InAttack() && IsSpell(cur.m_weapon)) { _echo = cur; return; }   // the next shot fires twice
+			Attack last = _lastSpell;
+			if (last == null || last.m_character != Me || Me.IsDead()) return;
+			Attack was = _cast;
+			_inEcho = true;
+			_cast = last;
+			try
+			{
+				Proc("Spell Echo", "spell hits", Me.GetCenterPoint());
+				last.FireProjectileBurst();
+			}
+			catch (Exception ex) { Plugin.Debug($"Spell Echo: {ex.Message}"); }
+			finally { _inEcho = false; _cast = was; }
 		}
 
 		// ---------- your spell hits ----------
@@ -283,6 +300,16 @@ namespace LegendaryLoot.Classes
 				}
 
 				if (pct != 0f) hit.m_damage.Modify(1f + pct / 100f);
+
+				float echo = Stat("SpellEcho");
+				if (echo > 0f && !_inEcho && Time.time >= _echoRollAt)
+				{
+					// Rolled when your spell hits something, not when you press the button, so held (channelled) spells
+					// like the Staff of Frost get a roll for every stream of hits instead of one per hold.
+					_echoRollAt = Time.time + EchoRollGap;
+					Chance("Spell Echo", "spell hits");
+					if (Random.value * 100f < echo) EchoNow();
+				}
 
 				float jump = Stat("StaticJump");
 				if (jump > 0f && hit.m_damage.m_lightning > 0f)
@@ -619,7 +646,7 @@ namespace LegendaryLoot.Classes
 			{
 				_shieldInit = false;
 				_shield = 0f;
-				_cast = _free = _echo = null;
+				_cast = _free = _echo = _lastSpell = null;
 				Attunes.Clear();
 				AttuneMark.ClearAll();
 			}

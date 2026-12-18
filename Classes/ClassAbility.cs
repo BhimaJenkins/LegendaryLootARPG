@@ -42,7 +42,8 @@ namespace LegendaryLoot.Classes
 		public const string WarriorReadySound = "sfx_bear_claw_attack slash";  // the prefab's name has a space in it
 		private const string ActiveIcon = "hawkeyeactive.png"; // textures folder: the buff icon while Hawkeye runs
 		private static bool _wasReady, _wasFull;
-		private static Sprite _activeIcon;
+		private static Sprite _activeIcon, _tempestIcon;
+		private const string TempestIcon = "tempest.png";    // textures folder: the buff icon while Tempest runs
 		public const int HawkeyePierce = 2; // enemies each shot passes through
 		public const int CallWolves = 2;    // spirit wolves Call of the Wild summons
 		public const float TempestSeconds = 8f, TempestCastSpeed = 30f;
@@ -302,7 +303,8 @@ namespace LegendaryLoot.Classes
 					Buffs.Add("castSpeed", TempestCastSpeed, TempestSeconds, 1);
 					p.Message(MessageHud.MessageType.Center, "Tempest!");
 					Spawn("fx_redlightning_burst", p);
-					ShowIcon(p, "Tempest", $"Spells cost no Eitr and cast {TempestCastSpeed:0}% faster.", TempestSeconds);
+					if (_tempestIcon == null) _tempestIcon = LegendaryLoot.Weathering.LoadOverride(TempestIcon, 0, quiet: true);
+					ShowIcon(p, "Tempest", $"Spells cost no Eitr and cast {TempestCastSpeed:0}% faster.", TempestSeconds, _tempestIcon);
 					break;
 				case "Call of the Wild":
 					Buffs.Add("callwild", 1f, HunterPet.CallSeconds, 1);

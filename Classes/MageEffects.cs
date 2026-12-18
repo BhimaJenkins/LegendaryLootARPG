@@ -464,7 +464,7 @@ namespace LegendaryLoot.Classes
 			h.m_attacker = Me.GetZDOID();
 			h.m_skill = Skills.SkillType.None;
 			attacker.Damage(h);
-			Proc("Static Shield strike", "hits taken while shielded", attacker.GetCenterPoint(), "Static Shield!");
+			Proc("Static Shield strike", "hits taken while shielded", attacker.GetCenterPoint(), popup: false);
 		}
 
 		/// <summary>Your spell damage: the Elemental Magic weapon in your hands, or the strongest one you carry.</summary>

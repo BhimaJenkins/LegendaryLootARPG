@@ -47,7 +47,8 @@ namespace LegendaryLoot.Powers
 			float mastery = IsRanged(skill) ? 0f : MasteryBonus(p, skill);
 			float spear = skill == Skills.SkillType.Spears ? Buffs.Get("spearSpeed") : 0f; // Hawkeye (Hunter ability)
 			float twoHanded = LegendaryLoot.Classes.WarriorEffects.IsTwoHanded(p.GetCurrentWeapon()) ? PlayerStats.Get(p, "TwoHandedSpeed") : 0f; // Warrior
-			return Mathf.Clamp(PlayerStats.Get(p, "ModifyAttackSpeed") + Buffs.Get("attackSpeed") + Buffs.Get("frenzy") + spear + twoHanded + mastery, -50f, MaxBonus);
+			float cast = skill == Skills.SkillType.ElementalMagic ? PlayerStats.Get(p, "CastSpeed") + Buffs.Get("castSpeed") : 0f; // Mage
+			return Mathf.Clamp(PlayerStats.Get(p, "ModifyAttackSpeed") + Buffs.Get("attackSpeed") + Buffs.Get("frenzy") + spear + twoHanded + cast + mastery, -50f, MaxBonus);
 		}
 
 		/// <summary>Percent faster bow draw and crossbow reload: Quick Draw, attack speed and bow/crossbow mastery.</summary>

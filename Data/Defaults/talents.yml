@@ -132,35 +132,35 @@ trees:
   Mage:
     sides: ["Elementalist", "Seidr"]
     nodes:
-      - { id: M-R, name: "Galdr-Touched", ranks: ["+25 base Eitr and +20% Eitr regeneration"] }
-      - { id: M-A1a, name: "Kindling", ranks: ["Elemental magic skills deal +10% damage"] }
-      - { id: M-A1a1, ranks: ["+1 Elemental Magic", "+2 Elemental Magic", "+3 Elemental Magic", "+4 Elemental Magic", "+5 Elemental Magic"] }
-      - { id: M-A1a2, ranks: ["+3 Eitr", "+5 Eitr", "+8 Eitr", "+10 Eitr", "+13 Eitr"] }
-      - { id: M-A1b, name: "Eitr Shield", ranks: ["A shield worth 300% of your maximum Eitr takes damage before your health. It starts refilling 30 s after you were last hit and refills fully in 20 s"] }
-      - { id: M-A1b1, ranks: ["+1% elemental damage", "+2% elemental damage", "+3% elemental damage", "+4% elemental damage", "+5% elemental damage"] }
-      - { id: M-A1b2, ranks: ["+2% Eitr regeneration", "+3% Eitr regeneration", "+5% Eitr regeneration", "+6% Eitr regeneration", "+8% Eitr regeneration"] }
-      - { id: M-AM1, name: "Arcane Surge", ranks: ["Every 4th elemental spell costs no Eitr"] }
-      - { id: M-A2a, name: "Static", ranks: ["Lightning spells jump to 1 more enemy"] }
-      - { id: M-A2a1, ranks: ["+1 Elemental Magic", "+2 Elemental Magic", "+3 Elemental Magic", "+4 Elemental Magic", "+5 Elemental Magic"] }
-      - { id: M-A2a2, ranks: ["+3 Eitr", "+5 Eitr", "+8 Eitr", "+10 Eitr", "+13 Eitr"] }
-      - { id: M-A2b, name: "Focus", ranks: ["+10% elemental damage while above 50% Eitr"] }
-      - { id: M-A2b1, ranks: ["+1% elemental damage", "+2% elemental damage", "+3% elemental damage", "+4% elemental damage", "+5% elemental damage"] }
-      - { id: M-A2b2, ranks: ["+2% Eitr regeneration", "+3% Eitr regeneration", "+5% Eitr regeneration", "+6% Eitr regeneration", "+8% Eitr regeneration"] }
-      - { id: M-AM2, name: "Attunement", ranks: ["Hitting an enemy with fire then frost (or frost then fire) shatters it for +50% damage"] }
-      - { id: M-A3a, name: "Swift Casting", ranks: ["+10% cast speed"] }
-      - { id: M-A3a1, ranks: ["+1 Elemental Magic", "+2 Elemental Magic", "+3 Elemental Magic", "+4 Elemental Magic", "+5 Elemental Magic"] }
-      - { id: M-A3a2, ranks: ["+3 Eitr", "+5 Eitr", "+8 Eitr", "+10 Eitr", "+13 Eitr"] }
-      - { id: M-A3b, name: "Wellspring", ranks: ["+20 Eitr"] }
-      - { id: M-A3b1, ranks: ["+1% elemental damage", "+2% elemental damage", "+3% elemental damage", "+4% elemental damage", "+5% elemental damage"] }
-      - { id: M-A3b2, ranks: ["+2% Eitr regeneration", "+3% Eitr regeneration", "+5% Eitr regeneration", "+6% Eitr regeneration", "+8% Eitr regeneration"] }
-      - { id: M-AM3, name: "Overload", ranks: ["Casting at full Eitr deals +30% damage and knocks enemies back (10 s cooldown)"] }
-      - { id: M-A4a, name: "Spell Echo", ranks: ["10% chance a spell casts again for free"] }
-      - { id: M-A4a1, ranks: ["+1 Elemental Magic", "+2 Elemental Magic", "+3 Elemental Magic", "+4 Elemental Magic", "+5 Elemental Magic"] }
-      - { id: M-A4a2, ranks: ["+3 Eitr", "+5 Eitr", "+8 Eitr", "+10 Eitr", "+13 Eitr"] }
-      - { id: M-A4b, name: "Eitr Ward", ranks: ["10% of damage taken drains Eitr instead of health"] }
-      - { id: M-A4b1, ranks: ["+1% elemental damage", "+2% elemental damage", "+3% elemental damage", "+4% elemental damage", "+5% elemental damage"] }
-      - { id: M-A4b2, ranks: ["+2% Eitr regeneration", "+3% Eitr regeneration", "+5% Eitr regeneration", "+6% Eitr regeneration", "+8% Eitr regeneration"] }
-      - { id: M-AM4, name: "Static Shield", ranks: ["Your Eitr Shield grows to 400% of your maximum Eitr, starts refilling 15 s after you were last hit and refills in 10 s. Enemies that hit you while it holds are struck by lightning for 30% of your spell damage"] }
+      - { id: M-R, name: "Galdr-Touched", ranks: ["+25 base Eitr and +20% Eitr regeneration"], stats: { MageRoot: [1] } }
+      - { id: M-A1a, name: "Kindling", ranks: ["Elemental Magic attacks deal +10% damage"], stats: { ElementalDamage: [10] } }
+      - { id: M-A1a1, ranks: ["+1 Elemental Magic", "+2 Elemental Magic", "+3 Elemental Magic", "+4 Elemental Magic", "+5 Elemental Magic"], skills: { ElementalMagic: [1, 2, 3, 4, 5] } }
+      - { id: M-A1a2, ranks: ["+3 Eitr", "+5 Eitr", "+8 Eitr", "+10 Eitr", "+13 Eitr"], stats: { IncreaseEitr: [3, 5, 8, 10, 13] } }
+      - { id: M-A1b, name: "Eitr Shield", ranks: ["A shield worth 300% of your maximum Eitr takes damage before your health. It starts refilling 30 s after you were last hit and refills fully in 20 s"], stats: { EitrShield: [300] } }
+      - { id: M-A1b1, ranks: ["+1% elemental damage", "+2% elemental damage", "+3% elemental damage", "+4% elemental damage", "+5% elemental damage"], stats: { ElementalDamage: [1, 2, 3, 4, 5] } }
+      - { id: M-A1b2, ranks: ["+2% Eitr regeneration", "+3% Eitr regeneration", "+5% Eitr regeneration", "+6% Eitr regeneration", "+8% Eitr regeneration"], stats: { ModifyEitrRegen: [2, 3, 5, 6, 8] } }
+      - { id: M-AM1, name: "Arcane Surge", ranks: ["Every 4th spell costs no Eitr"], stats: { ArcaneSurge: [4] } }
+      - { id: M-A2a, name: "Static", ranks: ["Lightning hits jump to the nearest other enemy within 8 m for 50% of their damage"], stats: { StaticJump: [50] } }
+      - { id: M-A2a1, ranks: ["+1 Elemental Magic", "+2 Elemental Magic", "+3 Elemental Magic", "+4 Elemental Magic", "+5 Elemental Magic"], skills: { ElementalMagic: [1, 2, 3, 4, 5] } }
+      - { id: M-A2a2, ranks: ["+3 Eitr", "+5 Eitr", "+8 Eitr", "+10 Eitr", "+13 Eitr"], stats: { IncreaseEitr: [3, 5, 8, 10, 13] } }
+      - { id: M-A2b, name: "Focus", ranks: ["+10% spell damage while above 50% Eitr"], stats: { Focus: [10] } }
+      - { id: M-A2b1, ranks: ["+1% elemental damage", "+2% elemental damage", "+3% elemental damage", "+4% elemental damage", "+5% elemental damage"], stats: { ElementalDamage: [1, 2, 3, 4, 5] } }
+      - { id: M-A2b2, ranks: ["+2% Eitr regeneration", "+3% Eitr regeneration", "+5% Eitr regeneration", "+6% Eitr regeneration", "+8% Eitr regeneration"], stats: { ModifyEitrRegen: [2, 3, 5, 6, 8] } }
+      - { id: M-AM2, name: "Attunement", ranks: ["Hitting an enemy with fire then frost (or frost then fire) within 5 s shatters it for +50% damage (once every 3 s per enemy)"], stats: { Attunement: [50] } }
+      - { id: M-A3a, name: "Swift Casting", ranks: ["+10% casting speed with staffs"], stats: { CastSpeed: [10] } }
+      - { id: M-A3a1, ranks: ["+1 Elemental Magic", "+2 Elemental Magic", "+3 Elemental Magic", "+4 Elemental Magic", "+5 Elemental Magic"], skills: { ElementalMagic: [1, 2, 3, 4, 5] } }
+      - { id: M-A3a2, ranks: ["+3 Eitr", "+5 Eitr", "+8 Eitr", "+10 Eitr", "+13 Eitr"], stats: { IncreaseEitr: [3, 5, 8, 10, 13] } }
+      - { id: M-A3b, name: "Wellspring", ranks: ["+20 Eitr"], stats: { IncreaseEitr: [20] } }
+      - { id: M-A3b1, ranks: ["+1% elemental damage", "+2% elemental damage", "+3% elemental damage", "+4% elemental damage", "+5% elemental damage"], stats: { ElementalDamage: [1, 2, 3, 4, 5] } }
+      - { id: M-A3b2, ranks: ["+2% Eitr regeneration", "+3% Eitr regeneration", "+5% Eitr regeneration", "+6% Eitr regeneration", "+8% Eitr regeneration"], stats: { ModifyEitrRegen: [2, 3, 5, 6, 8] } }
+      - { id: M-AM3, name: "Overload", ranks: ["Casting at full Eitr deals +30% damage and knocks enemies back (10 s cooldown)"], stats: { Overload: [30] } }
+      - { id: M-A4a, name: "Spell Echo", ranks: ["10% chance a spell casts again for free"], stats: { SpellEcho: [10] } }
+      - { id: M-A4a1, ranks: ["+1 Elemental Magic", "+2 Elemental Magic", "+3 Elemental Magic", "+4 Elemental Magic", "+5 Elemental Magic"], skills: { ElementalMagic: [1, 2, 3, 4, 5] } }
+      - { id: M-A4a2, ranks: ["+3 Eitr", "+5 Eitr", "+8 Eitr", "+10 Eitr", "+13 Eitr"], stats: { IncreaseEitr: [3, 5, 8, 10, 13] } }
+      - { id: M-A4b, name: "Eitr Ward", ranks: ["10% of damage taken drains Eitr instead of health"], stats: { EitrWard: [10] } }
+      - { id: M-A4b1, ranks: ["+1% elemental damage", "+2% elemental damage", "+3% elemental damage", "+4% elemental damage", "+5% elemental damage"], stats: { ElementalDamage: [1, 2, 3, 4, 5] } }
+      - { id: M-A4b2, ranks: ["+2% Eitr regeneration", "+3% Eitr regeneration", "+5% Eitr regeneration", "+6% Eitr regeneration", "+8% Eitr regeneration"], stats: { ModifyEitrRegen: [2, 3, 5, 6, 8] } }
+      - { id: M-AM4, name: "Static Shield", ranks: ["Your Eitr Shield grows to 400% of your maximum Eitr, starts refilling 15 s after you were last hit and refills in 10 s. Enemies that hit you while it holds are struck by lightning for 30% of your spell damage"], stats: { StaticShield: [30] } }
       - { id: M-B1a, name: "Blood Pact", ranks: ["A summoned creature of darkness always fights beside you; choose it at your Mage trainer from the ones you've unlocked. If it dies, it returns after 10 s. Your summons have +20% health."] }
       - { id: M-B1a1, ranks: ["+1 Blood Magic", "+2 Blood Magic", "+3 Blood Magic", "+4 Blood Magic", "+5 Blood Magic"] }
       - { id: M-B1a2, ranks: ["+3 health", "+5 health", "+8 health", "+10 health", "+13 health"] }

@@ -44,6 +44,7 @@ namespace LegendaryLoot.Classes
 		private static Sprite _activeIcon;
 		public const int HawkeyePierce = 2; // enemies each shot passes through
 		public const int CallWolves = 2;    // spirit wolves Call of the Wild summons
+		public const float TempestSeconds = 8f, TempestCastSpeed = 30f;
 
 		public static float Value { get; private set; }
 		private static float _lastGain = -100f, _nextDrainSave;
@@ -58,6 +59,7 @@ namespace LegendaryLoot.Classes
 				{
 					case "Hunter": return "Instinct";
 					case "Warrior": return "Wrath";
+					case "Mage": return "Ether";
 					default: return null;
 				}
 			}
@@ -73,6 +75,7 @@ namespace LegendaryLoot.Classes
 				{
 					case "Hunter": return side == 0 ? "Hawkeye" : side == 1 ? "Call of the Wild" : null;
 					case "Warrior": return side == 0 ? "Blitz" : side == 1 ? "Unbroken" : null;
+					case "Mage": return side == 0 ? "Tempest" : side == 1 ? "Army of the Dead" : null;
 					default: return null;
 				}
 			}
@@ -84,7 +87,7 @@ namespace LegendaryLoot.Classes
 			get
 			{
 				string a = AbilityName;
-				return a == "Hawkeye" || a == "Call of the Wild" || a == "Blitz" || a == "Unbroken";
+				return a == "Hawkeye" || a == "Call of the Wild" || a == "Blitz" || a == "Unbroken" || a == "Tempest";
 			}
 		}
 
@@ -95,7 +98,7 @@ namespace LegendaryLoot.Classes
 		public static bool Full => Value >= Max;
 
 		/// <summary>True while an ability is running (no Instinct then, so it can't chain back to back).</summary>
-		public static bool Running => Buffs.Has("hawkeye") || Buffs.Has("callwild") || Buffs.Has("blitz") || Buffs.Has("unbroken");
+		public static bool Running => Buffs.Has("hawkeye") || Buffs.Has("callwild") || Buffs.Has("blitz") || Buffs.Has("unbroken") || Buffs.Has("tempest");
 
 		public static bool Ready => AbilityActive && Value >= Threshold;
 
@@ -192,7 +195,8 @@ namespace LegendaryLoot.Classes
 			if (ResourceName == null) { Swallowing = false; return; }
 
 			// Wrath drains once you've been out of combat (no hits dealt or taken) for a while.
-			if (Current() == "Warrior" && Value > 0f && !Running && !WarriorEffects.InCombat && Time.time - _lastGain > WrathDrainDelay)
+			// Ether (Mage) drains the same way, out of combat.
+			if ((Current() == "Warrior" || Current() == "Mage") && Value > 0f && !Running && !WarriorEffects.InCombat && Time.time - _lastGain > WrathDrainDelay)
 			{
 				Value = Mathf.Max(0f, Value - WrathDrainPerSecond * Time.deltaTime);
 				if (Time.time >= _nextDrainSave || Value <= 0f) { _nextDrainSave = Time.time + 2f; Save(); }
@@ -287,6 +291,13 @@ namespace LegendaryLoot.Classes
 					Spawn("vfx_archerytarget_bullseye", p);
 					Spawn("sfx_charred_archer_bow_release", p); // the game's own sound prefab
 					ShowIcon(p, "Hawkeye", "+50% draw and reload speed, +25% spear attack speed, and your shots pierce.", HawkeyeSeconds);
+					break;
+				case "Tempest":
+					Buffs.Add("tempest", 1f, TempestSeconds, 1);
+					Buffs.Add("castSpeed", TempestCastSpeed, TempestSeconds, 1);
+					p.Message(MessageHud.MessageType.Center, "Tempest!");
+					Spawn("fx_redlightning_burst", p);
+					ShowIcon(p, "Tempest", $"Spells cost no Eitr and cast {TempestCastSpeed:0}% faster.", TempestSeconds);
 					break;
 				case "Call of the Wild":
 					Buffs.Add("callwild", 1f, HunterPet.CallSeconds, 1);

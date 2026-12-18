@@ -315,6 +315,19 @@ namespace LegendaryLoot.Classes
 			return null;
 		}
 
+		/// <summary>
+		/// A side whose ability isn't built yet (the Mage's Seidr for now) can't take points: its talents don't do
+		/// anything yet, so points there would be wasted.
+		/// </summary>
+		public static bool SideLocked(int side)
+		{
+			ClassDef c = Current;
+			if (c == null || c.Abilities == null) return false;
+			foreach (AbilityDef a in c.Abilities)
+				if (a.Side == side) return !a.Built;
+			return false;
+		}
+
 		/// <summary>Can one more point go into this talent? If not, why not.</summary>
 		public static bool CanSpend(string id, out string why)
 		{
@@ -323,6 +336,7 @@ namespace LegendaryLoot.Classes
 			TalentNode n = tree?.Get(id);
 			if (n == null) { why = "Unknown talent."; return false; }
 			if (n.Kind == TalentKind.Root) { why = "Your class gives you this one."; return false; }
+			if (SideLocked(n.Side)) { why = $"{tree.SideName(n.Side)} is coming in a later build."; return false; }
 			int rank = Rank(id);
 			if (rank >= n.MaxRank) { why = "Fully learned."; return false; }
 			string parent = ChainParent(n);
@@ -361,6 +375,7 @@ namespace LegendaryLoot.Classes
 			TalentNode n = tree?.Get(id);
 			if (n == null || Mine == null) { why = "Unknown talent."; return false; }
 			if (n.Kind == TalentKind.Root) { why = "Your class gives you this one."; return false; }
+			if (SideLocked(n.Side)) { why = $"{tree.SideName(n.Side)} is coming in a later build."; return false; }
 			if (RankIn(plan, id) >= n.MaxRank) { why = "Fully learned."; return false; }
 			string parent = ChainParent(n);
 			if (parent != null && RankIn(plan, parent) <= 0)

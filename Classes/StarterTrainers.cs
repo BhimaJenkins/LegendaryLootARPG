@@ -66,14 +66,58 @@ namespace LegendaryLoot.Classes
 			{
 				Place();
 				ZoneSystem.instance.SetGlobalKey(WorldKey);
+				foreach (string id in Trainers.Prefabs.Keys) ZoneSystem.instance.SetGlobalKey(ClassKey(id));
 				return;   // ping next tick, once they exist
 			}
+
+			// A class added after this world's trainers went up (the Mage): its trainer joins the end of the row, once.
+			if (trainers.Count > 0 && AddMissing(trainers)) return;
 
 			if (trainers.Count > 0 && (p.m_customData == null || !p.m_customData.ContainsKey(PingKey)))
 			{
 				p.m_customData[PingKey] = "1";
 				Ping(trainers);
 			}
+		}
+
+		private static string ClassKey(string id) => "LLA_TrainerPlaced_" + id;
+
+		private static bool AddMissing(List<Piece> trainers)
+		{
+			var have = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+			foreach (Piece t in trainers) { string c = Trainers.ClassOf(t.gameObject); if (c != null) have.Add(c); }
+			foreach (string id in have) if (!ZoneSystem.instance.GetGlobalKey(ClassKey(id))) ZoneSystem.instance.SetGlobalKey(ClassKey(id));
+			foreach (KeyValuePair<string, GameObject> kv in Trainers.Prefabs)
+			{
+				if (have.Contains(kv.Key) || ZoneSystem.instance.GetGlobalKey(ClassKey(kv.Key))) continue;
+				// Beside the row: one step past whichever end is flatter and dry.
+				float min = float.MaxValue, max = float.MinValue;
+				foreach (Piece t in trainers)
+				{
+					Vector3 d = t.transform.position - _temple;
+					float a = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg;
+					if (min != float.MaxValue && a - min > 180f) a -= 360f;   // keep the row's angles together
+					min = Mathf.Min(min, a); max = Mathf.Max(max, a);
+				}
+				float centre = ZoneSystem.instance.GetGroundHeight(_temple), water = ZoneSystem.instance.m_waterLevel;
+				Vector3 best = Vector3.zero;
+				float bestScore = float.MaxValue;
+				foreach (float a in new[] { max + Spread, min - Spread })
+				{
+					Vector3 at = _temple + new Vector3(Mathf.Sin(a * Mathf.Deg2Rad), 0f, Mathf.Cos(a * Mathf.Deg2Rad)) * Ring;
+					float h = ZoneSystem.instance.GetGroundHeight(at);
+					float score = Mathf.Abs(h - centre) + (h < water + 0.5f ? 100f : 0f);
+					if (score < bestScore) { bestScore = score; best = at; best.y = h; }
+				}
+				Vector3 look = _temple - best;
+				look.y = 0f;
+				UnityEngine.Object.Instantiate(kv.Value, best, look.sqrMagnitude > 0.01f ? Quaternion.LookRotation(look) : Quaternion.identity);
+				ZoneSystem.instance.SetGlobalKey(ClassKey(kv.Key));
+				Plugin.Log.LogInfo($"Placed the {kv.Key} trainer beside the other class trainers.");
+				if (Player.m_localPlayer != null && Player.m_localPlayer.m_customData != null) Player.m_localPlayer.m_customData.Remove(PingKey);   // ping the row again
+				return true;
+			}
+			return false;
 		}
 
 		private static bool FindTemple()

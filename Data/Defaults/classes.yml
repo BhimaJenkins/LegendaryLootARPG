@@ -99,13 +99,12 @@ classes:
       talk: ["Keep your guard up!", "Strike first, strike hard.", "A good axe never lies."]
   - id: Mage
     name: Mage
-    available: false
     description: "Spellcaster: elemental staffs or blood magic and summons."
     skills: { ElementalMagic: 10, BloodMagic: 10 }
     stats: { IncreaseEitr: 25, ModifyEitrRegen: 20 }
     resource: { name: Ether, fills: "Spending Eitr (1 Ether per 2 Eitr spent).", empties: "Drains slowly out of combat; the ability spends all of it." }
     abilities:
-      - { side: 0, name: "Tempest", text: "For 8 s spells cost no Eitr and cast 30% faster.", built: false }
+      - { side: 0, name: "Tempest", text: "For 8 s spells cost no Eitr and cast 30% faster.", built: true }
       - { side: 1, name: "Army of the Dead", text: "Your summons heal to full and deal +30% damage for 15 s, and 2 skeletons rise beside you.", built: false }
     trainer:
       name: "Mage Trainer"

@@ -30,20 +30,20 @@ effects:
     text: "Overload!"
     icon: M-AM3
     iconSide: left
-    iconScale: 1.1
+    iconScale: 0.8
     iconGap: 8
     font: Norse
-    size: 40
+    size: 32
     colors: ["#FF8C1F", "#FFE040", "#8CD1FF"]
     gradientSpeed: 1.6
-    stroke: 0.18
+    stroke: 0.1
     boldness: 0.2
     height: 2.4
     popFrom: 0.6
     popPeak: 1.15
     popTime: 0.12
     settleTime: 0.13
-    holdStill: 0.5
-    rise: 0.15
-    fadeStart: 1.0
-    duration: 1.5
+    holdStill: 0.8
+    rise: 0.25
+    fadeStart: 0.8
+    duration: 1.1

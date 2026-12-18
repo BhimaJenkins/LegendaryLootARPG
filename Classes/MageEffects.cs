@@ -446,6 +446,8 @@ namespace LegendaryLoot.Classes
 		}
 
 		public const string OverloadReadySound = "overloadready.ogg";   // audio folder: plays (for you) when Overload is ready again
+		public const string OverloadReadyFx = "vfx_ColdBall_Hit";
+		private static readonly Color OverloadReadyTint = new Color(1f, 0.1f, 0.9f);   // magenta
 		private static bool _overloadWasReady = true;
 
 		/// <summary>Overload coming off cooldown: its sound, once (not on loading in, when it's ready anyway).</summary>
@@ -453,7 +455,11 @@ namespace LegendaryLoot.Classes
 		{
 			if (!IsMage || Stat("Overload") <= 0f) { _overloadWasReady = true; return; }
 			bool ready = TalentTimers.IsReady("M-AM3");
-			if (ready && !_overloadWasReady) SoundLibrary.PlayAt(OverloadReadySound, Me.GetCenterPoint(), 1f, 30f);
+			if (ready && !_overloadWasReady)
+			{
+				SoundLibrary.PlayAt(OverloadReadySound, Me.GetCenterPoint(), 1f, 30f);
+				ReverseVfx.PlayAttached(OverloadReadyFx, Me.transform, OverloadReadyTint, 3f, 0.5f);   // half size, magenta
+			}
 			_overloadWasReady = ready;
 		}
 

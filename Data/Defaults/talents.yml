@@ -153,7 +153,7 @@ trees:
       - { id: M-A3b, name: "Wellspring", ranks: ["+20 Eitr"] }
       - { id: M-A3b1, ranks: ["+1% elemental damage", "+2% elemental damage", "+3% elemental damage", "+4% elemental damage", "+5% elemental damage"] }
       - { id: M-A3b2, ranks: ["+2% Eitr regeneration", "+3% Eitr regeneration", "+5% Eitr regeneration", "+6% Eitr regeneration", "+8% Eitr regeneration"] }
-      - { id: M-AM3, name: "Overload", ranks: ["Casting at full Eitr deals +40% damage and knocks enemies back"] }
+      - { id: M-AM3, name: "Overload", ranks: ["Casting at full Eitr deals +30% damage and knocks enemies back (10 s cooldown)"] }
       - { id: M-A4a, name: "Spell Echo", ranks: ["10% chance a spell casts again for free"] }
       - { id: M-A4a1, ranks: ["+1 Elemental Magic", "+2 Elemental Magic", "+3 Elemental Magic", "+4 Elemental Magic", "+5 Elemental Magic"] }
       - { id: M-A4a2, ranks: ["+3 Eitr", "+5 Eitr", "+8 Eitr", "+10 Eitr", "+13 Eitr"] }

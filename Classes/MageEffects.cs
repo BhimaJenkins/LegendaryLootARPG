@@ -57,9 +57,10 @@ namespace LegendaryLoot.Classes
 		private static void Chance(string name, string of) => Get(name, of).Chances++;
 
 		/// <summary>A proc: counted, and its name pops up where it happened (at most a few times a second each).</summary>
-		private static void Proc(string name, string of, Vector3 at, string text = null)
+		private static void Proc(string name, string of, Vector3 at, string text = null, bool popup = true)
 		{
 			Get(name, of).Procs++;
+			if (!popup) return;
 			if (LastPopup.TryGetValue(name, out float t) && Time.time - t < 0.25f) return;
 			LastPopup[name] = Time.time;
 			try { DamageText.instance?.ShowText(DamageText.TextType.Bonus, at + Vector3.up * 0.5f, text ?? name + "!", false); }
@@ -105,7 +106,7 @@ namespace LegendaryLoot.Classes
 		private static Attack _echo;        // Spell Echo: this attack fires once more
 		private static bool _inEcho, _wardDrain;
 		private static int _casts;
-		private static float _overloadUntil = -100f, _overloadReady = -100f;
+		private static float _overloadUntil = -100f;
 
 		/// <summary>True while spells cost nothing: Tempest, an Arcane Surge cast, or a Spell Echo.</summary>
 		private static bool FreeNow => Buffs.Has("tempest") || _inEcho || (_cast != null && _cast == _free);
@@ -134,11 +135,12 @@ namespace LegendaryLoot.Classes
 				if (Stat("Overload") > 0f && __state)
 				{
 					Chance("Overload", "spells cast at full Eitr");
-					if (Time.time >= _overloadReady)
+					if (TalentTimers.IsReady("M-AM3"))
 					{
 						_overloadUntil = Time.time + OverloadWindow;
-						_overloadReady = Time.time + OverloadCooldown;
-						Proc("Overload", "spells cast at full Eitr", at);
+						TalentTimers.Use("M-AM3", OverloadCooldown, OverloadWindow);
+						Proc("Overload", "spells cast at full Eitr", at, popup: false);
+						ProcText.Show("Overload!", new Color(0.62f, 0.83f, 1f), Me.transform);
 					}
 				}
 

@@ -28,6 +28,7 @@ namespace LegendaryLoot.Classes
 			new Timer { Id = "W-AM3", Stat = "BattleCry" },
 			new Timer { Id = "W-BM3", Stat = "Rally" },
 			new Timer { Id = "W-BM4", Stat = "LastStand" },
+			new Timer { Id = "M-AM3", Stat = "Overload" },
 		};
 
 		private static Timer Find(string id) => Timers.Find(t => t.Id == id);

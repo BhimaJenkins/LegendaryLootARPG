@@ -137,7 +137,7 @@ trees:
       - { id: M-A1a1, ranks: ["+1 Elemental Magic", "+2 Elemental Magic", "+3 Elemental Magic", "+4 Elemental Magic", "+5 Elemental Magic"], skills: { ElementalMagic: [1, 2, 3, 4, 5] } }
       - { id: M-A1a2, ranks: ["+3 Eitr", "+5 Eitr", "+8 Eitr", "+10 Eitr", "+13 Eitr"], stats: { IncreaseEitr: [3, 5, 8, 10, 13] } }
       - { id: M-A1b, name: "Eitr Shield", ranks: ["A shield worth 125% of your maximum Eitr takes damage before your health. It starts refilling 30 s after you were last hit and refills fully in 20 s"], stats: { EitrShield: [125] } }
-      - { id: M-A1b1, ranks: ["+1% elemental damage", "+2% elemental damage", "+3% elemental damage", "+4% elemental damage", "+5% elemental damage"], stats: { ElementalDamage: [1, 2, 3, 4, 5] } }
+      - { id: M-A1b1, ranks: ["+0.6% Critical Strike Chance", "+1.1% Critical Strike Chance", "+1.5% Critical Strike Chance", "+2% Critical Strike Chance", "+2.5% Critical Strike Chance"], stats: { CritChance: [0.6, 1.1, 1.5, 2, 2.5] } }
       - { id: M-A1b2, ranks: ["+2% Eitr regeneration", "+3% Eitr regeneration", "+5% Eitr regeneration", "+6% Eitr regeneration", "+8% Eitr regeneration"], stats: { ModifyEitrRegen: [2, 3, 5, 6, 8] } }
       - { id: M-AM1, name: "Arcane Surge", ranks: ["Every 4th spell costs no Eitr"], stats: { ArcaneSurge: [4] } }
       - { id: M-A2a, name: "Eitr Ward", ranks: ["10% of damage taken drains Eitr instead of health"], stats: { EitrWard: [10] } }

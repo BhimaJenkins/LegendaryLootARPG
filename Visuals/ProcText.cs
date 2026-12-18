@@ -27,20 +27,21 @@ namespace LegendaryLoot
 				t.alignment = TextAlignmentOptions.Center;
 				t.enableWordWrapping = false;
 				t.raycastTarget = false;
-				// No outline: on the Norse font a thick one swallows the letters (they came out solid black). A soft
-				// dark shadow behind them instead, on this text's own copy of the material (never the game's).
+				// A thin black stroke on this text's own copy of the material (never the game's). The letters are
+				// fattened a little first (face dilate) so the stroke sits around them rather than eating into them,
+				// which is what turned them solid black before; extra padding keeps it from being clipped.
 				try
 				{
 					Material m = t.fontMaterial;   // an instance for this text only
-					m.EnableKeyword("UNDERLAY_ON");
-					m.SetColor("_UnderlayColor", new Color(0f, 0f, 0f, 0.85f));
-					m.SetFloat("_UnderlayOffsetX", 0.6f);
-					m.SetFloat("_UnderlayOffsetY", -0.6f);
-					m.SetFloat("_UnderlayDilate", 0.3f);
-					m.SetFloat("_UnderlaySoftness", 0.4f);
+					m.EnableKeyword("OUTLINE_ON");
+					m.SetFloat("_FaceDilate", 0.2f);
+					m.SetFloat("_OutlineWidth", 0.18f);
+					m.SetColor("_OutlineColor", Color.black);
+					m.SetFloat("_OutlineSoftness", 0f);
 					t.fontMaterial = m;
+					t.extraPadding = true;
 				}
-				catch { /* a material without a shadow: plain text */ }
+				catch { /* a material without a stroke: plain text */ }
 				((RectTransform)go.transform).sizeDelta = new Vector2(600f, 80f);
 				var anim = go.AddComponent<Anim>();
 				anim.Follow = follow;

@@ -436,22 +436,30 @@ namespace LegendaryLoot.Classes
 				if (_shield < max && Time.time - _lastHit >= delay)
 					_shield = Mathf.Min(max, _shield + max / refill * Time.deltaTime);
 				_shield = Mathf.Min(_shield, max);
+				// Learning Static Shield (or losing it) swaps the icon and its name.
+				if (se != null && se.HaveStatusEffect(hash) && _iconStatic != StaticShieldOn) se.RemoveStatusEffect(hash, true);
 				if (se != null && !se.HaveStatusEffect(hash)) AddIcon(se);
 			}
 		}
 
-		private static Sprite _icon;
+		private static Sprite _icon, _staticIcon;
+		private static bool _iconStatic;
+		private const string StaticIconFile = "staticshield.png";   // textures folder: Static Shield's buff icon
 
 		private static void AddIcon(SEMan se)
 		{
 			if (_icon == null && ObjectDB.instance != null)
 				foreach (StatusEffect s in ObjectDB.instance.m_StatusEffects)
 					if (s is SE_Shield sh && sh.m_icon != null) { _icon = sh.m_icon; break; }
+			_iconStatic = StaticShieldOn;
+			if (_iconStatic && _staticIcon == null) _staticIcon = Weathering.LoadOverride(StaticIconFile, 0, quiet: true);
 			var icon = ScriptableObject.CreateInstance<ShieldIcon>();
 			icon.name = ShieldName;
-			icon.m_name = StaticShieldOn ? "Static Shield" : "Eitr Shield";
-			icon.m_tooltip = "Takes damage before your health; nothing staggers you while it holds.";
-			icon.m_icon = _icon;
+			icon.m_name = _iconStatic ? "Static Shield" : "Eitr Shield";
+			icon.m_tooltip = _iconStatic
+				? "Takes damage before your health; nothing staggers you while it holds. Whatever hits you is struck by lightning."
+				: "Takes damage before your health; nothing staggers you while it holds.";
+			icon.m_icon = _iconStatic && _staticIcon != null ? _staticIcon : _icon;
 			icon.m_ttl = 0f;
 			se.AddStatusEffect(icon, true, 0, 0f, 0);
 		}
@@ -459,7 +467,7 @@ namespace LegendaryLoot.Classes
 		/// <summary>The shield's icon shows how much it has left.</summary>
 		public class ShieldIcon : StatusEffect
 		{
-			public override string GetIconText() => Mathf.CeilToInt(_shield).ToString();
+			public override string GetIconText() => Mathf.CeilToInt(_shield) + " HP";
 		}
 
 		[HarmonyPatch(typeof(Game), nameof(Game.Start))]

@@ -147,11 +147,14 @@ namespace LegendaryLoot.Loot
 			return magic;
 		}
 
-		/// <summary>An item bought from a vanilla vendor (Haldor's Megingjord): its biome's tier odds, a set Unique chance.</summary>
-		public static MagicItem RollForBought(ItemDrop.ItemData item, GameObject prefab, float uniquePercent)
+		/// <summary>
+		/// An item bought from a vanilla vendor (Haldor's Megingjord): rolls as if from the biome you're working through
+		/// (one past the last boss you beat, like the vendors' own gear; never below the item's own biome), so its tier
+		/// odds and the Uniques it can be climb as you beat bosses. A set Unique chance.
+		/// </summary>
+		public static MagicItem RollForBought(ItemDrop.ItemData item, GameObject prefab, float uniquePercent, int progressStep)
 		{
-			int step = ItemPool.GetItemBiomeStep(prefab);
-			if (step < 0) step = 0;
+			int step = Mathf.Max(ItemPool.GetItemBiomeStep(prefab), progressStep, 0);
 			UniqueDef uniqueDef = Random.value * 100f < uniquePercent ? AffixRoller.PickUnique(item.m_shared, step) : null;
 			Tier tier = uniqueDef != null ? Tier.Unique : RollTier(step);
 			MagicItem magic = AffixRoller.Roll(item, tier, uniqueDef);

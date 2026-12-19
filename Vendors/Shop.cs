@@ -707,11 +707,12 @@ namespace LegendaryLoot.Vendors
 					foreach (ItemDrop.ItemData it in inv.GetAllItems())
 					{
 						if (__state.Contains(it) || it.IsMagic() || it.m_dropPrefab == null || it.m_dropPrefab.name != name) continue;
-						MagicItem magic = LootRoller.RollForBought(it, ti.m_prefab.gameObject, RollWhenBought[name]);
+						MagicItem magic = LootRoller.RollForBought(it, ti.m_prefab.gameObject, RollWhenBought[name], GearStep());
 						if (magic == null) continue;
 						it.SetMagic(magic);
 						inv.Changed();
-						Plugin.Debug($"[Shop] Bought {Tiers.GetLabel(magic.Tier)} {name}" + (magic.IsUnique ? $" ({magic.UniqueId})" : ""));
+						Plugin.Debug($"[Shop] Bought {Tiers.GetLabel(magic.Tier)} {name} rolled at {DataStore.Loot.BiomeAt(GearStep())}" +
+						             (magic.IsUnique ? $" ({magic.UniqueId})" : ""));
 					}
 				}
 				catch (Exception ex) { Plugin.Debug($"[Shop] Rolling a bought item: {ex.Message}"); }

@@ -223,6 +223,49 @@ namespace LegendaryLoot.Bags
 			}
 		}
 
+		/// <summary>
+		/// When the world keeps your equipment on death (the Casual death penalty, or "keep equipment" in the world
+		/// modifiers), the food and ammo in the panel count as equipment too: they stay with you instead of going to the
+		/// grave or being deleted. Held aside while the game empties your inventory, then put back in their slots.
+		/// </summary>
+		private static List<ItemDrop.ItemData> KeepFoodAndAmmo(Inventory inv)
+		{
+			Player p = Player.m_localPlayer;
+			if (!On || p == null || inv != p.m_inventory || inv.GetHeight() < TotalHeight) return null;
+			if (ZoneSystem.instance == null || !ZoneSystem.instance.GetGlobalKey(GlobalKeys.DeathKeepEquip)) return null;
+			var kept = inv.m_inventory.FindAll(it =>
+			{
+				int sec = SectionOf(it);
+				return (sec == Food || sec == Ammo) && !it.m_equipped;
+			});
+			if (kept.Count == 0) return null;
+			foreach (ItemDrop.ItemData it in kept) inv.m_inventory.Remove(it);
+			return kept;
+		}
+
+		private static void PutBack(Inventory inv, List<ItemDrop.ItemData> kept)
+		{
+			if (kept == null) return;
+			foreach (ItemDrop.ItemData it in kept) if (!inv.m_inventory.Contains(it)) inv.m_inventory.Add(it);
+			inv.Changed();
+		}
+
+		[HarmonyPatch(typeof(Inventory), nameof(Inventory.MoveInventoryToGrave))]
+		private static class Patch_GraveKeep
+		{
+			[HarmonyPriority(Priority.First)]
+			private static void Prefix(Inventory original, out List<ItemDrop.ItemData> __state) => __state = KeepFoodAndAmmo(original);
+			[HarmonyPriority(Priority.Last)]
+			private static void Postfix(Inventory original, List<ItemDrop.ItemData> __state) => PutBack(original, __state);
+		}
+
+		[HarmonyPatch(typeof(Inventory), nameof(Inventory.RemoveUnequipped))]
+		private static class Patch_DeleteKeep
+		{
+			private static void Prefix(Inventory __instance, out List<ItemDrop.ItemData> __state) => __state = KeepFoodAndAmmo(__instance);
+			private static void Postfix(Inventory __instance, List<ItemDrop.ItemData> __state) => PutBack(__instance, __state);
+		}
+
 		/// <summary>Your grave gets everything, packed into normal rows.</summary>
 		[HarmonyPatch(typeof(Inventory), nameof(Inventory.MoveInventoryToGrave))]
 		private static class Patch_Grave

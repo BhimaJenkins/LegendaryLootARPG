@@ -3,6 +3,32 @@
 (Numbering restarted at 0.0.1 after 0.9.9. The history before the restart is in OLD_CHANGELOG.md on GitHub:
 https://github.com/BhimaJenkins/LegendaryLootARPG/blob/main/OLD_CHANGELOG.md)
 
+## 0.0.93
+- **The Mage is playable: the Elementalist side.** (Seidr, blood magic and summons, comes in a later build.) Find the
+  Mage trainer by the spawn stones (the map pings it). Spending Eitr builds **Ether**, spent on **Tempest**: for 8 s
+  your spells cost no Eitr and cast 30% faster.
+- Elementalist talents:
+  - **Eitr Shield**: a shield worth 125% of your maximum Eitr takes damage before your health, and nothing staggers
+    you while it holds. It shows in your buff bar with the HP it has left. It doesn't stack with the Staff of
+    Protection or other shield staffs.
+  - **Static Shield**: the Eitr Shield grows to 200% and refills faster, and enemies that hit you while it holds
+    are struck by lightning for 20% of your spell damage.
+  - **Attunement**: hit an enemy with fire then frost (or frost then fire) within 5 s and it shatters for +50%
+    damage. A mark over the enemy shows which element primed it, fills in on the shatter and wipes away.
+  - **Overload**: casting at full Eitr deals +30% damage and knocks enemies back (10 s cooldown, shown by the Ether
+    bar, with a sound and a flash when it's ready again).
+  - **Arcane Surge**: every 4th spell is free. Its icon by the Ether bar counts your spells; when the next one is
+    free it lights up, plays a sound and shows in your buff bar.
+  - **Spell Echo**: 20% chance when your spells hit that the spell casts again for free (held spells like the Staff
+    of Frost get a chance on every stream of hits).
+  - Also Kindling, Eitr Ward, Focus, Swift Casting, Wellspring and Static (lightning jumps to a nearby enemy). Some
+    minor talents give critical strike chance and damage.
+- **Talent pop-ups:** Overload, Shatter and Spell Echo pop up over your head with their icon and an animated
+  gradient. Tune their look and timing in `proctext.yml` (type `lla-proctext Overload` in the console to preview).
+  The Warrior and Hunter talents get this treatment later.
+- **Tab completion for the testing commands:** after a command, Tab fills in tiers, biomes, affixes, Unique ids,
+  creatures, enemy affixes and more. Works with Server Devcommands too.
+
 ## 0.0.92
 - **Pets pass through players.** You walk through Hunter pets and spirit wolves and they through you, instead of
   getting stuck on each other. They still stand on the ground, hit walls and fight normally. Setting:

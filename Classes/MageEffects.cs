@@ -405,7 +405,7 @@ namespace LegendaryLoot.Classes
 					_noStagger = true;   // nothing staggers you while the shield holds
 					float absorbed = Mathf.Min(_shield, total);
 					_shield -= absorbed;
-					Proc("Eitr Shield absorbed", "hits taken", Me.GetCenterPoint(), $"Shield -{absorbed:0}");
+					Proc("Eitr Shield absorbed", "hits taken", Me.GetCenterPoint(), popup: false);
 					hit.m_damage.Modify(Mathf.Clamp01((total - absorbed) / total));
 					total -= absorbed;
 					if (_shield <= 0.01f)

@@ -113,14 +113,14 @@ shows when the next ones appear.
 ## Classes
 
 Pick a class at its trainer and level it up to 60. Each class has its own talent tree, resource and abilities. The
-Warrior and the Hunter are playable now; the Mage and the Rogue are coming soon.
+Warrior, the Hunter and the Mage (its Elementalist side; Seidr comes later) are playable now; the Rogue is coming soon.
 
 **Fully controller friendly.** Every class screen works with a controller as well as mouse and keyboard: the talent
 tree (left stick to move, A to add a point, X to remove one, Y to confirm, LB for the class info page, B to close),
 the trainer, pet choice, the Character Sheet and the XP bar. Your class ability is one button (RT on a controller),
 and talents trigger from your normal attacks and blocks.
 
-![The class info pages: Warrior and Hunter, with the Mage and Rogue coming soon](https://raw.githubusercontent.com/BhimaJenkins/LegendaryLootARPG/main/assets/classes.jpg)
+![The class info pages: Warrior, Hunter and Mage, with the Rogue coming soon](https://raw.githubusercontent.com/BhimaJenkins/LegendaryLootARPG/main/assets/classes.jpg)
 
 - **Warrior**: a front-line fighter with big weapons or a shield wall. Weapon Master or Shieldwall. Builds **Wrath**
   in combat (it drains once the fight is over) and spends it at 50 or 100 on **Blitz**, a flurry of strikes, or
@@ -131,7 +131,13 @@ and talents trigger from your normal attacks and blocks.
   bosses. Your pet guards you: it goes for enemies near you (the one closest to you first), holds the fight while
   you're within 25 m, then comes back. It follows you into dungeons and through portals, and you can walk
   through it (it never blocks you).
-- **Trainers by the spawn stones.** In every world, the Warrior and Hunter trainers stand beside the stone circle
+- **Mage**: a spellcaster with elemental staffs (Elementalist) or blood magic and summons (Seidr, coming in a later
+  build). Spending Eitr builds **Ether** (it drains once the fight is over), spent on **Tempest**: for 8 s your
+  spells cost no Eitr and cast 30% faster. Elementalist talents include an **Eitr Shield** that takes damage before
+  your health (growing into a **Static Shield** that strikes back with lightning), **Attunement** (hit an enemy with
+  fire then frost, or frost then fire, to shatter it), **Overload**, **Arcane Surge** and **Spell Echo**. Talents that
+  go off show a pop-up over your head, with sounds and icons by the Ether bar; tune the pop-ups in `proctext.yml`.
+- **Trainers by the spawn stones.** In every world, the class trainers stand beside the stone circle
   where you start, and the map pings them the first time each character comes by. You can also build a trainer
   for free from the hammer's Misc tab (any class you've played, or any if you have no class yet). At a trainer you
   become a class, train your next level for gold once its XP is banked, reset your talents and sell gear.
@@ -220,6 +226,8 @@ Items from other mods (Therzie's, WoW Weapons and so on) join the drop pool auto
 - **Advanced:** `tooltip_background.png` replaces the whole background layer, including the fade.
 
 ## Testing commands (devcommands)
+
+**Tab completion:** after a command, press Tab to fill in the word you're typing (tiers, biomes, affixes, Unique ids, creatures, enemy affixes, classes, events...) and again to cycle through the matches. With Server Devcommands installed, the options show in its autocomplete list instead.
 
 Put a number first to repeat a command, up to 100 times: `lla-drop 20`, `lla-tier 10 rare`, `lla-unique 5 thunderstroke`, `lla-affix 10 echo`.
 

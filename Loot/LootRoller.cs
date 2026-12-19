@@ -147,6 +147,22 @@ namespace LegendaryLoot.Loot
 			return magic;
 		}
 
+		/// <summary>An item bought from a vanilla vendor (Haldor's Megingjord): its biome's tier odds, a set Unique chance.</summary>
+		public static MagicItem RollForBought(ItemDrop.ItemData item, GameObject prefab, float uniquePercent)
+		{
+			int step = ItemPool.GetItemBiomeStep(prefab);
+			if (step < 0) step = 0;
+			UniqueDef uniqueDef = Random.value * 100f < uniquePercent ? AffixRoller.PickUnique(item.m_shared, step) : null;
+			Tier tier = uniqueDef != null ? Tier.Unique : RollTier(step);
+			MagicItem magic = AffixRoller.Roll(item, tier, uniqueDef);
+			while (magic == null && tier > Tier.Uncommon && tier != Tier.Unique)
+			{
+				tier = tier - 1;
+				magic = AffixRoller.Roll(item, tier, null);
+			}
+			return magic;
+		}
+
 		public static float UniqueChancePercent(in Context ctx)
 		{
 			LootTables t = DataStore.Loot;

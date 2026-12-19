@@ -676,6 +676,48 @@ namespace LegendaryLoot.Vendors
 			store.FillList();
 		}
 
+		// ---------- vanilla items that roll magic when bought ----------
+
+		/// <summary>Vanilla trade items that roll like a drop when you buy them (prefab name), with their Unique chance (%).</summary>
+		private static readonly Dictionary<string, float> RollWhenBought = new Dictionary<string, float> { { "BeltStrength", 5f } };
+
+		[HarmonyPatch(typeof(StoreGui), nameof(StoreGui.BuySelectedItem))]
+		private static class Patch_BuyVanillaMagic
+		{
+			private static void Prefix(StoreGui __instance, out List<ItemDrop.ItemData> __state)
+			{
+				__state = null;
+				Trader.TradeItem ti = __instance.m_selectedItem;
+				Player p = Player.m_localPlayer;
+				if (ti == null || ti.m_prefab == null || p == null || Offers.ContainsKey(ti)) return;
+				if (!RollWhenBought.ContainsKey(ti.m_prefab.name)) return;
+				__state = new List<ItemDrop.ItemData>(p.GetInventory().GetAllItems());   // what you had before
+			}
+
+			private static void Postfix(StoreGui __instance, List<ItemDrop.ItemData> __state)
+			{
+				if (__state == null) return;
+				try
+				{
+					Player p = Player.m_localPlayer;
+					Trader.TradeItem ti = __instance.m_selectedItem;
+					if (p == null || ti == null || ti.m_prefab == null) return;
+					string name = ti.m_prefab.name;
+					Inventory inv = p.GetInventory();
+					foreach (ItemDrop.ItemData it in inv.GetAllItems())
+					{
+						if (__state.Contains(it) || it.IsMagic() || it.m_dropPrefab == null || it.m_dropPrefab.name != name) continue;
+						MagicItem magic = LootRoller.RollForBought(it, ti.m_prefab.gameObject, RollWhenBought[name]);
+						if (magic == null) continue;
+						it.SetMagic(magic);
+						inv.Changed();
+						Plugin.Debug($"[Shop] Bought {Tiers.GetLabel(magic.Tier)} {name}" + (magic.IsUnique ? $" ({magic.UniqueId})" : ""));
+					}
+				}
+				catch (Exception ex) { Plugin.Debug($"[Shop] Rolling a bought item: {ex.Message}"); }
+			}
+		}
+
 		[HarmonyPatch(typeof(StoreGui), nameof(StoreGui.Show))]
 		private static class Patch_Show
 		{

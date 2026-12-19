@@ -170,7 +170,7 @@ namespace LegendaryLoot.Events
 				Plugin.Debug($"[Hunted] {run.Count} creatures hunt {p.GetPlayerName()} in the {biome}.");
 			}
 			_run = run;
-			return apex ? "An Apex Predator is coming." : "You are being hunted.";
+			return apex ? "An Apex Predator is coming." : "An evil approaches.";
 		}
 
 		private static List<HuntPick> PicksFor(Dictionary<string, List<HuntPick>> table, string biome)

@@ -117,7 +117,7 @@ hunted:
   escapeRange: 150        # the hunt ends (no chest) when no hunter is within 150 m for 60 seconds, or after 10 minutes
   escapeSeconds: 60
   timeoutMinutes: 10
-  start: "You are being hunted!"
+  start: "An evil approaches!"
   apexStart: "An Apex Predator hunts you!"
   apexSubtitle: "A strong champion of Valheim come to test your skill."
   winText: "You survived the hunt! A reward awaits."

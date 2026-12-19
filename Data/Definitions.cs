@@ -605,7 +605,7 @@ namespace LegendaryLoot.Data
 		public float EscapeRange = 150f;         // fails (no chest) when no hunter is this close...
 		public float EscapeSeconds = 60f;        // ...for this long
 		public float TimeoutMinutes = 10f;
-		public string Start = "You are being hunted!";
+		public string Start = "An evil approaches!";
 		public string ApexStart = "An Apex Predator hunts you!";
 		public string ApexSubtitle = "A strong champion of Valheim come to test your skill.";
 		public string WinText = "You survived the hunt! A reward awaits.";

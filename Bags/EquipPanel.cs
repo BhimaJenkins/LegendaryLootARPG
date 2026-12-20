@@ -45,7 +45,7 @@ namespace LegendaryLoot.Bags
 				{
 					_otherMod = Chainloader.PluginInfos.ContainsKey("shudnal.ExtraSlots")
 					            || Chainloader.PluginInfos.ContainsKey("Azumatt.AzuExtendedPlayerInventory");
-					if (_otherMod.Value) Plugin.Log.LogInfo("ExtraSlots or AzuExtendedPlayerInventory found: the LLA equipment panel stays off.");
+					if (_otherMod.Value) Plugin.Debug("ExtraSlots or AzuExtendedPlayerInventory found: the LLA equipment panel stays off.");
 				}
 				return _otherMod.Value;
 			}

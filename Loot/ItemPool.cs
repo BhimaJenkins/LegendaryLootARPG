@@ -115,7 +115,7 @@ namespace LegendaryLoot.Loot
 				(ItemClassifier.IsWeaponCategory(cat) ? _weapons : _armor)[step].Add(entry);
 				count++;
 			}
-			Plugin.Log.LogInfo($"Loot pool built: {count} items.");
+			Plugin.Debug($"Loot pool built: {count} items.");
 			if (Plugin.DebugLogging.Value)
 				for (int i = 0; i < steps; i++)
 					foreach (Entry e in _weapons[i].Concat(_armor[i])) Plugin.Debug($"  [{loot.BiomeOrder[i]}] {e.Prefab.name} ({e.Category})");

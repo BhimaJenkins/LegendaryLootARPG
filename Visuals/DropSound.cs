@@ -126,7 +126,7 @@ namespace LegendaryLoot
 				AudioClip clip = DownloadHandlerAudioClip.GetContent(request);
 				clip.name = Path.GetFileNameWithoutExtension(filename);
 				Clips[filename] = clip;
-				Plugin.Log.LogInfo($"Sound loaded: {filename} ({clip.length:0.00} s) from {path}");
+				Plugin.Debug($"Sound loaded: {filename} ({clip.length:0.00} s) from {path}");
 			}
 		}
 	}

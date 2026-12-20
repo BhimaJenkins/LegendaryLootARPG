@@ -101,7 +101,7 @@ namespace LegendaryLoot
 					Plugin.Log.LogWarning($"Couldn't load font {pair.Value}: {ex.Message}");
 				}
 			}
-			Plugin.Log.LogInfo($"Tooltip fonts loaded: {Fonts.Count} of {Files.Count}.");
+			Plugin.Debug($"Tooltip fonts loaded: {Fonts.Count} of {Files.Count}.");
 			if (Fonts.TryGetValue(FontRole.Label, out TMP_FontAsset label))
 				foreach (FontRole role in Files.Keys)
 					if (!Fonts.ContainsKey(role)) Fonts[role] = label;

@@ -250,7 +250,7 @@ Enemies:
 - `lla-delve`: inside a dungeon, place a delve chest at the deepest spot and report what was found.
 - `lla-event [Horde|Champion|Ambush|Shrine|Defend|Boss]`: list the world events you know about, or place one 30 m ahead (host or single player).
 - `lla-hunted [apex|normal]`: start a Hunted event on you now.
-- `lla-raids`: vanilla's raid clock and odds, your base value, and which raids you qualify for right now. Each vanilla raid check is also written to the log.
+- `lla-raids`: vanilla's raid clock and odds, your base value, and which raids you qualify for right now. With debug logging on, each vanilla raid check is also written to the log.
 - `lla-chestpings [clear]`: list (or clear) your reward chest map pings.
 
 Classes:

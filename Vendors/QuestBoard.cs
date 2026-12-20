@@ -1101,7 +1101,7 @@ namespace LegendaryLoot.Vendors
 			if (q.ChestId != 0 && marked == null && Time.time - since > 5f && ZNetScene.instance.IsAreaReady(p.transform.position) &&
 			    ZDOMan.instance != null && ZDOMan.instance.GetZDO(id) == null)
 			{
-				Plugin.Log.LogInfo($"Delve '{q.Title}': the keeper is gone; a new one appears.");
+				Plugin.Debug($"Delve '{q.Title}': the keeper is gone; a new one appears.");
 				q.ChestUser = 0;
 				q.ChestId = 0;
 				Save();
@@ -1173,7 +1173,7 @@ namespace LegendaryLoot.Vendors
 			if (c == null || c.m_nview == null || !c.m_nview.IsValid()) { UnityEngine.Object.Destroy(go); return null; }
 			c.SetLevel(Mathf.Clamp((d?.KeeperStars ?? 1) + 1, 1, 6));
 			c.m_nview.GetZDO().Set(ZdoKey, q.Id);   // its death completes the delve (same as a bounty kill)
-			Plugin.Log.LogInfo($"Delve '{q.Title}': {prefab.name} ({(d?.KeeperStars ?? 1)} stars) carries the item, {where} ({Vector3.Distance(at, start):0} m from the entrance).");
+			Plugin.Debug($"Delve '{q.Title}': {prefab.name} ({(d?.KeeperStars ?? 1)} stars) carries the item, {where} ({Vector3.Distance(at, start):0} m from the entrance).");
 			return c;
 		}
 
@@ -1245,7 +1245,7 @@ namespace LegendaryLoot.Vendors
 			ZNetView nv = chest.GetComponent<ZNetView>();
 			if (nv == null || !nv.IsValid()) { UnityEngine.Object.Destroy(chest); chest = null; report += "the chest didn't register"; return false; }
 			report += $"placed {prefab.name} at the {bestName}, {far:0} m in";
-			Plugin.Log.LogInfo($"Delve '{why}': {report}.");
+			Plugin.Debug($"Delve '{why}': {report}.");
 			return true;
 		}
 

@@ -819,7 +819,7 @@ namespace LegendaryLoot.Enemies
 						seen.Add(n);
 					if (_overlayShader == null && n.IndexOf("Additive", StringComparison.OrdinalIgnoreCase) >= 0 && sh.isSupported) _overlayShader = sh;
 				}
-				Plugin.Log.LogInfo($"Unique enemy look: Standard shader {(Standard != null ? "found" : "missing")}, overlay shader " +
+				Plugin.Debug($"Unique enemy look: Standard shader {(Standard != null ? "found" : "missing")}, overlay shader " +
 				                   $"{(_overlayShader != null ? "'" + _overlayShader.name + "'" : "missing")}. Loaded shaders: {string.Join(", ", seen)}");
 				return _overlayShader;
 			}

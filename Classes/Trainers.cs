@@ -199,7 +199,7 @@ namespace LegendaryLoot.Classes
 			npc.AddComponent<TrainerNpc>().ClassId = c.Id;
 
 			piece.m_icon = IconFor(c);
-			Plugin.Log.LogInfo($"Class trainer {piece.m_name} built.");
+			Plugin.Debug($"Class trainer {piece.m_name} built.");
 			return root;
 		}
 

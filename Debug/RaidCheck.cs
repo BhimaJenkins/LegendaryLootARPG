@@ -77,7 +77,7 @@ namespace LegendaryLoot
 					List<KeyValuePair<RandomEvent, Vector3>> possible = __instance.GetPossibleRandomEvents();
 					RandomEvent now = __instance.GetActiveEvent() ?? __instance.m_randomEvent;
 					Player p = Player.m_localPlayer;
-					Plugin.Log.LogInfo($"[Raids] Vanilla raid check: chance {Mathf.Min(100f, __instance.m_eventChance / Mathf.Max(0.01f, Game.m_eventRate)):0}%. " +
+					Plugin.Debug($"[Raids] Vanilla raid check: chance {Mathf.Min(100f, __instance.m_eventChance / Mathf.Max(0.01f, Game.m_eventRate)):0}%. " +
 					                   $"Possible now: {(possible.Count == 0 ? "none" : string.Join(", ", possible.Select(kv => kv.Key.m_name)))}. " +
 					                   (p != null ? $"Your base value: {p.GetBaseValue()}. " : "") +
 					                   (now != null ? $"Raid running: {now.m_name}." : "No raid started."));

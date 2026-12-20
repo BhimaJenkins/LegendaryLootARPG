@@ -271,7 +271,7 @@ namespace LegendaryLoot
 				if (!File.Exists(path)) continue;
 				var tex = new Texture2D(2, 2, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
 				if (!LoadImage(tex, File.ReadAllBytes(path))) continue;
-				if (!quiet) Plugin.Log.LogInfo($"Using custom {file} ({tex.width}x{tex.height}).");
+				if (!quiet) Plugin.Debug($"Using custom {file} ({tex.width}x{tex.height}).");
 				return Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f), 100f, 0,
 					SpriteMeshType.FullRect, new Vector4(border, border, border, border));
 			}

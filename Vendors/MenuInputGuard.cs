@@ -37,7 +37,7 @@ namespace LegendaryLoot.Vendors
 				try
 				{
 					harmony.Patch(m, prefix: new HarmonyMethod(guard));
-					Plugin.Log.LogInfo($"Shop input guard: {target} pauses while a shop is open.");
+					Plugin.Debug($"Shop input guard: {target} pauses while a shop is open.");
 				}
 				catch (Exception ex)
 				{

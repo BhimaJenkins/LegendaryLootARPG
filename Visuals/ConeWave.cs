@@ -187,11 +187,11 @@ namespace LegendaryLoot
 						if (m == null || m.shader == null) continue;
 						string s = m.shader.name.ToLowerInvariant();
 						if (!(s.Contains("distort") || s.Contains("refract") || s.Contains("heat"))) continue;
-						if (seen.Add(m.shader.name)) Plugin.Log.LogInfo($"[ConeWave] haze shader '{m.shader.name}' on {prefab.name} ({m.name})");
+						if (seen.Add(m.shader.name)) Plugin.Debug($"[ConeWave] haze shader '{m.shader.name}' on {prefab.name} ({m.name})");
 						if (_haze == null) _haze = new Material(m) { name = "LLA_WarlordHaze" };
 					}
 			}
-			if (_haze == null) Plugin.Log.LogInfo("[ConeWave] no heat-haze material in the game to borrow: dust only");
+			if (_haze == null) Plugin.Debug("[ConeWave] no heat-haze material in the game to borrow: dust only");
 			return _haze;
 		}
 	}

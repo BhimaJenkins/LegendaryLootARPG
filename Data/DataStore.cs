@@ -101,17 +101,17 @@ namespace LegendaryLoot.Data
 						if (stamps.TryGetValue(file, out string written) && written == curHash)
 						{
 							File.WriteAllText(path, def);
-							Plugin.Log.LogInfo($"{file} updated to this version's built-in copy.");
+							Plugin.Debug($"{file} updated to this version's built-in copy.");
 						}
 						else if (!stamps.ContainsKey(file))
 						{
 							File.Copy(path, path + ".bak", true);
 							File.WriteAllText(path, def);
-							Plugin.Log.LogInfo($"{file} updated to this version's built-in copy. Your previous copy is saved as {file}.bak.");
+							Plugin.Debug($"{file} updated to this version's built-in copy. Your previous copy is saved as {file}.bak.");
 						}
 						else
 						{
-							Plugin.Log.LogInfo($"{file} has your own edits, so it was kept. Delete it to get this version's built-in copy.");
+							Plugin.Debug($"{file} has your own edits, so it was kept. Delete it to get this version's built-in copy.");
 							return; // keep the old stamp: an edited file stays "edited"
 						}
 					}
@@ -176,7 +176,7 @@ namespace LegendaryLoot.Data
 				string text = File.ReadAllText(fullPath);
 				if (text == value.Value) return;
 				value.AssignLocalValue(text);
-				Plugin.Log.LogInfo($"Reloaded {file}.");
+				Plugin.Debug($"Reloaded {file}.");
 			}
 			catch (IOException)
 			{
@@ -268,7 +268,7 @@ namespace LegendaryLoot.Data
 			powers.Affixes = powers.Affixes ?? new Dictionary<string, List<Powers.PowerDef>>();
 			powers.Uniques = powers.Uniques ?? new Dictionary<string, List<Powers.PowerDef>>();
 			int added = AddMissing(_defaultPowers.Affixes, powers.Affixes) + AddMissing(_defaultPowers.Uniques, powers.Uniques);
-			if (added > 0) Plugin.Log.LogInfo($"powers.yml: added {added} built-in powers your copy didn't have yet.");
+			if (added > 0) Plugin.Debug($"powers.yml: added {added} built-in powers your copy didn't have yet.");
 		}
 
 		private static int AddMissing(Dictionary<string, List<Powers.PowerDef>> from, Dictionary<string, List<Powers.PowerDef>> to)

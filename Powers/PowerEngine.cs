@@ -60,7 +60,7 @@ namespace LegendaryLoot.Powers
 			if (file == null) return;
 			Add(file.Affixes, Affixes, "affix");
 			Add(file.Uniques, Uniques, "Unique");
-			Plugin.Log.LogInfo($"Powers loaded: {Affixes.Count} affixes, {Uniques.Count} Uniques.");
+			Plugin.Debug($"Powers loaded: {Affixes.Count} affixes, {Uniques.Count} Uniques.");
 		}
 
 		private static void Add(Dictionary<string, List<PowerDef>> from, Dictionary<string, List<PowerDef>> to, string kind)

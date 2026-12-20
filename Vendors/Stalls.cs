@@ -130,7 +130,7 @@ namespace LegendaryLoot.Vendors
 					if (piece == null) continue;
 					bool available = __instance.m_availablePieces.Contains(piece);
 					if (Plugin.DebugLogging.Value && _logged.Add(prefab.name + available))
-						Plugin.Log.LogInfo($"Stall {piece.m_name}: in this hammer={__instance.m_pieces.Contains(prefab)}, buildable now={available} " +
+						Plugin.Debug($"Stall {piece.m_name}: in this hammer={__instance.m_pieces.Contains(prefab)}, buildable now={available} " +
 						                   "(needs every material picked up once), tabs=" + UsageOf(DefOf(prefab)));
 					if (!available) continue;
 					Piece.PieceCategory cat = CategoryOf(DefOf(prefab));
@@ -209,7 +209,7 @@ namespace LegendaryLoot.Vendors
 				else missing++;
 			}
 			AddVendor(root.transform, key, def, scene);
-			Plugin.Log.LogInfo($"Stall {def.Name}: built from {count} pieces" + (missing > 0 ? $" ({missing} not found)" : "") + ".");
+			Plugin.Debug($"Stall {def.Name}: built from {count} pieces" + (missing > 0 ? $" ({missing} not found)" : "") + ".");
 			return root;
 		}
 

@@ -113,7 +113,7 @@ namespace LegendaryLoot.Classes
 				look.y = 0f;
 				UnityEngine.Object.Instantiate(kv.Value, best, look.sqrMagnitude > 0.01f ? Quaternion.LookRotation(look) : Quaternion.identity);
 				ZoneSystem.instance.SetGlobalKey(ClassKey(kv.Key));
-				Plugin.Log.LogInfo($"Placed the {kv.Key} trainer beside the other class trainers.");
+				Plugin.Debug($"Placed the {kv.Key} trainer beside the other class trainers.");
 				if (Player.m_localPlayer != null && Player.m_localPlayer.m_customData != null) Player.m_localPlayer.m_customData.Remove(PingKey);   // ping the row again
 				return true;
 			}
@@ -175,7 +175,7 @@ namespace LegendaryLoot.Classes
 				Quaternion rot = look.sqrMagnitude > 0.01f ? Quaternion.LookRotation(look) : Quaternion.identity;
 				UnityEngine.Object.Instantiate(Trainers.Prefabs[ids[k]], at, rot);
 			}
-			Plugin.Log.LogInfo($"Placed {ids.Count} class trainers by the spawn stones.");
+			Plugin.Debug($"Placed {ids.Count} class trainers by the spawn stones.");
 		}
 
 		private static Vector3 Spot(float angle, int index, int count)

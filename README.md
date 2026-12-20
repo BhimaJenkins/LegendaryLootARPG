@@ -179,7 +179,7 @@ All of it is under `7 - Inventory` in the config, with a switch to turn the whol
     it. With a chest open, what you take goes into the chest. Drop materials on it to store them, or use Store all (RS).
     Pickups can be turned off from there (View).
   - It's an item: put it in a chest, drop it, hand it to a friend, or lose it in your grave; the materials go with it.
-    It weighs half of what's inside (Bag of Holding weight), with no limit on how much it holds (Bag of Holding capacity).
+    What's inside weighs nothing (take it out and it weighs as usual), with no limit on how much it holds (Bag of Holding capacity).
 - **Stack size multiplier:** up to 5x as many of an item in one stack (vanilla by default).
 - **Item weight:** down to a tenth of every item's weight (vanilla by default).
 

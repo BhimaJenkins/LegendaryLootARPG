@@ -70,7 +70,6 @@ namespace LegendaryLoot
 		public static ConfigEntry<bool> BagOfHolding;
 		public static ConfigEntry<bool> PetsPassThrough;
 		public static ConfigEntry<int> BagCapacity;
-		public static ConfigEntry<float> BagWeight;
 
 		// Visuals
 		public static ConfigEntry<bool> ShowLightShafts;
@@ -231,9 +230,6 @@ namespace LegendaryLoot
 				"Off = Haldor stops selling it and pickups go to your inventory (bags you already have still work).");
 			BagCapacity = config("7 - Inventory", "Bag of Holding capacity", 0,
 				new ConfigDescription("How many materials one bag holds in total. 0 = no limit.", new AcceptableValueRange<int>(0, 100000)));
-			BagWeight = config("7 - Inventory", "Bag of Holding weight", 0.5f,
-				new ConfigDescription("How much of its contents' weight the bag counts toward carry weight. 1 = full weight, 0 = weightless.",
-				                      new AcceptableValueRange<float>(0f, 1f)));
 			InventoryEnabled.SettingChanged += (_, __) => Bags.InventoryTweaks.ApplyItems();
 			StackMultiplier.SettingChanged += (_, __) => Bags.InventoryTweaks.ApplyItems();
 			ItemWeight.SettingChanged += (_, __) => Bags.InventoryTweaks.ApplyItems();

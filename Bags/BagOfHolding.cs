@@ -482,21 +482,7 @@ namespace LegendaryLoot.Bags
 
 		// ---------------- weight and tooltip ----------------
 
-		[HarmonyPatch(typeof(ItemDrop.ItemData), nameof(ItemDrop.ItemData.GetWeight))]
-		private static class Patch_Weight
-		{
-			private static void Postfix(ItemDrop.ItemData __instance, ref float __result)
-			{
-				if (!Is(__instance)) return;
-				float w = 0f;
-				foreach (KeyValuePair<string, int> kv in Read(__instance))
-				{
-					ItemDrop d = PrefabOf(kv.Key);
-					if (d != null) w += d.m_itemData.m_shared.m_weight * kv.Value;
-				}
-				__result += w * (Plugin.BagWeight != null ? Plugin.BagWeight.Value : 1f);
-			}
-		}
+		// What's inside weighs nothing: only the bag itself counts toward carry weight. Taken out, items weigh as usual.
 
 		public const string HowItWorks =
 			"Crafting materials you pick up go straight into it, and workbenches, forges and building draw from it. " +

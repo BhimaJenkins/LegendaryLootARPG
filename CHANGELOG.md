@@ -3,6 +3,17 @@
 (Numbering restarted at 0.0.1 after 0.9.9. The history before the restart is in OLD_CHANGELOG.md on GitHub:
 https://github.com/BhimaJenkins/LegendaryLootARPG/blob/main/OLD_CHANGELOG.md)
 
+## 0.0.94
+- **Bag of Holding:** what's inside now weighs nothing. Only the bag itself counts toward your carry weight; take
+  something out and it weighs as usual. (The Bag of Holding weight setting is gone.)
+- **Megingjord from Haldor rolls magic,** like one that drops: its tier odds follow your boss progress (the biome
+  you're working through), with a 5% chance at a trinket Unique from the ones your progress has unlocked.
+- **Keep-equipment deaths:** on worlds where you keep your equipment when you die, the food and ammo in the equipment
+  panel stay with you too, instead of going to your grave.
+- **Hunted** now announces "An evil approaches!", so it isn't mistaken for vanilla's wolf raid ("You are being hunted").
+- **lla-raids:** a testing command that shows vanilla's raid clock and odds, your base value, and which raids you
+  qualify for. Each vanilla raid check is also written to the log.
+
 ## 0.0.93
 - **The Mage is playable: the Elementalist side.** (Seidr, blood magic and summons, comes in a later build.) Find the
   Mage trainer by the spawn stones (the map pings it). Spending Eitr builds **Ether**, spent on **Tempest**: for 8 s

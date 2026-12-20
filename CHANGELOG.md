@@ -3,6 +3,12 @@
 (Numbering restarted at 0.0.1 after 0.9.9. The history before the restart is in OLD_CHANGELOG.md on GitHub:
 https://github.com/BhimaJenkins/LegendaryLootARPG/blob/main/OLD_CHANGELOG.md)
 
+## 0.0.95
+- **Quieter log:** with Debug logging off (the default), Legendary Loot only writes its "loaded" line, real problems,
+  and what testing commands print. Routine lines (raid checks, sounds and files loaded, trainers placed, stalls built)
+  need Debug logging on.
+- **lla-inspiration:** a testing command for Magic Supremacy's Inspiration (its state, and `trace` to log heavy attacks).
+
 ## 0.0.94
 - **Bag of Holding:** what's inside now weighs nothing. Only the bag itself counts toward your carry weight; take
   something out and it weighs as usual. (The Bag of Holding weight setting is gone.)

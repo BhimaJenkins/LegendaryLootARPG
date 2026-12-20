@@ -17,11 +17,54 @@ namespace LegendaryLoot
 		{
 			private static void Postfix()
 			{
-				new Terminal.ConsoleCommand("lla-inspiration", "- Legendary Loot test: Magic Supremacy's Inspiration state for your weapon", args =>
+				new Terminal.ConsoleCommand("lla-inspiration", "[trace] - Legendary Loot test: Magic Supremacy's Inspiration state for your weapon", args =>
 				{
+					if (args.Length > 1 && args[1].Equals("trace", StringComparison.OrdinalIgnoreCase))
+					{
+						_trace = !_trace;
+						args.Context.AddString("Heavy attack tracing " + (_trace ? "on: every heavy attack goes to the log." : "off."));
+						return;
+					}
 					foreach (string line in Report()) args.Context.AddString(line);
 					foreach (string line in Report()) Plugin.Log.LogInfo("[Inspiration] " + line);
 				});
+			}
+		}
+
+		// ---------- tracing heavy attacks (on while lla-inspiration trace is on) ----------
+		private static bool _trace;
+		private static int _beforePoints;
+
+		private static int Points()
+		{
+			try
+			{
+				Type sys = AccessTools.TypeByName("Magic_Supremacy.InspirationSystem");
+				Player p = Player.m_localPlayer;
+				if (sys == null || p == null) return -1;
+				object ctrl = AccessTools.Method(sys, "GetOrCreateController").Invoke(null, new object[] { p });
+				return ctrl == null ? -1 : (int)AccessTools.Method(ctrl.GetType(), "GetCurrentPoints").Invoke(ctrl, null);
+			}
+			catch { return -1; }
+		}
+
+		[HarmonyPatch(typeof(Humanoid), nameof(Humanoid.StartAttack))]
+		private static class Patch_Trace
+		{
+			[HarmonyPriority(Priority.First)]
+			private static void Prefix(Humanoid __instance, bool secondaryAttack)
+			{
+				if (!_trace || !secondaryAttack || __instance != Player.m_localPlayer) return;
+				_beforePoints = Points();
+				Plugin.Log.LogInfo($"[Inspiration] heavy attack asked for: inAttack={__instance.InAttack()}, points={_beforePoints}, " +
+				                   $"weapon={__instance.GetCurrentWeapon()?.m_dropPrefab?.name}\n{Environment.StackTrace}");
+			}
+
+			[HarmonyPriority(Priority.Last)]
+			private static void Postfix(Humanoid __instance, bool secondaryAttack, bool __result, bool __runOriginal)
+			{
+				if (!_trace || !secondaryAttack || __instance != Player.m_localPlayer) return;
+				Plugin.Log.LogInfo($"[Inspiration] heavy attack result: started={__result}, original ran={__runOriginal}, points {_beforePoints} -> {Points()}");
 			}
 		}
 

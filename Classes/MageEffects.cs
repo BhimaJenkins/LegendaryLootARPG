@@ -235,7 +235,7 @@ namespace LegendaryLoot.Classes
 		{
 			GameObject prefab = ZNetScene.instance != null ? ZNetScene.instance.GetPrefab(name) : null;
 			if (prefab == null) { Plugin.Debug($"[Vfx] {name} not found"); return; }
-			UnityEngine.Object.Instantiate(prefab, at, Quaternion.identity);
+			ReverseVfx.SpawnLocal(prefab, at);
 		}
 
 		/// <summary>Spell Echo went off: the spell you're casting fires once more, free (now if it's already done).</summary>

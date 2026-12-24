@@ -8,13 +8,39 @@ namespace LegendaryLoot
 	/// <summary>
 	/// Black-screen diagnostics. Leaving a dungeon (or any teleport) shows a black loading screen until every object
 	/// around the destination exists in the game. If one never appears, the screen stays black. While a teleport runs
-	/// longer than a few seconds, this writes to the log what the game is still waiting for: the zone, the floor, and the
-	/// objects that have network data but no object in the game, by prefab name. Always on (it only writes when stuck).
+	/// longer than a few seconds, this writes to the log (with Debug logging on) what the game is still waiting for: the
+	/// zone, the floor, and the objects that have a world record but no object in the game, by prefab name.
+	/// Always, debug or not: stray world records of our own effects (LegendaryLoot.Classes.ReverseVfx.Spawned) are removed, once when the world
+	/// loads and whenever a teleport is stuck on them, so older saves with such strays load again.
 	/// </summary>
 	public static class TeleportWatch
 	{
 		private const float After = 6f, Every = 3f;
 		private static float _since = -1f, _next;
+		private static bool _swept;
+
+		[HarmonyPatch(typeof(Game), nameof(Game.Start))]
+		private static class Patch_NewWorld { private static void Postfix() => _swept = false; }
+
+		/// <summary>Removes every world record of one of our effects that has no object in the game. Returns how many.</summary>
+		private static int Sweep()
+		{
+			ZDOMan man = ZDOMan.instance;
+			ZNetScene scene = ZNetScene.instance;
+			if (man == null || scene == null) return 0;
+			var ours = new HashSet<int>();
+			foreach (string n in LegendaryLoot.Classes.ReverseVfx.Spawned) ours.Add(n.GetStableHashCode());
+			var stray = new List<ZDO>();
+			foreach (ZDO zdo in man.m_objectsByID.Values)
+				if (ours.Contains(zdo.GetPrefab()) && !scene.FindInstance(zdo)) stray.Add(zdo);
+			foreach (ZDO zdo in stray)
+			{
+				if (!zdo.IsOwner()) zdo.SetOwner(ZDOMan.GetSessionID());
+				man.DestroyZDO(zdo);
+			}
+			if (stray.Count > 0) Plugin.Log.LogInfo($"[Teleport] Removed {stray.Count} stray effect record(s) left in the world.");
+			return stray.Count;
+		}
 
 		[HarmonyPatch(typeof(Player), nameof(Player.UpdateTeleport))]
 		private static class Patch
@@ -22,11 +48,12 @@ namespace LegendaryLoot
 			private static void Postfix(Player __instance)
 			{
 				if (__instance != Player.m_localPlayer) return;
+				if (!_swept) { _swept = true; Sweep(); }
 				if (!__instance.m_teleporting) { _since = -1f; return; }
 				if (_since < 0f) { _since = Time.time; _next = Time.time + After; return; }
 				if (Time.time < _next) return;
 				_next = Time.time + Every;
-				try { Report(__instance); }
+				try { Sweep(); if (Plugin.DebugLogging != null && Plugin.DebugLogging.Value) Report(__instance); }
 				catch (Exception e) { Plugin.Log.LogWarning($"[Teleport] {e.Message}"); }
 			}
 		}

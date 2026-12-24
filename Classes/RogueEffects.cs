@@ -211,7 +211,7 @@ namespace LegendaryLoot.Classes
 		private static void Spawn(string name, Player p)
 		{
 			GameObject prefab = ZNetScene.instance != null ? ZNetScene.instance.GetPrefab(name) : null;
-			if (prefab != null) UnityEngine.Object.Instantiate(prefab, p.GetCenterPoint(), Quaternion.identity);
+			ReverseVfx.SpawnLocal(prefab, p.GetCenterPoint());
 		}
 
 		// ---------- every frame ----------

@@ -28,6 +28,7 @@ namespace LegendaryLoot.Classes
 		{
 			GameObject prefab = ZNetScene.instance != null ? ZNetScene.instance.GetPrefab(prefabName) : null;
 			if (prefab == null) { Plugin.Debug($"[Vfx] {prefabName} not found"); return null; }
+			Spawned.Add(prefab.name);
 
 			bool was = prefab.activeSelf;
 			prefab.SetActive(false);
@@ -88,7 +89,7 @@ namespace LegendaryLoot.Classes
 				}
 				go.transform.localScale *= scale;
 			}
-			go.SetActive(true);
+			ActivateLocal(go);
 			r.Step();
 			return r;
 		}
@@ -101,6 +102,7 @@ namespace LegendaryLoot.Classes
 		{
 			GameObject prefab = ZNetScene.instance != null ? ZNetScene.instance.GetPrefab(prefabName) : null;
 			if (prefab == null || follow == null) { Plugin.Debug($"[Vfx] {prefabName} not found"); return null; }
+			Spawned.Add(prefab.name);
 			bool was = prefab.activeSelf;
 			prefab.SetActive(false);
 			GameObject go;
@@ -118,8 +120,42 @@ namespace LegendaryLoot.Classes
 			}
 			if (!Mathf.Approximately(scale, 1f)) go.transform.localScale *= scale;
 			if (tint != null) Recolor(go, true, 1f, tint);
-			go.SetActive(true);
+			ActivateLocal(go);
 			Destroy(go, maxSeconds);
+			return go;
+		}
+
+		/// <summary>Prefab names of game effects we've shown. A stray world record of one of these is ours and safe to remove.</summary>
+		public static readonly HashSet<string> Spawned = new HashSet<string> { "vfx_ColdBall_Hit" };
+
+		/// <summary>
+		/// Switches on an effect copy as a local-only object. Some game effects are networked (they carry a ZNetView), and
+		/// switching one on normally gives it a saved world record. Removing the copy with a timer leaves that record behind,
+		/// and the loading screen then waits for it forever (the dungeon black screen). Local-only copies get no record.
+		/// </summary>
+		public static void ActivateLocal(GameObject go)
+		{
+			bool was = ZNetView.m_forceDisableInit;
+			ZNetView.m_forceDisableInit = true;
+			try { go.SetActive(true); }
+			finally { ZNetView.m_forceDisableInit = was; }
+		}
+
+		/// <summary>A game effect played once at a spot as a local-only copy, removed after <paramref name="seconds"/>.</summary>
+		public static GameObject SpawnLocal(string prefabName, Vector3 pos, float seconds = 10f) =>
+			SpawnLocal(ZNetScene.instance != null ? ZNetScene.instance.GetPrefab(prefabName) : null, pos, seconds);
+
+		public static GameObject SpawnLocal(GameObject prefab, Vector3 pos, float seconds = 10f)
+		{
+			if (prefab == null) return null;
+			Spawned.Add(prefab.name);
+			bool was = prefab.activeSelf;
+			prefab.SetActive(false);
+			GameObject go;
+			try { go = Object.Instantiate(prefab, pos, Quaternion.identity); }
+			finally { prefab.SetActive(was); }
+			ActivateLocal(go);
+			Destroy(go, seconds);
 			return go;
 		}
 

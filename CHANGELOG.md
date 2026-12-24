@@ -10,6 +10,10 @@ https://github.com/BhimaJenkins/LegendaryLootARPG/blob/main/OLD_CHANGELOG.md)
   crit from behind gives 3), and one for a perfect dodge. They're kept until spent.
 - **Shadow Dance** (Assassin ability, from 1 combo point): invisible for 2 s plus 1 s per point (up to 7 s), and every
   hit counts as a sneak attack. Enemies hunting you lose track of you.
+- **Fixed the black screen when leaving a dungeon.** The Mage's Overload-ready effect left a stray record in the world
+  each time it played, and the loading screen waited for it forever. Effects no longer leave records, and strays already
+  in a world are cleaned up when it loads.
+- With Debug logging on, a loading screen that runs long now writes to the log what it's still waiting for.
 - Fixed a harmless warning ("Collection was modified") when a world event near a base was cancelled.
 - Assassin talents: Light Feet, Keen Edge, Silent Step, Ambush, Bleed Out, Precision, Shadowstep, Twin Fangs,
   Opportunist, Death Mark, Cutpurse, Assassinate, and **Vanish**: below 40% health, enemies can't see you for 6 s and you

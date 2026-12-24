@@ -165,6 +165,31 @@ namespace LegendaryLoot.Effects
 		}
 	}
 
+	/// <summary>
+	/// Armor +X stacks with diminishing returns: your best Armor +X piece counts in full, every other one at half.
+	/// Each item still shows its full bonus; the cut is made on your total body armor.
+	/// </summary>
+	[HarmonyPatch(typeof(Player), nameof(Player.GetBodyArmor))]
+	public static class Patch_ArmorDiminishing
+	{
+		public const float ExtraArmorShare = 0.5f;   // every Armor +X after the best one counts this much
+
+		private static void Postfix(Player __instance, ref float __result)
+		{
+			Inventory inv = __instance.GetInventory();
+			if (inv == null) return;
+			float best = 0f, all = 0f;
+			foreach (ItemDrop.ItemData item in inv.GetEquippedItems())
+			{
+				float bonus = item.GetAffix("ModifyArmor");
+				if (bonus <= 0f) continue;
+				all += bonus;
+				if (bonus > best) best = bonus;
+			}
+			if (all > best) __result -= (all - best) * (1f - ExtraArmorShare);
+		}
+	}
+
 	[HarmonyPatch(typeof(ItemDrop.ItemData), nameof(ItemDrop.ItemData.GetBaseBlockPower), typeof(int))]
 	public static class Patch_GetBaseBlockPower
 	{

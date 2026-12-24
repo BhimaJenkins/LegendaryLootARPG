@@ -8,6 +8,9 @@ https://github.com/BhimaJenkins/LegendaryLootARPG/blob/main/OLD_CHANGELOG.md)
   and what testing commands print. Routine lines (raid checks, sounds and files loaded, trainers placed, stalls built)
   need Debug logging on.
 - **Mage shields toned down:** Eitr Shield is now worth 100% of your maximum Eitr (was 125%), and Static Shield 125% (was 200%).
+- **Feasts stack to 5** (they didn't stack at all), more with the stack size setting.
+- **Armor +X has diminishing returns:** your best Armor +X piece counts in full, and every other one at half. Each
+  item still shows its full bonus.
 - **lla-inspiration:** a testing command for Magic Supremacy's Inspiration (its state, and `trace` to log heavy attacks).
 
 ## 0.0.94

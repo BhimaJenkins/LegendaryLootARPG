@@ -121,6 +121,12 @@ namespace LegendaryLoot.Bags
 		[HarmonyPatch(typeof(ObjectDB), nameof(ObjectDB.CopyOtherDB))]
 		private static class Patch_DbCopy { private static void Postfix() => ApplyItems(); }
 
+		public const int FeastStack = 5;
+
+		/// <summary>A feast (FeastMeadows, FeastPlains, ...), not the Serving Tray (Feaster).</summary>
+		private static bool IsFeast(GameObject prefab) =>
+			prefab.name.StartsWith("Feast", System.StringComparison.Ordinal) && prefab.name != "Feaster";
+
 		/// <summary>Sets every item's stack size and weight from its vanilla values and the settings.</summary>
 		public static void ApplyItems()
 		{
@@ -138,7 +144,9 @@ namespace LegendaryLoot.Bags
 					o = new Original { Stack = shared.m_maxStackSize, Weight = shared.m_weight };
 					Originals[shared] = o;
 				}
-				shared.m_maxStackSize = o.Stack > 1 ? Mathf.Max(1, Mathf.RoundToInt(o.Stack * stackMult)) : o.Stack;
+				int stack = o.Stack;
+				if (stack == 1 && IsFeast(prefab)) stack = FeastStack;   // vanilla feasts don't stack at all
+				shared.m_maxStackSize = stack > 1 ? Mathf.Max(1, Mathf.RoundToInt(stack * stackMult)) : stack;
 				shared.m_weight = o.Weight * weightMult;
 			}
 			Player.m_localPlayer?.GetInventory()?.UpdateTotalWeight();

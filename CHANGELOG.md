@@ -4,24 +4,15 @@
 https://github.com/BhimaJenkins/LegendaryLootARPG/blob/main/OLD_CHANGELOG.md)
 
 ## 0.0.96
-- **The Rogue is playable: the Assassin side.** (The Swashbuckler comes in a later build.) Find the Rogue trainer by the
-  spawn stones.
-- **Combo points:** the Rogue builds up to 5, one each for a crit, a sneak attack and a hit from behind (a sneak-attack
-  crit from behind gives 3), and one for a perfect dodge. They're kept until spent.
-- **Shadow Dance** (Assassin ability, from 1 combo point): invisible for 2 s plus 1 s per point (up to 7 s), and every
-  hit counts as a sneak attack. Enemies hunting you lose track of you.
 - **Fixed the black screen when leaving a dungeon.** The Mage's Overload-ready effect left a stray record in the world
   each time it played, and the loading screen waited for it forever. Effects no longer leave records, and strays already
   in a world are cleaned up when it loads.
-- **Class effects in multiplayer:** the ones that matter in a fight (Shatter, Shadow Dance, Battle Cry, Last Stand,
-  Rally, Hawkeye, Tempest, summons vanishing) now show correctly for everyone nearby, with the right color, size, and
-  following the player. Personal cues (Overload ready, Counterblow, Deadeye, the Frenzy swirl, Volley flashes) show only
-  on your own screen, so group fights stay readable.
+- **Class effects in multiplayer:** the ones that matter in a fight (Shatter, Battle Cry, Last Stand, Rally, Hawkeye,
+  Tempest, summons vanishing) now show correctly for everyone nearby, with the right color, size, and following the
+  player. Personal cues (Overload ready, Counterblow, Deadeye, the Frenzy swirl, Volley flashes) show only on your own
+  screen, so group fights stay readable.
 - With Debug logging on, a loading screen that runs long now writes to the log what it's still waiting for.
 - Fixed a harmless warning ("Collection was modified") when a world event near a base was cancelled.
-- Assassin talents: Light Feet, Keen Edge, Silent Step, Ambush, Bleed Out, Precision, Shadowstep, Twin Fangs,
-  Opportunist, Death Mark, Cutpurse, Assassinate, and **Vanish**: below 40% health, enemies can't see you for 6 s and you
-  heal 20% of your max health over 6 s (90 s cooldown).
 
 ## 0.0.95
 - **Quieter log:** with Debug logging off (the default), Legendary Loot only writes its "loaded" line, real problems,

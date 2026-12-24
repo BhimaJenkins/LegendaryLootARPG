@@ -311,15 +311,15 @@ namespace LegendaryLoot.Classes
 					Buffs.Add("drawSpeed", 50f, HawkeyeSeconds, 1);
 					Buffs.Add("spearSpeed", 25f, HawkeyeSeconds, 1);
 					p.Message(MessageHud.MessageType.Center, "Hawkeye!");
-					Spawn("vfx_archerytarget_bullseye", p);
-					Spawn("sfx_charred_archer_bow_release", p); // the game's own sound prefab
+					LegendaryLoot.Powers.Fx.BroadcastOn("vfx_archerytarget_bullseye", p, null, 6f, 1f, chest: true);
+					LegendaryLoot.Powers.Fx.Broadcast("sfx_charred_archer_bow_release", p.GetCenterPoint(), 1f); // the game's own sound prefab
 					ShowIcon(p, "Hawkeye", "+50% draw and reload speed, +25% spear attack speed, and your shots pierce.", HawkeyeSeconds);
 					break;
 				case "Tempest":
 					Buffs.Add("tempest", 1f, TempestSeconds, 1);
 					Buffs.Add("castSpeed", TempestCastSpeed, TempestSeconds, 1);
 					p.Message(MessageHud.MessageType.Center, "Tempest!");
-					Spawn("fx_redlightning_burst", p);
+					LegendaryLoot.Powers.Fx.BroadcastOn("fx_redlightning_burst", p, null, 6f, 1f, chest: true);
 					if (_tempestIcon == null) _tempestIcon = LegendaryLoot.Weathering.LoadOverride(TempestIcon, 0, quiet: true);
 					ShowIcon(p, "Tempest", $"Spells cost no Eitr and cast {TempestCastSpeed:0}% faster.", TempestSeconds, _tempestIcon);
 					break;
@@ -354,8 +354,7 @@ namespace LegendaryLoot.Classes
 		{
 			GameObject prefab = ZNetScene.instance != null ? ZNetScene.instance.GetPrefab(name) : null;
 			if (prefab == null) return;
-			GameObject go = UnityEngine.Object.Instantiate(prefab, p.GetCenterPoint(), Quaternion.identity);
-			go.transform.SetParent(p.transform, true);
+			ReverseVfx.SpawnLocal(prefab, p.GetCenterPoint(), 1f, null, p.transform);
 		}
 
 		// ---------- the right trigger: read the way Keen Combat reads it, if it's installed ----------

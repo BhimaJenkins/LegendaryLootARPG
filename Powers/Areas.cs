@@ -371,12 +371,68 @@ namespace LegendaryLoot.Powers
 			ZRoutedRpc.instance.InvokeRoutedRPC(ZRoutedRpc.Everybody, Rpc, kind, point, scale);
 		}
 
+		private const string RpcOn = "LLA_FxOn";
+		private const float ShareRange = 80f;   // players farther away than this don't play it
+
+		/// <summary>
+		/// Plays a game effect following a character on the game of every player nearby, each as a local-only copy (with
+		/// the same tint, size and length). For effects that matter to a fight; personal cues use ReverseVfx directly.
+		/// </summary>
+		public static void BroadcastOn(string prefab, Character c, Color? tint = null, float seconds = 12f, float scale = 1f, bool chest = false)
+		{
+			if (string.IsNullOrEmpty(prefab) || c == null) return;
+			ZDOID id = c.m_nview != null && c.m_nview.IsValid() ? c.m_nview.GetZDO().m_uid : ZDOID.None;
+			if (ZRoutedRpc.instance == null || id == ZDOID.None) { PlayOn(prefab, c, tint, seconds, scale, chest); return; }
+			var pkg = new ZPackage();
+			pkg.Write(prefab);
+			pkg.Write(id);
+			pkg.Write(tint.HasValue);
+			Color col = tint ?? Color.white;
+			pkg.Write(new Vector3(col.r, col.g, col.b));
+			pkg.Write(seconds);
+			pkg.Write(scale);
+			pkg.Write(chest);
+			ZRoutedRpc.instance.InvokeRoutedRPC(ZRoutedRpc.Everybody, RpcOn, pkg);
+		}
+
+		private static void OnRpcOn(long sender, ZPackage pkg)
+		{
+			try
+			{
+				string prefab = pkg.ReadString();
+				ZDOID id = pkg.ReadZDOID();
+				bool hasTint = pkg.ReadBool();
+				Vector3 rgb = pkg.ReadVector3();
+				float seconds = pkg.ReadSingle(), scale = pkg.ReadSingle();
+				bool chest = pkg.ReadBool();
+				GameObject go = ZNetScene.instance != null ? ZNetScene.instance.FindInstance(id) : null;
+				Character c = go != null ? go.GetComponent<Character>() : null;
+				if (c == null || !Near(c.transform.position)) return;
+				PlayOn(prefab, c, hasTint ? new Color(rgb.x, rgb.y, rgb.z) : (Color?)null, seconds, scale, chest);
+			}
+			catch (System.Exception e) { Plugin.Debug($"[Fx] shared effect: {e.Message}"); }
+		}
+
+		private static void PlayOn(string prefab, Character c, Color? tint, float seconds, float scale, bool chest)
+		{
+			GameObject fx = LegendaryLoot.Classes.ReverseVfx.PlayAttached(prefab, c.transform, tint, seconds, scale);
+			if (fx != null && chest) fx.transform.position = c.GetCenterPoint();
+		}
+
+		private static bool Near(Vector3 point)
+		{
+			Vector3 me = Player.m_localPlayer != null ? Player.m_localPlayer.transform.position
+				: GameCamera.instance != null ? GameCamera.instance.transform.position : point;
+			return (me - point).sqrMagnitude <= ShareRange * ShareRange;
+		}
+
 		[HarmonyPatch(typeof(Game), nameof(Game.Start))]
 		private static class Patch_Register
 		{
 			private static void Postfix()
 			{
-				ZRoutedRpc.instance.Register<string, Vector3, float>(Rpc, (sender, kind, point, scale) => Play(kind, point, scale));
+				ZRoutedRpc.instance.Register<string, Vector3, float>(Rpc, (sender, kind, point, scale) => { if (Near(point)) Play(kind, point, scale); });
+				ZRoutedRpc.instance.Register<ZPackage>(RpcOn, OnRpcOn);
 			}
 		}
 
@@ -386,19 +442,19 @@ namespace LegendaryLoot.Powers
 			if (kind != null && (kind.StartsWith("vfx_") || kind.StartsWith("fx_") || kind.StartsWith("sfx_")))
 			{
 				GameObject prefab = ZNetScene.instance != null ? ZNetScene.instance.GetPrefab(kind) : null;
-				if (prefab != null)
-				{
-					GameObject go = Object.Instantiate(prefab, point, Quaternion.identity);
-					if (!Mathf.Approximately(scale, 1f)) go.transform.localScale *= scale;
-					return;
-				}
+				if (prefab != null) { LegendaryLoot.Classes.ReverseVfx.SpawnLocal(prefab, point, scale); return; }
 				if (kind.StartsWith("sfx_")) { Plugin.Debug($"Sound '{kind}' not found."); return; } // no fire for a missing sound
 				Plugin.Debug($"Effect '{kind}' not found; using the fallback.");
 			}
 			EffectList list = Get(kind);
-			if (list == null) return;
-			try { list.Create(point, Quaternion.identity, null, scale); }
-			catch (System.Exception ex) { Plugin.Debug($"Effect '{kind}' failed: {ex.Message}"); }
+			if (list?.m_effectPrefabs == null) return;
+			// Each of the list's effects as a local-only copy (the list's own Create would give networked ones a world record).
+			foreach (EffectList.EffectData e in list.m_effectPrefabs)
+			{
+				if (e == null || !e.m_enabled || e.m_prefab == null) continue;
+				try { LegendaryLoot.Classes.ReverseVfx.SpawnLocal(e.m_prefab, point, e.m_scale ? scale : 1f); }
+				catch (System.Exception ex) { Plugin.Debug($"Effect '{kind}' failed: {ex.Message}"); }
+			}
 		}
 
 		/// <summary>An effect's visuals only: its sound prefabs (sfx_...) are left out.</summary>
@@ -420,8 +476,12 @@ namespace LegendaryLoot.Powers
 				finally { e.m_prefab.SetActive(was); }
 				foreach (ZSFX z in go.GetComponentsInChildren<ZSFX>(true)) Object.DestroyImmediate(z);
 				foreach (AudioSource a in go.GetComponentsInChildren<AudioSource>(true)) Object.DestroyImmediate(a);
-				go.SetActive(true);
 				if (e.m_scale && !Mathf.Approximately(scale, 1f)) go.transform.localScale *= scale;
+				float secs = 10f;
+				foreach (TimedDestruction t in go.GetComponentsInChildren<TimedDestruction>(true)) secs = Mathf.Max(secs, t.m_timeout + 1f);
+				LegendaryLoot.Classes.ReverseVfx.Spawned.Add(e.m_prefab.name);
+				LegendaryLoot.Classes.ReverseVfx.ActivateLocal(go);
+				Object.Destroy(go, secs);
 			}
 		}
 

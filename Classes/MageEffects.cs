@@ -230,13 +230,6 @@ namespace LegendaryLoot.Classes
 			}
 		}
 
-		/// <summary>A game effect played once at a spot (with its own sound, if it has one).</summary>
-		private static void SpawnAt(string name, Vector3 at)
-		{
-			GameObject prefab = ZNetScene.instance != null ? ZNetScene.instance.GetPrefab(name) : null;
-			if (prefab == null) { Plugin.Debug($"[Vfx] {name} not found"); return; }
-			ReverseVfx.SpawnLocal(prefab, at);
-		}
 
 		/// <summary>Spell Echo went off: the spell you're casting fires once more, free (now if it's already done).</summary>
 		private static void EchoNow()
@@ -300,7 +293,7 @@ namespace LegendaryLoot.Classes
 						Proc("Attunement shatter", "fire or frost hits", __instance.GetCenterPoint(), null, false);
 						ProcText.Show("Shatter", Me.transform);
 						AttuneMark.Shatter(__instance, isFire);
-						SpawnAt(ShatterFx, __instance.GetCenterPoint());
+						LegendaryLoot.Powers.Fx.Broadcast(ShatterFx, __instance.GetCenterPoint(), 1f);   // everyone nearby sees it
 					}
 					else
 					{

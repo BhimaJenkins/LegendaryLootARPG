@@ -213,8 +213,7 @@ namespace LegendaryLoot.Classes
 		{
 			GameObject prefab = ZNetScene.instance != null ? ZNetScene.instance.GetPrefab(name) : null;
 			if (prefab == null) { Plugin.Debug($"[Talents] effect {name} not found"); return; }
-			GameObject go = UnityEngine.Object.Instantiate(prefab, pos, rot);
-			if (follow != null) go.transform.SetParent(follow, true);
+			ReverseVfx.SpawnLocal(prefab, pos, 1f, rot, follow);   // only your screen: these are frequent
 		}
 
 		/// <summary>Called as the local player fires (Projectiles.Patch_Fire), after the gear powers have had their say.</summary>

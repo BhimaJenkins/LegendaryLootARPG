@@ -13,6 +13,10 @@ https://github.com/BhimaJenkins/LegendaryLootARPG/blob/main/OLD_CHANGELOG.md)
 - **Fixed the black screen when leaving a dungeon.** The Mage's Overload-ready effect left a stray record in the world
   each time it played, and the loading screen waited for it forever. Effects no longer leave records, and strays already
   in a world are cleaned up when it loads.
+- **Class effects in multiplayer:** the ones that matter in a fight (Shatter, Shadow Dance, Battle Cry, Last Stand,
+  Rally, Hawkeye, Tempest, summons vanishing) now show correctly for everyone nearby, with the right color, size, and
+  following the player. Personal cues (Overload ready, Counterblow, Deadeye, the Frenzy swirl, Volley flashes) show only
+  on your own screen, so group fights stay readable.
 - With Debug logging on, a loading screen that runs long now writes to the log what it's still waiting for.
 - Fixed a harmless warning ("Collection was modified") when a world event near a base was cancelled.
 - Assassin talents: Light Feet, Keen Edge, Silent Step, Ambush, Bleed Out, Precision, Shadowstep, Twin Fangs,

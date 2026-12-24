@@ -151,7 +151,7 @@ namespace LegendaryLoot.Classes
 				{
 					TalentTimers.Use("W-AM3", BattleCryCooldown, BattleCrySeconds);
 					Buffs.Add("battlecry", cry, BattleCrySeconds, 1);
-					ReverseVfx.PlayAttached(BattleCryFx, p.transform, null, BattleCrySeconds); // on you while it lasts
+					Fx.BroadcastOn(BattleCryFx, p, null, BattleCrySeconds); // on you while it lasts
 					p.Message(MessageHud.MessageType.Center, "Battle Cry!");
 					Fx.Broadcast(BattleCrySound, p.transform.position, 1f); // everyone nearby hears the roar
 					foreach (Character c in Areas.EnemiesNear(p, p.transform.position, BattleCryRange))
@@ -166,7 +166,7 @@ namespace LegendaryLoot.Classes
 					Buffs.Add("rally", rally, RallySeconds, 1);
 					p.Message(MessageHud.MessageType.Center, "Rally! Enemies turn on you.");
 					RavenSound.Broadcast(RallySound, p.transform.position); // everyone nearby hears it
-					Fx.Play("fx_perfectdodge", p.transform.position, 1.5f);
+					Fx.Broadcast("fx_perfectdodge", p.transform.position, 1.5f);
 					Taunt(p, RallyRange);
 				}
 			}
@@ -492,7 +492,7 @@ namespace LegendaryLoot.Classes
 				TalentTimers.Use("W-BM4", LastStandCooldown, LastStandSeconds);
 				Buffs.Add("laststand", 1f, LastStandSeconds, 1);
 				p.Message(MessageHud.MessageType.Center, "Last Stand! Blocking is free and heals you.");
-				ReverseVfx.PlayAttached(LastStandFx, p.transform, LastStandColor, LastStandSeconds);
+				Fx.BroadcastOn(LastStandFx, p, LastStandColor, LastStandSeconds);
 				Fx.Broadcast(LastStandSound, p.transform.position, 1f); // everyone nearby hears it
 			}
 		}

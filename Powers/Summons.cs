@@ -191,8 +191,7 @@ namespace LegendaryLoot.Powers
 		public static void Despawn(Character c)
 		{
 			if (c == null) return;
-			GameObject fx = ZNetScene.instance != null ? ZNetScene.instance.GetPrefab("fx_perfectdodge") : null;
-			LegendaryLoot.Classes.ReverseVfx.SpawnLocal(fx, c.transform.position);
+			Fx.Broadcast("fx_perfectdodge", c.transform.position, 1f);
 			if (c.m_nview != null && c.m_nview.IsValid() && c.m_nview.IsOwner() && ZNetScene.instance != null)
 				ZNetScene.instance.Destroy(c.gameObject);
 		}

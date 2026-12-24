@@ -198,7 +198,7 @@ namespace LegendaryLoot.Classes
 			Buffs.Add("shadowdance", 1f, secs, 1);
 			Stealth.Hide(p, secs);
 			p.Message(MessageHud.MessageType.Center, $"Shadow Dance! ({points} combo point{(points == 1 ? "" : "s")})");
-			Spawn("fx_DvergerMage_Mistile_die", p);
+			LegendaryLoot.Powers.Fx.Broadcast("fx_DvergerMage_Mistile_die", p.GetCenterPoint(), 1f);   // everyone nearby sees it
 			ClassAbility.ShowIcon(p, "Shadow Dance", $"Invisible, and every hit counts as a sneak attack ({secs:0} s).", secs, Icon("R-AM1"));
 		}
 
@@ -208,11 +208,6 @@ namespace LegendaryLoot.Classes
 			return node != null ? TalentScreen.IconFor(node) : null;
 		}
 
-		private static void Spawn(string name, Player p)
-		{
-			GameObject prefab = ZNetScene.instance != null ? ZNetScene.instance.GetPrefab(name) : null;
-			ReverseVfx.SpawnLocal(prefab, p.GetCenterPoint());
-		}
 
 		// ---------- every frame ----------
 

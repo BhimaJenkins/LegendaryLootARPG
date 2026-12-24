@@ -141,19 +141,27 @@ namespace LegendaryLoot.Classes
 			finally { ZNetView.m_forceDisableInit = was; }
 		}
 
-		/// <summary>A game effect played once at a spot as a local-only copy, removed after <paramref name="seconds"/>.</summary>
-		public static GameObject SpawnLocal(string prefabName, Vector3 pos, float seconds = 10f) =>
-			SpawnLocal(ZNetScene.instance != null ? ZNetScene.instance.GetPrefab(prefabName) : null, pos, seconds);
+		/// <summary>
+		/// A game effect played once as a local-only copy (only this player's game shows it), at a spot or following
+		/// <paramref name="follow"/>, removed once it has played (its own timer, or 10 s).
+		/// </summary>
+		public static GameObject SpawnLocal(string prefabName, Vector3 pos, float scale = 1f, Quaternion? rot = null, Transform follow = null) =>
+			SpawnLocal(ZNetScene.instance != null ? ZNetScene.instance.GetPrefab(prefabName) : null, pos, scale, rot, follow);
 
-		public static GameObject SpawnLocal(GameObject prefab, Vector3 pos, float seconds = 10f)
+		public static GameObject SpawnLocal(GameObject prefab, Vector3 pos, float scale = 1f, Quaternion? rot = null, Transform follow = null)
 		{
 			if (prefab == null) return null;
 			Spawned.Add(prefab.name);
 			bool was = prefab.activeSelf;
 			prefab.SetActive(false);
 			GameObject go;
-			try { go = Object.Instantiate(prefab, pos, Quaternion.identity); }
+			try { go = Object.Instantiate(prefab, pos, rot ?? Quaternion.identity); }
 			finally { prefab.SetActive(was); }
+			if (follow != null) go.transform.SetParent(follow, true);
+			if (!Mathf.Approximately(scale, 1f)) go.transform.localScale *= scale;
+			// Its own timer needs a world record to work, so it's ours to remove: after the game's timeout, or 10 s.
+			float seconds = 10f;
+			foreach (TimedDestruction t in go.GetComponentsInChildren<TimedDestruction>(true)) seconds = Mathf.Max(seconds, t.m_timeout + 1f);
 			ActivateLocal(go);
 			Destroy(go, seconds);
 			return go;

@@ -10,6 +10,7 @@ https://github.com/BhimaJenkins/LegendaryLootARPG/blob/main/OLD_CHANGELOG.md)
   crit from behind gives 3), and one for a perfect dodge. They're kept until spent.
 - **Shadow Dance** (Assassin ability, from 1 combo point): invisible for 2 s plus 1 s per point (up to 7 s), and every
   hit counts as a sneak attack. Enemies hunting you lose track of you.
+- Fixed a harmless warning ("Collection was modified") when a world event near a base was cancelled.
 - Assassin talents: Light Feet, Keen Edge, Silent Step, Ambush, Bleed Out, Precision, Shadowstep, Twin Fangs,
   Opportunist, Death Mark, Cutpurse, Assassinate, and **Vanish**: below 40% health, enemies can't see you for 6 s and you
   heal 20% of your max health over 6 s (90 s cooldown).

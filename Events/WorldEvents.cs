@@ -294,7 +294,7 @@ namespace LegendaryLoot.Events
 			Shrines.Tick(p, Known.Values);
 			if (p.IsDead()) return;
 			long me = ZRoutedRpc.instance.m_id;
-			foreach (WorldEvent ev in Known.Values)
+			foreach (WorldEvent ev in new List<WorldEvent>(Known.Values))   // a copy: ending an event (on the host, at once) changes Known
 			{
 				if (ev.Type == "Shrine") continue;   // shrines need no runner: touching one ends it (Shrines)
 				if (ev.State == 1)

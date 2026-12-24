@@ -30,7 +30,7 @@ namespace LegendaryLoot.Classes
 	{
 		public const float OverloadCooldown = 10f, OverloadWindow = 2.5f, OverloadPush = 40f;
 		public const float AttuneWindow = 5f, AttuneCooldown = 3f, StaticRange = 8f;
-		public const float ShieldDelay = 30f, ShieldRefill = 20f, StaticShieldDelay = 15f, StaticShieldRefill = 10f, StaticShieldPercent = 200f;
+		public const float ShieldDelay = 30f, ShieldRefill = 20f, StaticShieldDelay = 15f, StaticShieldRefill = 10f, StaticShieldPercent = 125f;
 		private const string ShieldName = "LLA_EitrShield";
 
 		private static Player Me => Player.m_localPlayer;

@@ -136,13 +136,12 @@ classes:
       talk: ["The wind tells you where the deer went.", "Never waste an arrow.", "Your beast knows more than you think."]
   - id: Rogue
     name: Rogue
-    available: false
     description: "Fast and daring: knives, crits, sneak attacks, or a swashbuckling duelist."
     skills: { Knives: 10, Swords: 10, Axes: 10, Sneak: 10 }
     stats: { IncreaseStamina: 15, ModifyMovementSpeed: 5 }
-    resource: { name: Guile, fills: "Crits, sneak attacks and dodges.", empties: "Drains slowly out of combat; the ability spends all of it." }
+    resource: { name: Combo Points, fills: "Up to 5: one each for a crit, a sneak attack and a hit from behind, and one for a perfect dodge.", empties: "Kept until spent; the ability spends all of them, and each point makes it stronger." }
     abilities:
-      - { side: 0, name: "Shadow Dance", text: "Invisible for 6 s; every hit counts as a sneak attack.", built: false }
+      - { side: 0, name: "Shadow Dance", text: "Invisible for 2 s + 1 s per combo point (up to 7 s); every hit counts as a sneak attack.", built: true }
       - { side: 1, name: "Reaver's Cross", text: "A long-range magical X slash (12 m, 300% weapon damage), then +30% run speed and +30% armor for 10 s.", built: false }
     trainer:
       name: "Rogue Trainer"

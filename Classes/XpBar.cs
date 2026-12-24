@@ -98,7 +98,7 @@ namespace LegendaryLoot.Classes
 				_resFill.color = mid;
 				_resFill.fillAmount = ClassAbility.Value / ClassAbility.Max;
 				// Wrath's first break point (50): a notch across the bar.
-				bool notch = ClassAbility.Threshold < ClassAbility.Max;
+				bool notch = ClassAbility.Threshold < ClassAbility.Max && !ClassAbility.IsCombo;
 				if (_resBreak.gameObject.activeSelf != notch) _resBreak.gameObject.SetActive(notch);
 				if (notch) ((RectTransform)_resBreak.transform).anchorMin = ((RectTransform)_resBreak.transform).anchorMax = new Vector2(ClassAbility.Threshold / ClassAbility.Max, 0.5f);
 				_resName.text = res;
@@ -107,7 +107,8 @@ namespace LegendaryLoot.Classes
 				{
 					string key = ZInput.IsGamepadActive() ? "RT" : Plugin.ClassAbilityKey.Value.MainKey.ToString();
 					float pulse = 0.75f + 0.25f * Mathf.Sin(Time.time * 6f);
-					string tier = ClassAbility.Threshold < ClassAbility.Max ? (ClassAbility.Full ? " (full)" : " (half)") : "";
+					string tier = ClassAbility.IsCombo ? $" {ClassAbility.Value:0}/{ClassAbility.Max:0}"
+						: ClassAbility.Threshold < ClassAbility.Max ? (ClassAbility.Full ? " (full)" : " (half)") : "";
 					_resValue.text = $"<alpha=#{Mathf.RoundToInt(pulse * 255f):X2}>{ability}{tier} ready ({key})";
 				}
 				else _resValue.text = $"{ClassAbility.Value:0} / {ClassAbility.Max:0}";

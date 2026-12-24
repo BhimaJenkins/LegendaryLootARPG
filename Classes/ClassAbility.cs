@@ -27,7 +27,12 @@ namespace LegendaryLoot.Classes
 	/// </summary>
 	public static class ClassAbility
 	{
-		public const float Max = 100f;
+		public const float FullBar = 100f;
+		public const int ComboMax = 5;   // Rogue: combo points
+		/// <summary>The resource's top: 100, or 5 combo points for the Rogue.</summary>
+		public static float Max => IsCombo ? ComboMax : FullBar;
+		/// <summary>The Rogue's resource is combo points (whole points, 0 to 5), usable from 1.</summary>
+		public static bool IsCombo => Current() == "Rogue";
 		public const float InstinctPerHit = 4f, InstinctPerDodge = 10f;
 		// Wrath (Warrior): fills from the hits you deal (heavy attacks twice as much) and the hits you take (bigger hits
 		// give more), and drains once you've been out of combat for a while.
@@ -37,7 +42,8 @@ namespace LegendaryLoot.Classes
 
 		public const float HawkeyeSeconds = 10f;
 		public const string ReadySound = "hawkeyeready.ogg";   // audio folder: plays (for you) when Instinct fills
-		public const string TempestReadySound = "tempestready.ogg";   // audio folder: plays (for you) when Tempest is ready
+		public const string TempestReadySound = "tempestready.ogg";
+		public const string ComboFullSound = "combofull.ogg";   // audio folder: plays (for you) at 5 combo points   // audio folder: plays (for you) when Tempest is ready
 		public const string WarriorReadyFx = "vfx_archerytarget_bullseye_quint";
 		public const string WarriorReadySound = "sfx_bear_claw_attack slash";  // the prefab's name has a space in it
 		private const string ActiveIcon = "hawkeyeactive.png"; // textures folder: the buff icon while Hawkeye runs
@@ -62,6 +68,7 @@ namespace LegendaryLoot.Classes
 					case "Hunter": return "Instinct";
 					case "Warrior": return "Wrath";
 					case "Mage": return "Ether";
+					case "Rogue": return "Combo Points";
 					default: return null;
 				}
 			}
@@ -78,6 +85,7 @@ namespace LegendaryLoot.Classes
 					case "Hunter": return side == 0 ? "Hawkeye" : side == 1 ? "Call of the Wild" : null;
 					case "Warrior": return side == 0 ? "Blitz" : side == 1 ? "Unbroken" : null;
 					case "Mage": return side == 0 ? "Tempest" : side == 1 ? "Army of the Dead" : null;
+					case "Rogue": return side == 0 ? "Shadow Dance" : side == 1 ? "Reaver's Cross" : null;
 					default: return null;
 				}
 			}
@@ -89,18 +97,18 @@ namespace LegendaryLoot.Classes
 			get
 			{
 				string a = AbilityName;
-				return a == "Hawkeye" || a == "Call of the Wild" || a == "Blitz" || a == "Unbroken" || a == "Tempest";
+				return a == "Hawkeye" || a == "Call of the Wild" || a == "Blitz" || a == "Unbroken" || a == "Tempest" || a == "Shadow Dance";
 			}
 		}
 
 		/// <summary>The amount the ability can first be used at: Wrath at 50 (a weaker version; full at 100), the rest at 100.</summary>
-		public static float Threshold => Current() == "Warrior" ? 50f : Max;
+		public static float Threshold => Current() == "Warrior" ? 50f : IsCombo ? 1f : Max;
 
 		/// <summary>True when the resource is full (the strongest version).</summary>
 		public static bool Full => Value >= Max;
 
 		/// <summary>True while an ability is running (no Instinct then, so it can't chain back to back).</summary>
-		public static bool Running => Buffs.Has("hawkeye") || Buffs.Has("callwild") || Buffs.Has("blitz") || Buffs.Has("unbroken") || Buffs.Has("tempest");
+		public static bool Running => Buffs.Has("hawkeye") || Buffs.Has("callwild") || Buffs.Has("blitz") || Buffs.Has("unbroken") || Buffs.Has("tempest") || Buffs.Has("shadowdance");
 
 		public static bool Ready => AbilityActive && Value >= Threshold;
 
@@ -135,6 +143,7 @@ namespace LegendaryLoot.Classes
 			if (Running) return; // no Instinct while the ability is running, so it can't chain back to back
 			Sync();
 			Value = Mathf.Min(Max, Value + amount);
+			if (IsCombo) Value = Mathf.Round(Value);
 			_lastGain = Time.time;
 			Save();
 		}
@@ -170,7 +179,9 @@ namespace LegendaryLoot.Classes
 		{
 			private static void Postfix(Player __instance)
 			{
-				if (__instance == Player.m_localPlayer) Gain(InstinctPerDodge, "Hunter");
+				if (__instance != Player.m_localPlayer) return;
+				Gain(InstinctPerDodge, "Hunter");
+				Gain(1f, "Rogue");   // a perfect dodge: one combo point
 			}
 		}
 
@@ -217,6 +228,11 @@ namespace LegendaryLoot.Classes
 				else if (Current() == "Mage")
 				{
 					if (ready && !_wasReady) LegendaryLoot.SoundLibrary.PlayAt(TempestReadySound, p.GetCenterPoint(), 1f, 30f);
+				}
+				else if (IsCombo)
+				{
+					// Combo points: usable from the first point, so no cue then; a sound once all 5 are built.
+					if (full && !_wasFull) LegendaryLoot.SoundLibrary.PlayAt(ComboFullSound, p.GetCenterPoint(), 1f, 30f);
 				}
 				else
 				{
@@ -279,6 +295,7 @@ namespace LegendaryLoot.Classes
 		private static void Use(Player p)
 		{
 			bool full = Value >= Max;
+			float spent = Value;
 			Value = 0f;
 			Save();
 			switch (AbilityName)
@@ -306,6 +323,9 @@ namespace LegendaryLoot.Classes
 					if (_tempestIcon == null) _tempestIcon = LegendaryLoot.Weathering.LoadOverride(TempestIcon, 0, quiet: true);
 					ShowIcon(p, "Tempest", $"Spells cost no Eitr and cast {TempestCastSpeed:0}% faster.", TempestSeconds, _tempestIcon);
 					break;
+				case "Shadow Dance":
+					RogueEffects.ShadowDance(p, Mathf.RoundToInt(spent));
+					break;
 				case "Call of the Wild":
 					Buffs.Add("callwild", 1f, HunterPet.CallSeconds, 1);
 					p.Message(MessageHud.MessageType.Center, "Call of the Wild!");
@@ -318,7 +338,7 @@ namespace LegendaryLoot.Classes
 		}
 
 		/// <summary>The buff icon with its countdown, top right with the game's other timed effects.</summary>
-		private static void ShowIcon(Player p, string name, string tooltip, float seconds, Sprite icon = null)
+		public static void ShowIcon(Player p, string name, string tooltip, float seconds, Sprite icon = null)
 		{
 			if (_activeIcon == null) _activeIcon = LegendaryLoot.Weathering.LoadOverride(ActiveIcon, 0, quiet: true);
 			var se = ScriptableObject.CreateInstance<StatusEffect>();

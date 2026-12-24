@@ -3,6 +3,17 @@
 (Numbering restarted at 0.0.1 after 0.9.9. The history before the restart is in OLD_CHANGELOG.md on GitHub:
 https://github.com/BhimaJenkins/LegendaryLootARPG/blob/main/OLD_CHANGELOG.md)
 
+## 0.0.96
+- **The Rogue is playable: the Assassin side.** (The Swashbuckler comes in a later build.) Find the Rogue trainer by the
+  spawn stones.
+- **Combo points:** the Rogue builds up to 5, one each for a crit, a sneak attack and a hit from behind (a sneak-attack
+  crit from behind gives 3), and one for a perfect dodge. They're kept until spent.
+- **Shadow Dance** (Assassin ability, from 1 combo point): invisible for 2 s plus 1 s per point (up to 7 s), and every
+  hit counts as a sneak attack. Enemies hunting you lose track of you.
+- Assassin talents: Light Feet, Keen Edge, Silent Step, Ambush, Bleed Out, Precision, Shadowstep, Twin Fangs,
+  Opportunist, Death Mark, Cutpurse, Assassinate, and **Vanish**: below 40% health, enemies can't see you for 6 s and you
+  heal 20% of your max health over 6 s (90 s cooldown).
+
 ## 0.0.95
 - **Quieter log:** with Debug logging off (the default), Legendary Loot only writes its "loaded" line, real problems,
   and what testing commands print. Routine lines (raid checks, sounds and files loaded, trainers placed, stalls built)

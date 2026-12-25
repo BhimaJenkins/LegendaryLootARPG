@@ -1,0 +1,49 @@
+# Body auras: particles that stream off your character's body and armor (Shadow Dance's shadow smoke...).
+# Tune them in game: edit and save this file, then run  lla-aura ShadowDance  in the console to see it (lla-aura
+# ShadowDance 20 for 20 seconds). Changes apply the next time an aura starts.
+#
+# Each aura is one or more layers. For each layer:
+#   material:        an effect prefab to borrow the look from (e.g. fx_DvergerMage_Mistile_die), or part of a
+#                    material's name (e.g. smoke). lla-aura materials <text> lists the game's particle materials.
+#                    Some materials add light (glowing, can't be dark), others blend (smoke, can be dark).
+#   colors:          colors at birth, picked at random between the first two (#RRGGBB).
+#   alpha:           how opaque at its thickest (0-1).
+#   rate:            particles per second for the whole body.
+#   lifetime:        seconds each particle lives.
+#   sizeMin/sizeMax: particle size at birth, in meters.
+#   grow:            how much a particle grows over its life (2 = twice the size when it fades).
+#   rise:            upward drift, m/s.
+#   speed:           how fast particles leave the body, m/s.
+#   noise:           swirl strength; noiseFrequency: how busy the swirl is.
+# fadeOut: seconds to stop emitting at the end (particles already out finish their life).
+
+auras:
+  ShadowDance:
+    fadeOut: 0.4
+    layers:
+      # Dark shadow smoke rolling off the body.
+      - material: smoke
+        colors: ["#1A0F24", "#05030A"]
+        alpha: 0.75
+        rate: 80
+        lifetime: 0.9
+        sizeMin: 0.25
+        sizeMax: 0.5
+        grow: 1.8
+        rise: 0.45
+        speed: 0.05
+        noise: 0.5
+        noiseFrequency: 1.2
+      # Violet plasma wisps through it.
+      - material: fx_DvergerMage_Mistile_die
+        colors: ["#7B3CFF", "#3A1A8C"]
+        alpha: 0.9
+        rate: 45
+        lifetime: 0.5
+        sizeMin: 0.06
+        sizeMax: 0.16
+        grow: 0.5
+        rise: 0.6
+        speed: 0.15
+        noise: 1.2
+        noiseFrequency: 2.5

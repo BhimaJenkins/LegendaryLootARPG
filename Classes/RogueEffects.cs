@@ -210,6 +210,7 @@ namespace LegendaryLoot.Classes
 			Stealth.Hide(p, secs);
 			p.Message(MessageHud.MessageType.Center, $"Shadow Dance! ({points} combo point{(points == 1 ? "" : "s")})");
 			LegendaryLoot.Powers.Fx.Broadcast("fx_DvergerMage_Mistile_die", p.GetCenterPoint(), 1f);   // everyone nearby sees it
+			LegendaryLoot.Visuals.Auras.Play(p, "ShadowDance", secs);   // shadow smoke off the body (auras.yml)
 			ClassAbility.ShowIcon(p, "Shadow Dance", $"Invisible; hits deal double damage and give {ShadowDanceStamina:0} stamina ({secs:0} s).", secs, Icon("R-AM1"));
 		}
 

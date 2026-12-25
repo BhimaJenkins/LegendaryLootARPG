@@ -26,7 +26,12 @@ namespace LegendaryLoot.Classes
 
 		private static GameObject _root, _arrows;
 		private static Image _fill, _resFill, _resBreak;
-		private static GameObject _res;
+		private static GameObject _res, _combo;
+		private static Image[] _pips;
+		private static TextMeshProUGUI _comboText;
+		private static int _shownPips;
+		private static float _pipPopUntil;
+		private static float PipSize => Mathf.Max(14f, Height * 1.1f);   // bigger than the bars, to read at a glance
 		private static TextMeshProUGUI _resName, _resValue;
 		private static TextMeshProUGUI _level, _name, _xp, _gainLabel;
 		private static float _gainShownUntil;
@@ -91,8 +96,11 @@ namespace LegendaryLoot.Classes
 			// The class resource (Instinct...), just above: only once the class has an ability.
 			string res = ClassAbility.ResourceName, ability = ClassAbility.AbilityName;
 			bool showRes = res != null && ability != null;
-			if (_res.activeSelf != showRes) _res.SetActive(showRes);
-			if (showRes)
+			bool combo = showRes && ClassAbility.IsCombo;
+			if (_res.activeSelf != (showRes && !combo)) _res.SetActive(showRes && !combo);
+			if (_combo.activeSelf != combo) _combo.SetActive(combo);
+			if (combo) RefreshCombo(c);
+			else if (showRes)
 			{
 				Color mid = TalentScreen.PaletteFor(c?.Id).Mid;
 				_resFill.color = mid;
@@ -115,8 +123,37 @@ namespace LegendaryLoot.Classes
 			}
 
 			// Talent cooldown icons, just above the resource bar (or the XP bar when there's no resource bar).
-			float above = showRes ? Border * 2f + 2f * K + Mathf.Max(6f, Height * 0.6f) + Border + 5f * K : Border + 5f * K;
+			float above = combo ? Border * 2f + 2f * K + PipSize + Border + 5f * K
+				: showRes ? Border * 2f + 2f * K + Mathf.Max(6f, Height * 0.6f) + Border + 5f * K : Border + 5f * K;
 			TalentTimers.Refresh(_root.transform, K, above);
+		}
+
+		/// <summary>Combo points: five circles, filled up to your points; a little pop on each new point.</summary>
+		private static void RefreshCombo(Data.ClassDef c)
+		{
+			int have = Mathf.RoundToInt(ClassAbility.Value);
+			if (have > _shownPips) _pipPopUntil = Time.time + 0.25f;
+			_shownPips = have;
+			Color mid = TalentScreen.PaletteFor(c?.Id).Mid;
+			bool full = have >= _pips.Length;
+			float glow = full ? 0.85f + 0.15f * Mathf.Sin(Time.time * 6f) : 1f;
+			for (int i = 0; i < _pips.Length; i++)
+			{
+				bool on = i < have;
+				if (_pips[i].enabled != on) _pips[i].enabled = on;
+				_pips[i].color = new Color(mid.r * glow, mid.g * glow, mid.b * glow, 1f);
+				float pop = on && i == have - 1 && Time.time < _pipPopUntil ? 1f + 0.25f * ((_pipPopUntil - Time.time) / 0.25f) : 1f;
+				_pips[i].transform.localScale = new Vector3(pop, pop, 1f);
+			}
+			string ability = ClassAbility.AbilityName;
+			if (!ClassAbility.AbilityActive) _comboText.text = $"{ability}: not active yet";
+			else if (ClassAbility.Ready)
+			{
+				string key = ZInput.IsGamepadActive() ? "RT" : Plugin.ClassAbilityKey.Value.MainKey.ToString();
+				float pulse = 0.75f + 0.25f * Mathf.Sin(Time.time * 6f);
+				_comboText.text = $"<alpha=#{Mathf.RoundToInt(pulse * 255f):X2}>{ability} ready ({key})";
+			}
+			else _comboText.text = "";
 		}
 
 		// ---------- building ----------
@@ -217,8 +254,63 @@ namespace LegendaryLoot.Classes
 				FontRole.Value, 14f * K, TextAlignmentOptions.Right, new Color(0.96f, 0.93f, 0.88f));
 			_res.SetActive(false);
 
+			// Combo points (Rogue): five circles in the resource bar's place, centered over the bar.
+			BuildCombo(worn);
+
 			_gainLabel = Label("Gain", _root.transform, new Vector2(1f, 0f), new Vector2(1f, 1f), new Vector2(Height + 18f * K, 0f), new Vector2(Height + 160f, 0f),
 				FontRole.Value, 16f * K, TextAlignmentOptions.Left, new Color(0.62f, 0.88f, 1f));
+		}
+
+		private static void BuildCombo(Sprite worn)
+		{
+			float d = PipSize, gap = d * 0.55f, rowY = Border * 2f + 2f * K;
+			_combo = new GameObject("Combo", typeof(RectTransform));
+			_combo.transform.SetParent(_root.transform, false);
+			var crt = (RectTransform)_combo.transform;
+			crt.anchorMin = crt.anchorMax = new Vector2(0.5f, 1f);
+			crt.pivot = new Vector2(0.5f, 0f);
+			crt.sizeDelta = new Vector2(5 * d + 4 * gap, d);
+			crt.anchoredPosition = new Vector2(0f, rowY);
+			Sprite ring = CircleSprite(64, 3.7f), disc = CircleSprite(64, 5.3f);
+			_pips = new Image[5];
+			for (int i = 0; i < 5; i++)
+			{
+				var pip = new GameObject("Pip" + i, typeof(RectTransform));
+				pip.transform.SetParent(_combo.transform, false);
+				var prt = (RectTransform)pip.transform;
+				prt.anchorMin = prt.anchorMax = new Vector2(0f, 0.5f);
+				prt.pivot = new Vector2(0.5f, 0.5f);
+				prt.sizeDelta = new Vector2(d, d);
+				prt.anchoredPosition = new Vector2(d / 2f + i * (d + gap), 0f);
+				// The same look as the bars: a thin light outline, the dark track, and the class color when filled.
+				Img("Edge", pip.transform, Vector2.zero, Vector2.one, new Vector2(-Border, -Border), new Vector2(Border, Border), ring, Edge);
+				Img("Track", pip.transform, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, disc, Track);
+				float inset = Mathf.Max(1f, 2f * K);
+				_pips[i] = Img("Fill", pip.transform, Vector2.zero, Vector2.one, new Vector2(inset, inset), new Vector2(-inset, -inset), disc, FillColor);
+				_pips[i].enabled = false;
+			}
+			_comboText = Label("Ready", _combo.transform, new Vector2(1f, 0f), new Vector2(1f, 1f), new Vector2(Pad, 0f), new Vector2(Pad + 400f, 0f),
+				FontRole.Value, 15f * K, TextAlignmentOptions.Left, new Color(0.96f, 0.93f, 0.88f));
+			_combo.SetActive(false);
+		}
+
+		/// <summary>A weathered disc (the bars' texture, cut to a circle with a soft edge).</summary>
+		private static Sprite CircleSprite(int size, float seed)
+		{
+			Sprite worn = WornSprite(size, size, seed);
+			Texture2D src = worn.texture;
+			var tex = new Texture2D(size, size, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
+			float r = size / 2f;
+			for (int y = 0; y < size; y++)
+			for (int x = 0; x < size; x++)
+			{
+				float dist = Mathf.Sqrt((x + 0.5f - r) * (x + 0.5f - r) + (y + 0.5f - r) * (y + 0.5f - r));
+				Color c = src.GetPixel(x, y);
+				c.a = Mathf.Clamp01(r - dist);   // 1 inside, fading over the last pixel: a smooth edge
+				tex.SetPixel(x, y, c);
+			}
+			tex.Apply();
+			return Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f));
 		}
 
 		private static Image Img(string name, Transform parent, Vector2 aMin, Vector2 aMax, Vector2 oMin, Vector2 oMax, Sprite sprite, Color color)

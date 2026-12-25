@@ -1,0 +1,331 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using HarmonyLib;
+using LegendaryLoot.Data;
+using UnityEngine;
+using YamlDotNet.Serialization;
+using YamlDotNet.Serialization.NamingConventions;
+
+namespace LegendaryLoot.Visuals
+{
+	/// <summary>
+	/// Body auras (Shadow Dance's shadow smoke...). Particles are emitted straight off the character's own skinned meshes
+	/// (body and worn armor), the way the game's burning and frost effects stick to models, so the aura follows every
+	/// animation. Meshes the game doesn't let us read fall back to emitters on the main bones. Materials are borrowed from
+	/// the game's own effects. Every look comes from auras.yml in the config folder and can be tuned live: save the file
+	/// and run lla-aura to see it. lla-aura materials &lt;text&gt; lists the game's materials to borrow.
+	/// </summary>
+	public static class Auras
+	{
+		public class Layer
+		{
+			/// <summary>An effect prefab to borrow the material from, or part of a material's name ("smoke").</summary>
+			public string Material { get; set; } = "smoke";
+			/// <summary>Colors over each particle's life (hex, #RRGGBB or #RRGGBBAA); random between the first two at birth if Random is on.</summary>
+			public List<string> Colors { get; set; } = new List<string> { "#1A0F24", "#0A0510" };
+			public float Alpha { get; set; } = 0.7f;
+			/// <summary>Particles per second for the whole body.</summary>
+			public float Rate { get; set; } = 60f;
+			public float Lifetime { get; set; } = 0.9f;
+			public float SizeMin { get; set; } = 0.25f;
+			public float SizeMax { get; set; } = 0.5f;
+			/// <summary>How much a particle grows over its life (2 = twice as big when it fades).</summary>
+			public float Grow { get; set; } = 1.8f;
+			/// <summary>Drift upward, in m/s.</summary>
+			public float Rise { get; set; } = 0.4f;
+			public float Speed { get; set; } = 0.05f;
+			/// <summary>Swirl: how far particles wander, and how fast the swirl changes.</summary>
+			public float Noise { get; set; } = 0.5f;
+			public float NoiseFrequency { get; set; } = 1.2f;
+		}
+
+		public class Aura
+		{
+			public List<Layer> Layers { get; set; } = new List<Layer>();
+			/// <summary>Seconds over which the aura stops emitting at its end (particles already out finish their life).</summary>
+			public float FadeOut { get; set; } = 0.4f;
+		}
+
+		public class AuraFile
+		{
+			public Dictionary<string, Aura> Auras { get; set; } = new Dictionary<string, Aura>();
+		}
+
+		private const string FileName = "auras.yml";
+		private static readonly string FilePath = Path.Combine(DataStore.Folder, FileName);
+		private static Dictionary<string, Aura> _auras, _defaults;
+		private static DateTime _stamp;
+		private static readonly Dictionary<string, Material> MaterialCache = new Dictionary<string, Material>(StringComparer.OrdinalIgnoreCase);
+
+		private static readonly IDeserializer Yaml = new DeserializerBuilder()
+			.WithNamingConvention(CamelCaseNamingConvention.Instance)
+			.IgnoreUnmatchedProperties()
+			.Build();
+
+		/// <summary>The current auras: the built-in ones, overridden by the file (re-read when it changed).</summary>
+		public static Dictionary<string, Aura> All
+		{
+			get
+			{
+				if (_defaults == null)
+				{
+					_defaults = Read(DataStore.ReadDefault(FileName));
+					try { Directory.CreateDirectory(DataStore.Folder); DataStore.UpdateFromDefault(FileName, FilePath); }
+					catch (Exception ex) { Plugin.Debug($"auras.yml: {ex.Message}"); }
+				}
+				try
+				{
+					DateTime stamp = File.Exists(FilePath) ? File.GetLastWriteTimeUtc(FilePath) : DateTime.MinValue;
+					if (_auras == null || stamp != _stamp)
+					{
+						_stamp = stamp;
+						var merged = new Dictionary<string, Aura>(_defaults, StringComparer.OrdinalIgnoreCase);
+						if (File.Exists(FilePath))
+							foreach (KeyValuePair<string, Aura> kv in Read(File.ReadAllText(FilePath))) merged[kv.Key] = kv.Value;
+						_auras = merged;
+						MaterialCache.Clear();
+					}
+				}
+				catch (Exception ex)
+				{
+					Plugin.Log.LogWarning($"Could not read {FileName}: {ex.Message}. Keeping the previous look.");
+					if (_auras == null) _auras = new Dictionary<string, Aura>(_defaults, StringComparer.OrdinalIgnoreCase);
+				}
+				return _auras;
+			}
+		}
+
+		private static Dictionary<string, Aura> Read(string text)
+		{
+			var d = new Dictionary<string, Aura>(StringComparer.OrdinalIgnoreCase);
+			if (string.IsNullOrWhiteSpace(text)) return d;
+			AuraFile f = Yaml.Deserialize<AuraFile>(text);
+			if (f?.Auras != null)
+				foreach (KeyValuePair<string, Aura> kv in f.Auras)
+					if (kv.Value != null) d[kv.Key] = kv.Value;
+			return d;
+		}
+
+		// ---------- playing ----------
+
+		/// <summary>Wraps a character in an aura (by its name in auras.yml) for <paramref name="seconds"/>.</summary>
+		public static GameObject Play(Character c, string name, float seconds)
+		{
+			if (c == null) return null;
+			if (!All.TryGetValue(name, out Aura aura) || aura.Layers == null || aura.Layers.Count == 0)
+			{
+				Plugin.Debug($"auras.yml has no '{name}'.");
+				return null;
+			}
+			Stop(c, name);   // one of each aura at a time
+
+			var root = new GameObject("LLA_Aura_" + name);
+			root.transform.SetParent(c.transform, false);
+			var runner = root.AddComponent<Runner>();
+
+			// Where to emit from: every readable skinned mesh (body, armor, hair...), or the main bones of the body.
+			var meshes = c.GetComponentsInChildren<SkinnedMeshRenderer>()
+				.Where(r => r != null && r.enabled && r.gameObject.activeInHierarchy && r.sharedMesh != null && r.sharedMesh.isReadable)
+				.Take(10).ToList();
+			var bones = meshes.Count == 0 ? MainBones(c) : new List<Transform>();
+			int sources = Mathf.Max(1, meshes.Count + bones.Count);
+
+			foreach (Layer layer in aura.Layers)
+			{
+				Material mat = FindMaterial(layer.Material);
+				if (mat == null) { Plugin.Debug($"[Aura] {name}: no material '{layer.Material}' (try lla-aura materials <text>)."); continue; }
+				foreach (SkinnedMeshRenderer smr in meshes) runner.Systems.Add(Emitter(root.transform, smr.transform, layer, mat, sources, smr));
+				foreach (Transform bone in bones) runner.Systems.Add(Emitter(root.transform, bone, layer, mat, sources, null));
+			}
+			runner.StopAt = Time.time + seconds;
+			runner.FadeOut = aura.FadeOut;
+			runner.MaxLife = aura.Layers.Max(l => l.Lifetime) + 0.2f;
+			Plugin.Debug($"[Aura] {name} on {c.m_name}: {runner.Systems.Count} emitters ({meshes.Count} meshes, {bones.Count} bones).");
+			return root;
+		}
+
+		/// <summary>Ends an aura early (it fades out).</summary>
+		public static void Stop(Character c, string name)
+		{
+			if (c == null) return;
+			Transform t = c.transform.Find("LLA_Aura_" + name);
+			if (t != null && t.TryGetComponent(out Runner r)) r.StopAt = Mathf.Min(r.StopAt, Time.time);
+		}
+
+		private static ParticleSystem Emitter(Transform root, Transform at, Layer l, Material mat, int sources, SkinnedMeshRenderer mesh)
+		{
+			var go = new GameObject("Emitter");
+			go.transform.SetParent(mesh != null ? root : at, false);
+			var ps = go.AddComponent<ParticleSystem>();
+			ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+
+			ParticleSystem.MainModule main = ps.main;
+			main.playOnAwake = false;
+			main.loop = true;
+			main.duration = 1f;
+			main.startLifetime = new ParticleSystem.MinMaxCurve(l.Lifetime * 0.7f, l.Lifetime);
+			main.startSize = new ParticleSystem.MinMaxCurve(l.SizeMin, l.SizeMax);
+			main.startSpeed = l.Speed;
+			main.startRotation = new ParticleSystem.MinMaxCurve(0f, Mathf.PI * 2f);
+			main.simulationSpace = ParticleSystemSimulationSpace.World;   // trails behind you as you move
+			main.maxParticles = 600;
+			Color[] cols = Colors(l);
+			main.startColor = cols.Length > 1 ? new ParticleSystem.MinMaxGradient(cols[0], cols[1]) : new ParticleSystem.MinMaxGradient(cols[0]);
+
+			ParticleSystem.EmissionModule em = ps.emission;
+			em.rateOverTime = l.Rate / sources;
+
+			ParticleSystem.ShapeModule shape = ps.shape;
+			if (mesh != null)
+			{
+				shape.shapeType = ParticleSystemShapeType.SkinnedMeshRenderer;
+				shape.skinnedMeshRenderer = mesh;
+				shape.meshShapeType = ParticleSystemMeshShapeType.Triangle;
+			}
+			else
+			{
+				shape.shapeType = ParticleSystemShapeType.Sphere;
+				shape.radius = 0.12f;
+			}
+
+			// Fade in quickly, hold, fade out; the colors in between.
+			ParticleSystem.ColorOverLifetimeModule col = ps.colorOverLifetime;
+			col.enabled = true;
+			var g = new Gradient();
+			var ck = new GradientColorKey[Mathf.Clamp(cols.Length, 1, 8)];
+			for (int i = 0; i < ck.Length; i++) ck[i] = new GradientColorKey(new Color(1f, 1f, 1f), ck.Length == 1 ? 0f : i / (float)(ck.Length - 1));
+			g.SetKeys(ck, new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(Mathf.Clamp01(l.Alpha), 0.15f),
+				new GradientAlphaKey(Mathf.Clamp01(l.Alpha) * 0.6f, 0.6f), new GradientAlphaKey(0f, 1f) });
+			col.color = new ParticleSystem.MinMaxGradient(g);
+
+			ParticleSystem.SizeOverLifetimeModule size = ps.sizeOverLifetime;
+			size.enabled = true;
+			size.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0f, 1f, 1f, Mathf.Max(0.05f, l.Grow)));
+
+			ParticleSystem.VelocityOverLifetimeModule vel = ps.velocityOverLifetime;
+			vel.enabled = true;
+			vel.space = ParticleSystemSimulationSpace.World;
+			vel.x = new ParticleSystem.MinMaxCurve(0f);
+			vel.y = new ParticleSystem.MinMaxCurve(l.Rise);
+			vel.z = new ParticleSystem.MinMaxCurve(0f);
+
+			if (l.Noise > 0f)
+			{
+				ParticleSystem.NoiseModule noise = ps.noise;
+				noise.enabled = true;
+				noise.strength = l.Noise;
+				noise.frequency = l.NoiseFrequency;
+				noise.scrollSpeed = 0.6f;
+				noise.quality = ParticleSystemNoiseQuality.Medium;
+			}
+
+			var pr = go.GetComponent<ParticleSystemRenderer>();
+			pr.sharedMaterial = mat;
+			pr.renderMode = ParticleSystemRenderMode.Billboard;
+			pr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+			pr.receiveShadows = false;
+
+			ps.Play();
+			return ps;
+		}
+
+		/// <summary>The body's main bones (hips, spine, head, arms, legs), for meshes the game won't let us read.</summary>
+		private static List<Transform> MainBones(Character c)
+		{
+			string[] keys = { "Hips", "Spine1", "Spine2", "Head", "LeftArm", "LeftForeArm", "LeftHand", "RightArm", "RightForeArm",
+				"RightHand", "LeftUpLeg", "LeftLeg", "LeftFoot", "RightUpLeg", "RightLeg", "RightFoot" };
+			var found = new List<Transform>();
+			Transform[] all = c.GetComponentsInChildren<Transform>();
+			foreach (string k in keys)
+			{
+				Transform t = all.FirstOrDefault(x => x.name.EndsWith(k, StringComparison.OrdinalIgnoreCase)
+				                                      && !x.name.EndsWith("_end", StringComparison.OrdinalIgnoreCase));
+				if (t != null && !found.Contains(t)) found.Add(t);
+			}
+			if (found.Count == 0) found.Add(c.transform);
+			return found;
+		}
+
+		private static Color[] Colors(Layer l)
+		{
+			var list = new List<Color>();
+			if (l.Colors != null)
+				foreach (string hex in l.Colors)
+					if (!string.IsNullOrWhiteSpace(hex) && ColorUtility.TryParseHtmlString(hex.Trim().StartsWith("#") ? hex.Trim() : "#" + hex.Trim(), out Color c))
+						list.Add(c);
+			if (list.Count == 0) list.Add(new Color(0.1f, 0.06f, 0.14f));
+			return list.ToArray();
+		}
+
+		/// <summary>An effect prefab's particle material, or the first particle material whose name contains the text.</summary>
+		private static Material FindMaterial(string key)
+		{
+			if (string.IsNullOrWhiteSpace(key)) key = "smoke";
+			if (MaterialCache.TryGetValue(key, out Material cached) && cached != null) return cached;
+			Material m = null;
+			GameObject prefab = ZNetScene.instance != null ? ZNetScene.instance.GetPrefab(key) : null;
+			if (prefab != null)
+				m = prefab.GetComponentsInChildren<ParticleSystemRenderer>(true).Select(r => r.sharedMaterial).FirstOrDefault(x => x != null);
+			if (m == null)
+				m = Resources.FindObjectsOfTypeAll<Material>()
+					.Where(x => x != null && x.shader != null && x.name.IndexOf(key, StringComparison.OrdinalIgnoreCase) >= 0)
+					.OrderByDescending(x => x.shader.name.IndexOf("article", StringComparison.OrdinalIgnoreCase) >= 0)
+					.FirstOrDefault();
+			MaterialCache[key] = m;
+			return m;
+		}
+
+		/// <summary>Stops emitting at the end, then removes itself once the last particles have faded.</summary>
+		private class Runner : MonoBehaviour
+		{
+			public readonly List<ParticleSystem> Systems = new List<ParticleSystem>();
+			public float StopAt, FadeOut, MaxLife;
+			private bool _stopping;
+
+			private void Update()
+			{
+				if (Time.time < StopAt) return;
+				if (!_stopping)
+				{
+					_stopping = true;
+					foreach (ParticleSystem ps in Systems)
+						if (ps != null) ps.Stop(true, ParticleSystemStopBehavior.StopEmitting);
+					Destroy(gameObject, FadeOut + MaxLife);
+				}
+			}
+		}
+
+		// ---------- tuning ----------
+
+		[HarmonyPatch(typeof(Terminal), nameof(Terminal.InitTerminal))]
+		private static class Patch_Command
+		{
+			private static void Postfix()
+			{
+				new Terminal.ConsoleCommand("lla-aura", "[aura] [seconds] | materials <text> - Legendary Loot: show an aura on yourself (tune it in auras.yml), or list materials to borrow", args =>
+				{
+					if (args.Length >= 2 && args[1].Equals("materials", StringComparison.OrdinalIgnoreCase))
+					{
+						string text = args.Length >= 3 ? args[2] : "";
+						var mats = Resources.FindObjectsOfTypeAll<Material>()
+							.Where(x => x != null && x.shader != null && x.name.IndexOf(text, StringComparison.OrdinalIgnoreCase) >= 0
+							            && x.shader.name.IndexOf("article", StringComparison.OrdinalIgnoreCase) >= 0)
+							.Select(x => $"{x.name}  ({x.shader.name})").Distinct().OrderBy(x => x).Take(60).ToList();
+						args.Context.AddString(mats.Count == 0 ? "No particle materials match." : $"{mats.Count} particle materials (use the name, or part of it, as material:):");
+						foreach (string s in mats) args.Context.AddString("  " + s);
+						return;
+					}
+					Player p = Player.m_localPlayer;
+					if (p == null) { args.Context.AddString("Load into a world first."); return; }
+					string name = args.Length >= 2 ? args[1] : "ShadowDance";
+					float secs = args.Length >= 3 && float.TryParse(args[2], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float f) ? f : 6f;
+					if (!All.ContainsKey(name)) { args.Context.AddString($"No '{name}' in auras.yml. Auras: {string.Join(", ", All.Keys)}"); return; }
+					Play(p, name, secs);
+					args.Context.AddString($"{name} for {secs:0.#} s.");
+				});
+			}
+		}
+	}
+}

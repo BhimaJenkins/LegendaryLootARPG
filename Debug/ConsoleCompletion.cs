@@ -51,7 +51,7 @@ namespace LegendaryLoot
 		private static readonly string[] Commands =
 		{
 			"lla-class", "lla-drop", "lla-tier", "lla-unique", "lla-affix", "lla-kill100", "lla-enemy", "lla-uniqueenemy",
-			"lla-boss", "lla-event", "lla-hunted", "lla-chestpings", "lla-procs", "lla-proctext", "lla-raids", "lla-armor",
+			"lla-boss", "lla-event", "lla-hunted", "lla-chestpings", "lla-procs", "lla-proctext", "lla-raids", "lla-armor", "lla-aura",
 		};
 
 		private static bool? _sdc;

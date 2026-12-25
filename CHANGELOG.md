@@ -9,10 +9,11 @@ https://github.com/BhimaJenkins/LegendaryLootARPG/blob/main/OLD_CHANGELOG.md)
   longer go in the Trinket slots, since Magic Supremacy gives them a slot of their own.
 - **Eitr Shield and Static Shield take hits before armor.** Armor protects your health once the shield is down, not
   the shield itself; heavy armor no longer makes the shield last several times longer.
-- **Class armor proficiency:** each class is trained in some armor weights (Warrior: heavy and medium; Mage: mage and
-  medium; Hunter and Rogue: medium). Mage means the base item gives Eitr regen (even if it also slows you), heavy means
-  it slows you, medium is everything else; affixes don't change it. lla-armor lists each worn piece. A helmet, chest or legs piece outside your class's training counts for
-  half its armor, and its tooltip says so. Capes aren't affected. Set in classes.yml (armor).
+- **Class armor training:** each class is trained in some armor (Warrior: heavy and medium; Mage: mage and medium;
+  Hunter: medium). Mage armor gives Eitr regen (even if it also slows you), heavy armor slows you, medium is
+  everything else; affixes don't change it. A helmet, chest or legs piece outside your class's training counts for
+  half its armor, and its tooltip says so. Capes aren't affected. Set in classes.yml (armor); lla-armor lists what
+  you're wearing.
 
 ## 0.0.96
 - **Fixed the black screen when leaving a dungeon.** The Mage's Overload-ready effect left a stray record in the world

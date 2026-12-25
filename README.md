@@ -150,6 +150,10 @@ and talents trigger from your normal attacks and blocks.
 - The Character Sheet (top of the Compendium) shows your class, specialization and every bonus your talents give.
 - Each class adds skill levels (on top of your real skill, past 100 like +skill gear) and some health, stamina or
   Eitr.
+- **Armor training**: each class is trained in some armor. The Warrior wears heavy and medium armor, the Mage mage
+  robes and medium armor, the Hunter medium armor. A helmet, chest or legs piece outside your training counts for
+  half its armor (its tooltip says so). Mage armor is anything that gives Eitr regen, heavy armor slows you, medium is
+  the rest; affixes don't change it. `lla-armor` lists what you're wearing. Set in `classes.yml` (`armor`).
 - Classes are on by default; turn off `6 - Classes / Enabled` to play without them (your class and XP are kept).
 - `classes.yml` holds the classes, XP and levels; `talents.yml` the talent trees. Talent icons are PNGs in
   `textures/talents` (white on transparent, named by talent: `H-A.png`, `W-AM2.png`...); replace any with your own.
@@ -164,8 +168,9 @@ All of it is under `7 - Inventory` in the config, with a switch to turn the whol
   rows without killing bosses (Extra rows). Rows bought from Haldor still count.
 - **Equipment panel** beside your bag, one row of four for each:
   - **Armor:** head, cape, chest and legs. What you wear sits here; drop a piece in to put it on, drag it out to take it off.
-  - **Utility:** wear up to four at once (Megingjord and the Wishbone together, for example).
-  - **Trinkets:** four slots for trinkets and tomes from other mods, one of them from vanilla Valheim.
+  - **Utility:** wear up to four at once (Megingjord and the Wishbone together, for example), but only one belt.
+  - **Trinkets:** four slots for trinkets from other mods, one of them from vanilla Valheim, and at most two rings.
+  - Hunter Legacy's quivers and Magic Supremacy's tomes are worn in their mods' own slots: one of them at a time.
   - **Food:** eat straight from here.
   - **Ammo:** bows and crossbows shoot from the first ammo slot that fits, then the next.
   - Fully controller friendly: move right from the bag's last column into the panel, and left to come back.
@@ -250,6 +255,7 @@ Enemies:
 - `lla-delve`: inside a dungeon, place a delve chest at the deepest spot and report what was found.
 - `lla-event [Horde|Champion|Ambush|Shrine|Defend|Boss]`: list the world events you know about, or place one 30 m ahead (host or single player).
 - `lla-hunted [apex|normal]`: start a Hunted event on you now.
+- `lla-armor`: your armor by piece, with what each counts for under your class's armor training.
 - `lla-raids`: vanilla's raid clock and odds, your base value, and which raids you qualify for right now. With debug logging on, each vanilla raid check is also written to the log.
 - `lla-chestpings [clear]`: list (or clear) your reward chest map pings.
 

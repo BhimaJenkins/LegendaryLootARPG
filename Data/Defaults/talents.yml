@@ -220,7 +220,7 @@ trees:
       - { id: R-A4b, name: "Cutpurse", ranks: ["10% chance for extra coins from kills"], stats: { Cutpurse: [10] } }
       - { id: R-A4b1, ranks: ["+0.6% crit chance", "+1.2% crit chance", "+1.8% crit chance", "+2.4% crit chance", "+3% crit chance"], stats: { CritChance: [0.6, 1.2, 1.8, 2.4, 3] } }
       - { id: R-A4b2, ranks: ["+2% crit damage", "+3% crit damage", "+5% crit damage", "+6% crit damage", "+8% crit damage"], stats: { CritDamage: [2, 3, 5, 6, 8] } }
-      - { id: R-AM4, name: "Assassinate", ranks: ["Sneak attacks kill non-boss enemies below 40% health outright"], stats: { Assassinate: [40] } }
+      - { id: R-AM4, name: "Assassinate", ranks: ["Sneak attacks kill non-boss enemies below 30% health outright"], stats: { Assassinate: [30] } }
       - { id: R-B1a, name: "Duelist's Poise", ranks: ["One-handed weapons deal +10% damage"] }
       - { id: R-B1a1, ranks: ["+1 Axes and +1 fists", "+2 Axes and +2 fists", "+3 Axes and +3 fists", "+4 Axes and +4 fists", "+5 Axes and +5 fists"] }
       - { id: R-B1a2, ranks: ["+1 Swords and +1 one-handed maces and clubs", "+2 Swords and +2 one-handed maces and clubs", "+3 Swords and +3 one-handed maces and clubs", "+4 Swords and +4 one-handed maces and clubs", "+5 Swords and +5 one-handed maces and clubs"] }

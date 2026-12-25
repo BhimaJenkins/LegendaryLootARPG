@@ -199,7 +199,7 @@ trees:
       - { id: R-A1b, name: "Silent Step", ranks: ["Sneaking costs 25% less stamina"], stats: { SneakStamina: [25] } }
       - { id: R-A1b1, ranks: ["+0.6% crit chance", "+1.2% crit chance", "+1.8% crit chance", "+2.4% crit chance", "+3% crit chance"], stats: { CritChance: [0.6, 1.2, 1.8, 2.4, 3] } }
       - { id: R-A1b2, ranks: ["+2% crit damage", "+3% crit damage", "+5% crit damage", "+6% crit damage", "+8% crit damage"], stats: { CritDamage: [2, 3, 5, 6, 8] } }
-      - { id: R-AM1, name: "Ambush", ranks: ["Sneak attacks deal +50% damage and stagger"], stats: { Ambush: [50] } }
+      - { id: R-AM1, name: "Ambush", ranks: ["Sneak attacks (and hits from behind during Shadow Dance) deal +50% damage and stagger"], stats: { Ambush: [50] } }
       - { id: R-A2a, name: "Bleed Out", ranks: ["Knife hits bleed for 10% of the hit over 3 s"], stats: { BleedOut: [10] } }
       - { id: R-A2a1, ranks: ["+1 Knives", "+2 Knives", "+3 Knives", "+4 Knives", "+5 Knives"], skills: { Knives: [1, 2, 3, 4, 5] } }
       - { id: R-A2a2, ranks: ["+1 Sneak", "+2 Sneak", "+3 Sneak", "+4 Sneak", "+5 Sneak"], skills: { Sneak: [1, 2, 3, 4, 5] } }

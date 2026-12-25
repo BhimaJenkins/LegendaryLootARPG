@@ -79,7 +79,7 @@ namespace LegendaryLoot.Classes
 
 			float pct = 0f;
 			float ambush = Stat("Ambush");
-			if (sneak && ambush > 0f)
+			if (ambush > 0f && (sneak || (dance && behind)))   // during Shadow Dance, hits from behind count too
 			{
 				pct += ambush;
 				hit.m_staggerMultiplier = Mathf.Max(hit.m_staggerMultiplier, 100f);   // 100+ always staggers

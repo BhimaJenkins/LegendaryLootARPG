@@ -694,6 +694,8 @@ namespace LegendaryLoot.Data
 		public Dictionary<string, float> Skills = new Dictionary<string, float>();
 		/// <summary>Stats, by affix ID: IncreaseHealth, IncreaseStamina, IncreaseEitr, ModifyEitrRegen, ModifyMovementSpeed...</summary>
 		public Dictionary<string, float> Stats = new Dictionary<string, float>();
+		/// <summary>Armor weights the class is trained in (Heavy, Medium, Mage); other pieces count for half. Empty = any.</summary>
+		public List<string> Armor = new List<string>();
 		public TrainerDef Trainer = new TrainerDef();
 		/// <summary>The class resource (Instinct...): shown on the talent screen's Class page, the trainer and the Character Sheet.</summary>
 		public ResourceDef Resource = new ResourceDef();

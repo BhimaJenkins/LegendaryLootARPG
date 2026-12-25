@@ -380,35 +380,64 @@ namespace LegendaryLoot.Classes
 			}
 		}
 
+		private static bool _myHit;   // inside a hit on you that the shields haven't seen yet
+
+		/// <summary>Marks the start and end of a hit landing on you.</summary>
+		[HarmonyPatch(typeof(Character), nameof(Character.RPC_Damage))]
+		private static class Patch_HitScope
+		{
+			private static void Prefix(Character __instance) { _myHit = Me != null && __instance == Me; _noStagger = false; }
+			private static void Finalizer() { _myHit = false; _noStagger = false; }
+		}
+
+		/// <summary>
+		/// The shields take the hit after resistances but before armor: armor protects your health once the shield is
+		/// down, not the shield itself (heavy armor used to make the shield last several times longer).
+		/// </summary>
+		[HarmonyPatch(typeof(HitData), nameof(HitData.ApplyArmor))]
+		private static class Patch_BeforeArmor
+		{
+			[HarmonyPriority(Priority.Low)]
+			private static void Prefix(HitData __instance)
+			{
+				if (!_myHit) return;
+				_myHit = false;   // once per hit
+				ShieldAbsorb(__instance);
+			}
+		}
+
+		private static void ShieldAbsorb(HitData hit)
+		{
+			if (hit == null || Me == null || !IsMage) return;
+			float total = hit.GetTotalDamage();
+			if (total <= 0f) return;
+			float max = ShieldMax;
+			if (max > 0f) { _lastHit = Time.time; Chance("Eitr Shield absorbed", "hits taken"); }
+			if (max <= 0f || _shield <= 0f) return;
+
+			_noStagger = true;   // nothing staggers you while the shield holds
+			float absorbed = Mathf.Min(_shield, total);
+			_shield -= absorbed;
+			Proc("Eitr Shield absorbed", "hits taken", Me.GetCenterPoint(), popup: false);
+			hit.m_damage.Modify(Mathf.Clamp01((total - absorbed) / total));
+			if (_shield <= 0.01f)
+			{
+				_shield = 0f;
+				Proc("Eitr Shield broken", "times", Me.GetCenterPoint(), "Shield broken!");
+			}
+			StaticShieldStrike(hit);
+		}
+
+		/// <summary>Eitr Ward: part of what reaches your health (after armor) is paid with Eitr instead.</summary>
 		[HarmonyPatch(typeof(Character), nameof(Character.ApplyDamage))]
 		private static class Patch_Apply
 		{
 			[HarmonyPriority(Priority.Low)]
 			private static void Prefix(Character __instance, HitData hit)
 			{
-				_noStagger = false;
 				if (hit == null || __instance == null || __instance != Me || !IsMage) return;
+				if (_myHit) { _myHit = false; ShieldAbsorb(hit); }   // a hit that skipped the armor step
 				float total = hit.GetTotalDamage();
-				if (total <= 0f) return;
-				float max = ShieldMax;
-				if (max > 0f) { _lastHit = Time.time; Chance("Eitr Shield absorbed", "hits taken"); }
-
-				if (max > 0f && _shield > 0f)
-				{
-					_noStagger = true;   // nothing staggers you while the shield holds
-					float absorbed = Mathf.Min(_shield, total);
-					_shield -= absorbed;
-					Proc("Eitr Shield absorbed", "hits taken", Me.GetCenterPoint(), popup: false);
-					hit.m_damage.Modify(Mathf.Clamp01((total - absorbed) / total));
-					total -= absorbed;
-					if (_shield <= 0.01f)
-					{
-						_shield = 0f;
-						Proc("Eitr Shield broken", "times", Me.GetCenterPoint(), "Shield broken!");
-					}
-					StaticShieldStrike(hit);
-				}
-
 				float ward = Stat("EitrWard");
 				if (ward > 0f && total > 0f)
 				{
@@ -424,8 +453,6 @@ namespace LegendaryLoot.Classes
 					}
 				}
 			}
-
-			private static void Finalizer() => _noStagger = false;
 		}
 
 		[HarmonyPatch(typeof(Character), nameof(Character.AddStaggerDamage))]

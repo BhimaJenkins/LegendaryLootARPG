@@ -7,6 +7,12 @@ https://github.com/BhimaJenkins/LegendaryLootARPG/blob/main/OLD_CHANGELOG.md)
 - **Equipment limits with Hunter Legacy and Magic Supremacy:** only one quiver or tome can be worn at a time (wearing
   one takes off the other), only one belt in the Utility slots, and only two rings in the Trinket slots. Tomes no
   longer go in the Trinket slots, since Magic Supremacy gives them a slot of their own.
+- **Eitr Shield and Static Shield take hits before armor.** Armor protects your health once the shield is down, not
+  the shield itself; heavy armor no longer makes the shield last several times longer.
+- **Class armor proficiency:** each class is trained in some armor weights (Warrior: heavy and medium; Mage: mage and
+  medium; Hunter and Rogue: medium). Heavy means the base item slows you, mage means it gives Eitr regen, medium is
+  everything else; affixes don't change it. A helmet, chest or legs piece outside your class's training counts for
+  half its armor, and its tooltip says so. Capes aren't affected. Set in classes.yml (armor).
 
 ## 0.0.96
 - **Fixed the black screen when leaving a dungeon.** The Mage's Overload-ready effect left a stray record in the world

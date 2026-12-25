@@ -181,8 +181,19 @@ namespace LegendaryLoot.Classes
 			{
 				if (__instance != Player.m_localPlayer) return;
 				Gain(InstinctPerDodge, "Hunter");
-				Gain(1f, "Rogue");   // a perfect dodge: one combo point
+				// The game calls this once per hit dodged through, so one roll through a pack could give 5 points.
+				// One combo point per dodge.
+				if (!_dodgeGave) { _dodgeGave = true; Gain(1f, "Rogue"); }
 			}
+		}
+
+		private static bool _dodgeGave;
+
+		/// <summary>Each new dodge can give its combo point again.</summary>
+		[HarmonyPatch(typeof(Player), nameof(Player.Dodge))]
+		private static class Patch_NewDodge
+		{
+			private static void Postfix(Player __instance) { if (__instance == Player.m_localPlayer) _dodgeGave = false; }
 		}
 
 		/// <summary>Runs before everything else in the player's update (Keen Combat reads its button afterwards).</summary>

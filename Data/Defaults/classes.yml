@@ -139,7 +139,6 @@ classes:
       talk: ["The wind tells you where the deer went.", "Never waste an arrow.", "Your beast knows more than you think."]
   - id: Rogue
     name: Rogue
-    available: false   # coming soon: unlock once the Assassin side has been tested
     armor: [Medium]   # armor weights it's trained in; other pieces count for half (Heavy, Medium, Mage)
     description: "Fast and daring: knives, crits, sneak attacks, or a swashbuckling duelist."
     skills: { Knives: 10, Swords: 10, Axes: 10, Sneak: 10 }

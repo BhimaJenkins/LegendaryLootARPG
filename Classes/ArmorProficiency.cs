@@ -7,8 +7,8 @@ namespace LegendaryLoot.Classes
 	/// <summary>
 	/// Class armor proficiency. Every helmet, chest and legs piece has a weight, read from the base item (affixes don't
 	/// change it, so "no run-speed penalty" can't hide heavy armor):
+	///   Mage   — the base item gives Eitr regen (Eitr-weave, Embla, Magic Supremacy's robes...), even if it also slows you
 	///   Heavy  — the base item slows you (iron, padded, carapace, flametal...)
-	///   Mage   — the base item gives Eitr regen (Eitr-weave, Embla, Magic Supremacy's robes...)
 	///   Medium — everything else (leather, troll, root, fenring...)
 	/// Each class lists the weights it's trained in (classes.yml, armor: [...]); a piece outside them counts for half its
 	/// armor (affix armor included), and its tooltip says so. Capes are never affected; no class, no effect.
@@ -28,8 +28,8 @@ namespace LegendaryLoot.Classes
 				case ItemDrop.ItemData.ItemType.Legs: break;
 				default: return Weight.None;
 			}
+			if (item.m_shared.m_eitrRegenModifier > 0.001f) return Weight.Mage;   // first: some robes also slow you
 			if (item.m_shared.m_movementModifier < -0.001f) return Weight.Heavy;
-			if (item.m_shared.m_eitrRegenModifier > 0.001f) return Weight.Mage;
 			return Weight.Medium;
 		}
 
@@ -51,6 +51,34 @@ namespace LegendaryLoot.Classes
 				case Weight.Heavy: return $"Too heavy for a {cls.Name}: armor halved";
 				case Weight.Mage: return $"Mage armor doesn't suit a {cls.Name}: armor halved";
 				default: return $"Too light for a {cls.Name}: armor halved";
+			}
+		}
+
+		/// <summary>lla-armor: each worn piece's weight, armor and what it counts for.</summary>
+		[HarmonyPatch(typeof(Terminal), nameof(Terminal.InitTerminal))]
+		private static class Patch_Command
+		{
+			private static void Postfix()
+			{
+				new Terminal.ConsoleCommand("lla-armor", "- Legendary Loot: your armor by piece, with your class's armor training", args =>
+				{
+					Player p = Player.m_localPlayer;
+					if (p == null) { args.Context.AddString("Load into a world first."); return; }
+					ClassDef cls = ClassSystem.Current;
+					args.Context.AddString(cls == null ? "No class: armor counts in full."
+						: $"{cls.Name}: trained in {(cls.Armor == null || cls.Armor.Count == 0 ? "any armor" : string.Join(", ", cls.Armor))}.");
+					foreach (ItemDrop.ItemData item in p.GetInventory().GetEquippedItems())
+					{
+						Weight w = Of(item);
+						if (w == Weight.None) continue;
+						bool off = OffClass(item, out _, out _);
+						float armor = item.GetArmor();
+						args.Context.AddString($"  {Localization.instance.Localize(item.m_shared.m_name)}: {w}, armor {armor:0.#}" +
+						                       (off ? $", counts {armor * OffClassShare:0.#} (off-class)" : "") +
+						                       $" [speed {item.m_shared.m_movementModifier * 100f:0.#}%, eitr regen {item.m_shared.m_eitrRegenModifier * 100f:0.#}%]");
+					}
+					args.Context.AddString($"Body armor: {p.GetBodyArmor():0.#}");
+				});
 			}
 		}
 

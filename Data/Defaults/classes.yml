@@ -145,7 +145,7 @@ classes:
     stats: { IncreaseStamina: 15, ModifyMovementSpeed: 5 }
     resource: { name: Combo Points, fills: "Up to 5: one each for a crit, a sneak attack and a hit from behind, and one for a perfect dodge.", empties: "Kept until spent; the ability spends all of them, and each point makes it stronger." }
     abilities:
-      - { side: 0, name: "Shadow Dance", text: "Invisible for 2 s + 1 s per combo point (up to 7 s); every hit counts as a sneak attack.", built: true }
+      - { side: 0, name: "Shadow Dance", text: "Invisible for 2 s + 1 s per combo point (up to 7 s); every hit deals double damage and gives 5 stamina.", built: true }
       - { side: 1, name: "Reaver's Cross", text: "A long-range magical X slash (12 m, 300% weapon damage), then +30% run speed and +30% armor for 10 s.", built: false }
     trainer:
       name: "Rogue Trainer"

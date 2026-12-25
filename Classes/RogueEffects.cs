@@ -26,7 +26,7 @@ namespace LegendaryLoot.Classes
 	/// </summary>
 	public static class RogueEffects
 	{
-		public const float ShadowDanceBase = 2f, ShadowDancePerPoint = 1f;
+		public const float ShadowDanceBase = 2f, ShadowDancePerPoint = 1f, ShadowDanceDamage = 2f, ShadowDanceStamina = 5f;
 		public const float VanishBelow = 0.4f, VanishSeconds = 6f, VanishCooldown = 90f;
 		public const float DeathMarkEvery = 20f, DeathMarkSeconds = 6f;
 		public const float BleedSeconds = 3f, BleedTicks = 3f;
@@ -65,12 +65,17 @@ namespace LegendaryLoot.Classes
 			bool crit = Crits.LastHit == hit && Crits.LastCrit;
 			bool realSneak = Crits.IsSneakAttack(target, hit);
 			bool dance = Buffs.Has("shadowdance");
-			bool sneak = realSneak || dance;
+			bool sneak = realSneak;
 			bool behind = IsBehind(self, target);
 			bool boss = target.IsBoss();
 
-			// Shadow Dance: every hit counts as a sneak attack (vanilla already gives a real one its bonus).
-			if (dance && !realSneak && hit.m_backstabBonus > 1f) hit.m_damage.Modify(hit.m_backstabBonus);
+			// Shadow Dance: every hit deals double damage (a real sneak attack keeps vanilla's bonus instead) and gives
+			// back stamina.
+			if (dance)
+			{
+				if (!realSneak) hit.m_damage.Modify(ShadowDanceDamage);
+				self.AddStamina(ShadowDanceStamina);
+			}
 
 			float pct = 0f;
 			float ambush = Stat("Ambush");
@@ -196,7 +201,7 @@ namespace LegendaryLoot.Classes
 
 		// ---------- the ability ----------
 
-		/// <summary>Shadow Dance: invisible for 2 s + 1 s per combo point, and every hit counts as a sneak attack.</summary>
+		/// <summary>Shadow Dance: invisible for 2 s + 1 s per combo point; every hit deals double damage and gives 5 stamina.</summary>
 		public static void ShadowDance(Player p, int points)
 		{
 			points = Mathf.Clamp(points, 1, ClassAbility.ComboMax);
@@ -205,7 +210,7 @@ namespace LegendaryLoot.Classes
 			Stealth.Hide(p, secs);
 			p.Message(MessageHud.MessageType.Center, $"Shadow Dance! ({points} combo point{(points == 1 ? "" : "s")})");
 			LegendaryLoot.Powers.Fx.Broadcast("fx_DvergerMage_Mistile_die", p.GetCenterPoint(), 1f);   // everyone nearby sees it
-			ClassAbility.ShowIcon(p, "Shadow Dance", $"Invisible, and every hit counts as a sneak attack ({secs:0} s).", secs, Icon("R-AM1"));
+			ClassAbility.ShowIcon(p, "Shadow Dance", $"Invisible; hits deal double damage and give {ShadowDanceStamina:0} stamina ({secs:0} s).", secs, Icon("R-AM1"));
 		}
 
 		private static Sprite Icon(string talent)

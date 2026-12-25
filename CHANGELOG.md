@@ -3,6 +3,11 @@
 (Numbering restarted at 0.0.1 after 0.9.9. The history before the restart is in OLD_CHANGELOG.md on GitHub:
 https://github.com/BhimaJenkins/LegendaryLootARPG/blob/main/OLD_CHANGELOG.md)
 
+## 0.0.97
+- **Equipment limits with Hunter Legacy and Magic Supremacy:** only one quiver or tome can be worn at a time (wearing
+  one takes off the other), only one belt in the Utility slots, and only two rings in the Trinket slots. Tomes no
+  longer go in the Trinket slots, since Magic Supremacy gives them a slot of their own.
+
 ## 0.0.96
 - **Fixed the black screen when leaving a dungeon.** The Mage's Overload-ready effect left a stray record in the world
   each time it played, and the loading screen waited for it forever. Effects no longer leave records, and strays already

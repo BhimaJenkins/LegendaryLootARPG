@@ -98,9 +98,31 @@ namespace LegendaryLoot.Bags
 		private static bool IsVanillaTrinket(ItemDrop.ItemData item) =>
 			item.m_shared.m_itemType == ItemDrop.ItemData.ItemType.Trinket && VanillaItems.Contains(PrefabName(item));
 
-		/// <summary>Magic Supremacy's (and others') tomes go with the trinkets.</summary>
-		private static bool IsTome(ItemDrop.ItemData item) =>
-			PrefabName(item).IndexOf("tome", StringComparison.OrdinalIgnoreCase) >= 0;
+		/// <summary>
+		/// Hunter Legacy's quivers and Magic Supremacy's tomes. Those mods wear them in slots of their own (the item stays
+		/// in the bag), so they never go in the panel, and only one of them can be worn at a time.
+		/// </summary>
+		public static bool IsQuiverOrTome(ItemDrop.ItemData item)
+		{
+			string n = PrefabName(item);
+			return n.IndexOf("quiver", StringComparison.OrdinalIgnoreCase) >= 0 || n.IndexOf("tome", StringComparison.OrdinalIgnoreCase) >= 0;
+		}
+
+		private static bool HasWord(ItemDrop.ItemData item, string word)
+		{
+			string name = Localization.instance != null ? Localization.instance.Localize(item.m_shared.m_name) : item.m_shared.m_name;
+			return System.Text.RegularExpressions.Regex.IsMatch(name ?? "", $@"\b{word}\b", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+		}
+
+		/// <summary>Megingjord and other belts: one at a time.</summary>
+		private static bool IsBelt(ItemDrop.ItemData item) =>
+			PrefabName(item).IndexOf("belt", StringComparison.OrdinalIgnoreCase) >= 0 || HasWord(item, "belt");
+
+		/// <summary>Magic Supremacy's Inspiration Rings and other rings: two at a time.</summary>
+		private static bool IsRing(ItemDrop.ItemData item) =>
+			PrefabName(item).IndexOf("InspirationTrinket", StringComparison.OrdinalIgnoreCase) >= 0 || HasWord(item, "ring");
+
+		public const int MaxBelts = 1, MaxRings = 2;
 
 		public static int SectionFor(ItemDrop.ItemData item)
 		{
@@ -110,12 +132,12 @@ namespace LegendaryLoot.Bags
 				case ItemDrop.ItemData.ItemType.Shoulder:
 				case ItemDrop.ItemData.ItemType.Chest:
 				case ItemDrop.ItemData.ItemType.Legs: return Armor;
-				case ItemDrop.ItemData.ItemType.Trinket: return Trinket;
-				case ItemDrop.ItemData.ItemType.Utility: return IsTome(item) ? Trinket : Utility;
+				case ItemDrop.ItemData.ItemType.Trinket: return IsQuiverOrTome(item) ? -1 : Trinket;
+				case ItemDrop.ItemData.ItemType.Utility: return IsQuiverOrTome(item) ? -1 : Utility;
 				case ItemDrop.ItemData.ItemType.Consumable: return Food;
 				case ItemDrop.ItemData.ItemType.Ammo:
 				case ItemDrop.ItemData.ItemType.AmmoNonEquipable: return Ammo;
-				default: return IsTome(item) ? Trinket : -1;
+				default: return -1;
 			}
 		}
 
@@ -463,6 +485,11 @@ namespace LegendaryLoot.Bags
 			}
 			if (vanillaTrinket != null && p.m_trinketItem != vanillaTrinket) p.EquipItem(vanillaTrinket);
 
+			// One belt, two rings: extras go back to the bag (what was already worn stays).
+			changed |= Limit(p, inv, Utility, IsBelt, MaxBelts, "Only one belt can be worn at a time");
+			changed |= Limit(p, inv, Trinket, IsRing, MaxRings, "Only two rings can be worn at a time");
+			changed |= OneQuiverOrTome(p, inv, null);
+
 			Extras.Clear();
 			for (int s = Utility; s <= Trinket; s++)
 			for (int i = 0; i < Cols; i++)
@@ -471,7 +498,7 @@ namespace LegendaryLoot.Bags
 				if (it == null) continue;
 				if (it == p.m_utilityItem || it == p.m_trinketItem) continue;
 				ItemDrop.ItemData.ItemType type = it.m_shared.m_itemType;
-				if (type == ItemDrop.ItemData.ItemType.Utility && p.m_utilityItem == null && !IsTome(it)) { p.EquipItem(it); continue; }
+				if (type == ItemDrop.ItemData.ItemType.Utility && p.m_utilityItem == null) { p.EquipItem(it); continue; }
 				if (type == ItemDrop.ItemData.ItemType.Trinket && p.m_trinketItem == null) { p.EquipItem(it); continue; }
 				if (!it.m_equipped) { it.m_equipped = true; changed = true; }
 				Extras.Add(it);
@@ -490,6 +517,70 @@ namespace LegendaryLoot.Bags
 				if ((s == Armor || s == Utility || s == Trinket) && it.m_equipped) WornLast[it] = s;
 			}
 			if (changed) inv.Changed();
+		}
+
+		/// <summary>
+		/// Keeps at most <paramref name="max"/> items of a kind in a panel section. Items worn before (and vanilla's own
+		/// utility item) are kept first; the rest go back to the bag.
+		/// </summary>
+		private static bool Limit(Player p, Inventory inv, int section, Func<ItemDrop.ItemData, bool> kind, int max, string message)
+		{
+			var found = new List<ItemDrop.ItemData>();
+			for (int i = 0; i < Cols; i++)
+			{
+				ItemDrop.ItemData it = At(inv, section, i);
+				if (it != null && kind(it)) found.Add(it);
+			}
+			if (found.Count <= max) return false;
+			found.Sort((a, b) => Rank(p, b).CompareTo(Rank(p, a)));
+			bool changed = false;
+			for (int i = max; i < found.Count; i++)
+			{
+				ItemDrop.ItemData it = found[i];
+				Vector2i free = FreeBagSlot(inv);
+				if (free.x < 0) continue;
+				if (p.IsItemEquiped(it)) p.UnequipItem(it, false);
+				it.m_gridPos = free;
+				it.m_equipped = false;
+				changed = true;
+			}
+			if (changed) p.Message(MessageHud.MessageType.Center, message);
+			return changed;
+		}
+
+		private static int Rank(Player p, ItemDrop.ItemData it) =>
+			(it == p.m_utilityItem || it == p.m_trinketItem ? 2 : 0) + (WornLast.ContainsKey(it) ? 1 : 0);
+
+		/// <summary>
+		/// Only one quiver or tome worn: takes off every other one (keeping <paramref name="keep"/>, or the first found).
+		/// Their mods' own "is it equipped" answer counts their slots.
+		/// </summary>
+		private static bool OneQuiverOrTome(Player p, Inventory inv, ItemDrop.ItemData keep)
+		{
+			bool changed = false;
+			foreach (ItemDrop.ItemData it in new List<ItemDrop.ItemData>(inv.m_inventory))
+			{
+				if (it == keep || !IsQuiverOrTome(it) || !p.IsItemEquiped(it)) continue;
+				if (keep == null) { keep = it; continue; }
+				p.UnequipItem(it, false);
+				changed = true;
+			}
+			if (changed) p.Message(MessageHud.MessageType.Center, "Only one quiver or tome can be worn at a time");
+			return changed;
+		}
+
+		/// <summary>Equipping a quiver or tome takes off the other one first (like swapping a helmet).</summary>
+		[HarmonyPatch(typeof(Humanoid), nameof(Humanoid.EquipItem))]
+		private static class Patch_OneQuiverOrTome
+		{
+			[HarmonyPriority(Priority.First)]
+			private static void Prefix(Humanoid __instance, ItemDrop.ItemData item)
+			{
+				if (item == null || !(__instance is Player p) || p != Player.m_localPlayer || !IsQuiverOrTome(item)) return;
+				if (p.IsItemEquiped(item)) return;
+				try { OneQuiverOrTome(p, p.m_inventory, item); }
+				catch (Exception e) { Plugin.Debug($"[EquipPanel] quiver/tome swap: {e.Message}"); }
+			}
 		}
 
 		/// <summary>Puts vanilla's worn utility item or trinket into a free panel slot (or swaps out an extra).</summary>

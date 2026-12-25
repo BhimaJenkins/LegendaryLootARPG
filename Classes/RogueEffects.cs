@@ -115,10 +115,16 @@ namespace LegendaryLoot.Classes
 				}
 			}
 
-			// Combo points: one for each of crit, sneak attack and from behind.
-			int points = (crit ? 1 : 0) + (sneak ? 1 : 0) + (behind ? 1 : 0);
+			// Combo points: one for each of crit, sneak attack and from behind. A crit gives its point at most every
+			// CritPointCooldown seconds (fast attacks with lots of crit chance otherwise kept the bar full).
+			bool critPoint = crit && Time.time - _lastCritPoint >= CritPointCooldown;
+			if (critPoint) _lastCritPoint = Time.time;
+			int points = (critPoint ? 1 : 0) + (sneak ? 1 : 0) + (behind ? 1 : 0);
 			if (points > 0) ClassAbility.Gain(points, "Rogue");
 		}
+
+		public const float CritPointCooldown = 5f;
+		private static float _lastCritPoint = -999f;
 
 		private static bool IsBehind(Player self, Character target)
 		{

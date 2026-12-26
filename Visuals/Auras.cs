@@ -262,30 +262,25 @@ namespace LegendaryLoot.Visuals
 
 		/// <summary>
 		/// Every mesh on the character (body, armor, hair, what's in hand) shows a flat unlit color until the aura ends:
-		/// no light, no shine, a pure silhouette. The original materials go back when it ends.
+		/// no light, no shine, a pure silhouette. Re-applied every frame (the game refreshes the character's look, and
+		/// gear can change mid-aura); the original materials go back when it ends.
 		/// </summary>
 		private static void Silhouette(Character c, Runner runner, string hex)
 		{
 			if (!ColorUtility.TryParseHtmlString(hex.Trim().StartsWith("#") ? hex.Trim() : "#" + hex.Trim(), out Color color)) color = Color.black;
 			if (_unlit == null)
 			{
-				Shader sh = Shader.Find("Unlit/Color");
-				if (sh == null) { Plugin.Debug("[Aura] no Unlit/Color shader: silhouette off."); return; }
+				Shader sh = Shader.Find("Unlit/Color")
+				            ?? Resources.FindObjectsOfTypeAll<Shader>().FirstOrDefault(x => x != null && x.name == "Unlit/Color")
+				            ?? Shader.Find("Unlit/Texture");
+				if (sh == null) { Plugin.Log.LogWarning("Aura silhouette: the game has no unlit shader to use, so it's off."); return; }
 				_unlit = new Material(sh) { name = "LLA_Silhouette" };
 			}
-			var mat = new Material(_unlit) { color = color };
-			runner.Silhouette = mat;
-			foreach (Renderer r in c.GetComponentsInChildren<Renderer>())
-			{
-				if (r == null || r is ParticleSystemRenderer || r is TrailRenderer || r is LineRenderer || !r.enabled) continue;
-				if (r.transform.IsChildOf(runner.transform)) continue;
-				Material[] original = r.sharedMaterials;
-				if (original == null || original.Length == 0) continue;
-				runner.Swapped.Add(new KeyValuePair<Renderer, Material[]>(r, original));
-				var black = new Material[original.Length];
-				for (int i = 0; i < black.Length; i++) black[i] = mat;
-				r.sharedMaterials = black;
-			}
+			runner.Silhouette = new Material(_unlit) { color = color };
+			if (runner.Silhouette.HasProperty("_MainTex")) runner.Silhouette.mainTexture = Texture2D.whiteTexture;
+			runner.Target = c;
+			runner.Blackout();
+			Plugin.Debug($"[Aura] silhouette {hex} on {runner.Swapped.Count} meshes ({runner.Silhouette.shader.name}).");
 		}
 
 		/// <summary>The body's main bones (hips, spine, head, arms, legs), for meshes the game won't let us read.</summary>
@@ -361,7 +356,34 @@ namespace LegendaryLoot.Visuals
 		{
 			public readonly List<ParticleSystem> Systems = new List<ParticleSystem>();
 			public readonly List<KeyValuePair<Renderer, Material[]>> Swapped = new List<KeyValuePair<Renderer, Material[]>>();
+			private readonly Dictionary<Renderer, int> _index = new Dictionary<Renderer, int>();
 			public Material Silhouette;
+			public Character Target;
+
+			/// <summary>Puts the silhouette on every mesh of the character that doesn't have it (remembering its own materials).</summary>
+			public void Blackout()
+			{
+				if (Silhouette == null || Target == null) return;
+				foreach (Renderer r in Target.GetComponentsInChildren<Renderer>())
+				{
+					if (r == null || r is ParticleSystemRenderer || r is TrailRenderer || r is LineRenderer) continue;
+					if (r.transform.IsChildOf(transform)) continue;
+					Material[] now = r.sharedMaterials;
+					if (now == null || now.Length == 0) continue;
+					if (now.All(m => m == Silhouette)) continue;
+					// New, or the game put its own materials back: remember those, then black it out again.
+					if (_index.TryGetValue(r, out int i)) Swapped[i] = new KeyValuePair<Renderer, Material[]>(r, now);
+					else { _index[r] = Swapped.Count; Swapped.Add(new KeyValuePair<Renderer, Material[]>(r, now)); }
+					var black = new Material[now.Length];
+					for (int k = 0; k < black.Length; k++) black[k] = Silhouette;
+					r.sharedMaterials = black;
+				}
+			}
+
+			private void LateUpdate()
+			{
+				if (!_stopping && Time.time < StopAt) Blackout();
+			}
 			public float StopAt, FadeOut, MaxLife;
 			private bool _stopping;
 
@@ -371,6 +393,8 @@ namespace LegendaryLoot.Visuals
 				foreach (KeyValuePair<Renderer, Material[]> kv in Swapped)
 					if (kv.Key != null) kv.Key.sharedMaterials = kv.Value;
 				Swapped.Clear();
+				_index.Clear();
+				Target = null;
 				if (Silhouette != null) { Destroy(Silhouette); Silhouette = null; }
 			}
 

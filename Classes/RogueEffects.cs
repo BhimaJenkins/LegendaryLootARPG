@@ -175,8 +175,12 @@ namespace LegendaryLoot.Classes
 
 		// ---------- knife stamina ----------
 
+		/// <summary>A knife in hand: one knife, dual knives (one two-handed item), or a knife in the left hand (dual-wield mods).</summary>
 		private static bool HoldingKnife(Player p) =>
-			p?.GetCurrentWeapon()?.m_shared != null && p.GetCurrentWeapon().m_shared.m_skillType == Skills.SkillType.Knives;
+			p != null && (IsKnife(p.GetCurrentWeapon()) || IsKnife(p.m_rightItem) || IsKnife(p.m_leftItem));
+
+		private static bool IsKnife(ItemDrop.ItemData item) =>
+			item?.m_shared != null && item.m_shared.m_skillType == Skills.SkillType.Knives;
 
 		/// <summary>KnifeStaminaUse: knife attacks cost this % less stamina.</summary>
 		[HarmonyPatch(typeof(Attack), nameof(Attack.GetAttackStamina))]

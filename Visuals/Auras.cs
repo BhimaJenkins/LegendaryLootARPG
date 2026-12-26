@@ -368,6 +368,8 @@ namespace LegendaryLoot.Visuals
 				{
 					if (r == null || r is ParticleSystemRenderer || r is TrailRenderer || r is LineRenderer) continue;
 					if (r.transform.IsChildOf(transform)) continue;
+					// Weapon swing trails are left alone (other mods, like GooCosmetics, manage their materials).
+					if (r.GetComponentInParent<MeleeWeaponTrail>() != null || r.name.IndexOf("trail", StringComparison.OrdinalIgnoreCase) >= 0) continue;
 					Material[] now = r.sharedMaterials;
 					if (now == null || now.Length == 0) continue;
 					if (now.All(m => m == Silhouette)) continue;

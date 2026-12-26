@@ -371,14 +371,19 @@ namespace LegendaryLoot.Visuals
 					Material[] now = r.sharedMaterials;
 					if (now == null || now.Length == 0) continue;
 					if (now.All(m => m == Silhouette)) continue;
-					// New, or the game put its own materials back: remember those, then black it out again.
-					if (_index.TryGetValue(r, out int i)) Swapped[i] = new KeyValuePair<Renderer, Material[]>(r, now);
-					else { _index[r] = Swapped.Count; Swapped.Add(new KeyValuePair<Renderer, Material[]>(r, now)); }
+					// The game makes its own copy of a material to recolor it (skin, hair): a copy of ours is still ours,
+					// never something to put back. Remember only the game's real materials: the first time we see the
+					// mesh, or when the game has swapped in all-new ones (gear changed).
+					bool fresh = !now.Any(IsOurs);
+					if (_index.TryGetValue(r, out int i)) { if (fresh) Swapped[i] = new KeyValuePair<Renderer, Material[]>(r, now); }
+					else if (fresh) { _index[r] = Swapped.Count; Swapped.Add(new KeyValuePair<Renderer, Material[]>(r, now)); }
 					var black = new Material[now.Length];
 					for (int k = 0; k < black.Length; k++) black[k] = Silhouette;
 					r.sharedMaterials = black;
 				}
 			}
+
+			private static bool IsOurs(Material m) => m != null && m.name.StartsWith("LLA_Silhouette", StringComparison.Ordinal);
 
 			private void LateUpdate()
 			{

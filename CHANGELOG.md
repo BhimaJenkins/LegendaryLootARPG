@@ -3,6 +3,22 @@
 (Numbering restarted at 0.0.1 after 0.9.9. The history before the restart is in OLD_CHANGELOG.md on GitHub:
 https://github.com/BhimaJenkins/LegendaryLootARPG/blob/main/OLD_CHANGELOG.md)
 
+## 0.0.98
+- **The Rogue is playable: the Assassin side.** Crits (at most one point every 5 s), sneak attacks, hits from behind
+  and perfect dodges (one per dodge) build up to 5 **combo points**, kept until you spend them. Shown as five
+  circles above the XP bar.
+  - **Shadow Dance** (RT): you turn into a black silhouette wrapped in shadow smoke and vanish for 2 s + 1 s per
+    combo point. Every hit deals double damage and gives back 5 stamina.
+  - Assassin talents: **Light Feet**, **Keen Edge**, **Silent Step**, **Ambush** (sneak attacks, and hits from behind
+    during Shadow Dance, deal +50% and stagger), **Bleed Out**, **Precision**, **Shadowstep** (a perfect dodge hides
+    you for 2 s in white smoke; a sneak attack out of it deals x3), **Twin Fangs**, **Opportunist**, **Death Mark**,
+    **Vanish** (below 40% health: hidden for 6 s and heal 20%), **Cutpurse** and **Assassinate** (a sneak attack kills
+    a non-boss below 30% health). Minor talents add Knives, Sneak, crit, stamina, and knife stamina use and regen.
+  - Rogues are trained in medium armor. The Swashbuckler side comes in a later build.
+- **Body auras** (`auras.yml`): particle effects that stream off your body and armor, tunable in game; `lla-aura`
+  shows one on you and `lla-aura materials <text>` lists the game's particle materials to borrow.
+- Sounds added to the audio folder after the game started now play the first time they're needed.
+
 ## 0.0.97
 - **Equipment limits with Hunter Legacy and Magic Supremacy:** only one quiver or tome can be worn at a time (wearing
   one takes off the other), only one belt in the Utility slots, and only two rings in the Trinket slots. Tomes no

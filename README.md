@@ -113,7 +113,8 @@ shows when the next ones appear.
 ## Classes
 
 Pick a class at its trainer and level it up to 60. Each class has its own talent tree, resource and abilities. The
-Warrior, the Hunter and the Mage (its Elementalist side; Seidr comes later) are playable now; the Rogue is coming soon.
+Warrior, the Hunter, the Mage (its Elementalist side; Seidr comes later) and the Rogue (its Assassin side; the
+Swashbuckler comes later) are playable now.
 
 **Fully controller friendly.** Every class screen works with a controller as well as mouse and keyboard: the talent
 tree (left stick to move, A to add a point, X to remove one, Y to confirm, LB for the class info page, B to close),
@@ -137,6 +138,13 @@ and talents trigger from your normal attacks and blocks.
   your health (growing into a **Static Shield** that strikes back with lightning), **Attunement** (hit an enemy with
   fire then frost, or frost then fire, to shatter it), **Overload**, **Arcane Surge** and **Spell Echo**. Talents that
   go off show a pop-up over your head, with sounds and icons by the Ether bar; tune the pop-ups in `proctext.yml`.
+- **Rogue**: a knife-wielding killer (Assassin) or a swashbuckling duelist (Swashbuckler, coming in a later build).
+  Crits, sneak attacks, hits from behind and perfect dodges build up to 5 **combo points** (shown as five circles),
+  kept until you spend them on **Shadow Dance**: you turn to shadow and vanish for 2 s + 1 s per point, and every hit
+  deals double damage and gives back stamina. Assassin talents include **Ambush** (sneak attacks hit harder and
+  stagger), **Bleed Out**, **Shadowstep** (a perfect dodge hides you), **Death Mark**, **Vanish** (escape when you're
+  low) and **Assassinate** (a sneak attack finishes a wounded enemy). The shadow effects are tunable in `auras.yml`
+  (`lla-aura` shows them on you).
 - **Trainers by the spawn stones.** In every world, the class trainers stand beside the stone circle
   where you start, and the map pings them the first time each character comes by. You can also build a trainer
   for free from the hammer's Misc tab (any class you've played, or any if you have no class yet). At a trainer you
@@ -151,7 +159,7 @@ and talents trigger from your normal attacks and blocks.
 - Each class adds skill levels (on top of your real skill, past 100 like +skill gear) and some health, stamina or
   Eitr.
 - **Armor training**: each class is trained in some armor. The Warrior wears heavy and medium armor, the Mage mage
-  robes and medium armor, the Hunter medium armor. A helmet, chest or legs piece outside your training counts for
+  robes and medium armor, the Hunter and the Rogue medium armor. A helmet, chest or legs piece outside your training counts for
   half its armor (its tooltip says so). Mage armor is anything that gives Eitr regen, heavy armor slows you, medium is
   the rest; affixes don't change it. `lla-armor` lists what you're wearing. Set in `classes.yml` (`armor`).
 - Classes are on by default; turn off `6 - Classes / Enabled` to play without them (your class and XP are kept).

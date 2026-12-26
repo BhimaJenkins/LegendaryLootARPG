@@ -15,6 +15,8 @@ namespace LegendaryLoot.Classes
 	///   KnifeCritChance     crit chance with knives (Powers/Crits)   DualKnifeSpeed % dual knives attack faster (Powers/AttackSpeed)
 	///   Ambush %            sneak attacks deal this much more and stagger
 	///   BleedOut %          knife hits bleed for this % of the hit over 3 s
+	///   KnifeStaminaUse %   knife attacks cost less stamina
+	///   KnifeStaminaRegen % stamina regenerates faster while you hold a knife
 	///   Shadowstep s        a perfect dodge hides you this long (enemies right next to you still see you)
 	///   Opportunist %       more damage to enemies that aren't targeting you
 	///   DeathMark %         every 20 s your next crit marks the target for 6 s: it takes this much more damage from you
@@ -169,6 +171,36 @@ namespace LegendaryLoot.Classes
 			GameObject go = UnityEngine.Object.Instantiate(prefab, pos + Vector3.up * 0.5f, Quaternion.identity);
 			ItemDrop drop = go.GetComponent<ItemDrop>();
 			if (drop != null) drop.SetStack(coins);
+		}
+
+		// ---------- knife stamina ----------
+
+		private static bool HoldingKnife(Player p) =>
+			p?.GetCurrentWeapon()?.m_shared != null && p.GetCurrentWeapon().m_shared.m_skillType == Skills.SkillType.Knives;
+
+		/// <summary>KnifeStaminaUse: knife attacks cost this % less stamina.</summary>
+		[HarmonyPatch(typeof(Attack), nameof(Attack.GetAttackStamina))]
+		private static class Patch_KnifeStamina
+		{
+			private static void Postfix(Attack __instance, ref float __result)
+			{
+				if (__instance.m_character != Me || !IsRogue || __instance.m_weapon?.m_shared == null) return;
+				if (__instance.m_weapon.m_shared.m_skillType != Skills.SkillType.Knives) return;
+				float less = Stat("KnifeStaminaUse");
+				if (less > 0f) __result *= Mathf.Max(0f, 1f - less / 100f);
+			}
+		}
+
+		/// <summary>KnifeStaminaRegen: stamina regenerates this % faster while you hold a knife.</summary>
+		[HarmonyPatch(typeof(SEMan), nameof(SEMan.ModifyStaminaRegen))]
+		private static class Patch_KnifeRegen
+		{
+			private static void Postfix(SEMan __instance, ref float staminaMultiplier)
+			{
+				if (__instance.m_character != Me || !IsRogue || !HoldingKnife(Me)) return;
+				float more = Stat("KnifeStaminaRegen");
+				if (more > 0f) staminaMultiplier *= 1f + more / 100f;
+			}
 		}
 
 		/// <summary>

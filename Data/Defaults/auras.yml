@@ -16,10 +16,12 @@
 #   speed:           how fast particles leave the body, m/s.
 #   noise:           swirl strength; noiseFrequency: how busy the swirl is.
 # fadeOut: seconds to stop emitting at the end (particles already out finish their life).
+# silhouette: turns the character into a flat, unlit color while the aura lasts (#000000 = pure black); leave out for none.
 
 auras:
   ShadowDance:
     fadeOut: 0.4
+    silhouette: "#000000"   # vanta black while dancing
     layers:
       # Dark shadow smoke rolling off the body.
       - material: smoke

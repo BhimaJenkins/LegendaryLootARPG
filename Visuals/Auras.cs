@@ -46,6 +46,8 @@ namespace LegendaryLoot.Visuals
 			public List<Layer> Layers { get; set; } = new List<Layer>();
 			/// <summary>Seconds over which the aura stops emitting at its end (particles already out finish their life).</summary>
 			public float FadeOut { get; set; } = 0.4f;
+			/// <summary>Turns the character into a flat, unlit silhouette of this color while the aura lasts (#000000 = pure black). Empty: off.</summary>
+			public string Silhouette { get; set; } = "";
 		}
 
 		public class AuraFile
@@ -147,6 +149,7 @@ namespace LegendaryLoot.Visuals
 				foreach (SkinnedMeshRenderer smr in meshes) runner.Systems.Add(Emitter(root.transform, smr.transform, layer, src, sources, smr));
 				foreach (Transform bone in bones) runner.Systems.Add(Emitter(root.transform, bone, layer, src, sources, null));
 			}
+			if (!string.IsNullOrWhiteSpace(aura.Silhouette)) Silhouette(c, runner, aura.Silhouette);
 			runner.StopAt = Time.time + seconds;
 			runner.FadeOut = aura.FadeOut;
 			runner.MaxLife = aura.Layers.Max(l => l.Lifetime) + 0.2f;
@@ -159,7 +162,7 @@ namespace LegendaryLoot.Visuals
 		{
 			if (c == null) return;
 			Transform t = c.transform.Find("LLA_Aura_" + name);
-			if (t != null && t.TryGetComponent(out Runner r)) r.StopAt = Mathf.Min(r.StopAt, Time.time);
+			if (t != null && t.TryGetComponent(out Runner r)) { r.StopAt = Mathf.Min(r.StopAt, Time.time); r.Restore(); }
 		}
 
 		private static ParticleSystem Emitter(Transform root, Transform at, Layer l, Source src, int sources, SkinnedMeshRenderer mesh)
@@ -255,6 +258,36 @@ namespace LegendaryLoot.Visuals
 			return ps;
 		}
 
+		private static Material _unlit;
+
+		/// <summary>
+		/// Every mesh on the character (body, armor, hair, what's in hand) shows a flat unlit color until the aura ends:
+		/// no light, no shine, a pure silhouette. The original materials go back when it ends.
+		/// </summary>
+		private static void Silhouette(Character c, Runner runner, string hex)
+		{
+			if (!ColorUtility.TryParseHtmlString(hex.Trim().StartsWith("#") ? hex.Trim() : "#" + hex.Trim(), out Color color)) color = Color.black;
+			if (_unlit == null)
+			{
+				Shader sh = Shader.Find("Unlit/Color");
+				if (sh == null) { Plugin.Debug("[Aura] no Unlit/Color shader: silhouette off."); return; }
+				_unlit = new Material(sh) { name = "LLA_Silhouette" };
+			}
+			var mat = new Material(_unlit) { color = color };
+			runner.Silhouette = mat;
+			foreach (Renderer r in c.GetComponentsInChildren<Renderer>())
+			{
+				if (r == null || r is ParticleSystemRenderer || r is TrailRenderer || r is LineRenderer || !r.enabled) continue;
+				if (r.transform.IsChildOf(runner.transform)) continue;
+				Material[] original = r.sharedMaterials;
+				if (original == null || original.Length == 0) continue;
+				runner.Swapped.Add(new KeyValuePair<Renderer, Material[]>(r, original));
+				var black = new Material[original.Length];
+				for (int i = 0; i < black.Length; i++) black[i] = mat;
+				r.sharedMaterials = black;
+			}
+		}
+
 		/// <summary>The body's main bones (hips, spine, head, arms, legs), for meshes the game won't let us read.</summary>
 		private static List<Transform> MainBones(Character c)
 		{
@@ -327,8 +360,21 @@ namespace LegendaryLoot.Visuals
 		private class Runner : MonoBehaviour
 		{
 			public readonly List<ParticleSystem> Systems = new List<ParticleSystem>();
+			public readonly List<KeyValuePair<Renderer, Material[]>> Swapped = new List<KeyValuePair<Renderer, Material[]>>();
+			public Material Silhouette;
 			public float StopAt, FadeOut, MaxLife;
 			private bool _stopping;
+
+			/// <summary>Puts the character's own materials back (also if the aura object goes away early).</summary>
+			public void Restore()
+			{
+				foreach (KeyValuePair<Renderer, Material[]> kv in Swapped)
+					if (kv.Key != null) kv.Key.sharedMaterials = kv.Value;
+				Swapped.Clear();
+				if (Silhouette != null) { Destroy(Silhouette); Silhouette = null; }
+			}
+
+			private void OnDestroy() => Restore();
 
 			private void Update()
 			{
@@ -336,6 +382,7 @@ namespace LegendaryLoot.Visuals
 				if (!_stopping)
 				{
 					_stopping = true;
+					Restore();
 					foreach (ParticleSystem ps in Systems)
 						if (ps != null) ps.Stop(true, ParticleSystemStopBehavior.StopEmitting);
 					Destroy(gameObject, FadeOut + MaxLife);

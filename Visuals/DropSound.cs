@@ -49,10 +49,21 @@ namespace LegendaryLoot
 			return list;
 		}
 
+		private static readonly HashSet<string> Loading = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
 		public static void PlayAt(string file, Vector3 position, float volume = 1f, float maxDistance = 40f, bool dry = false)
 		{
 			AudioClip clip = Get(file);
-			if (clip == null) return;
+			if (clip == null)
+			{
+				// Not loaded at startup (added to the audio folder since): load it now and play it once it's in.
+				if (Plugin.Instance != null && !Loading.Contains(file) && FindAudioFile(file) != null)
+				{
+					Loading.Add(file);
+					Plugin.Instance.StartCoroutine(LoadThenPlay(file, position, volume, maxDistance, dry));
+				}
+				return;
+			}
 			var go = new GameObject("LLA_Audio_" + clip.name);
 			go.transform.position = position;
 			var src = go.AddComponent<AudioSource>();
@@ -105,6 +116,13 @@ namespace LegendaryLoot
 			foreach (string c in candidates)
 				if (File.Exists(c)) return c;
 			return null;
+		}
+
+		private static IEnumerator LoadThenPlay(string file, Vector3 position, float volume, float maxDistance, bool dry)
+		{
+			yield return LoadClip(file);
+			Loading.Remove(file);
+			if (Get(file) != null) PlayAt(file, position, volume, maxDistance, dry);
 		}
 
 		private static IEnumerator LoadClip(string filename)

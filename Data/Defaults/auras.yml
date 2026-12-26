@@ -35,13 +35,13 @@ auras:
         noise: 0.5
         noiseFrequency: 1.2
       # Violet plasma wisps through it.
-      - material: fx_DvergerMage_Mistile_die
+      - material: glowy_trail
         colors: ["#7B3CFF", "#3A1A8C"]
         alpha: 0.9
         rate: 45
         lifetime: 0.5
-        sizeMin: 0.06
-        sizeMax: 0.16
+        sizeMin: 0.1
+        sizeMax: 0.3
         grow: 0.5
         rise: 0.6
         speed: 0.15

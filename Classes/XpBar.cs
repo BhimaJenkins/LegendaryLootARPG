@@ -27,11 +27,12 @@ namespace LegendaryLoot.Classes
 		private static GameObject _root, _arrows;
 		private static Image _fill, _resFill, _resBreak;
 		private static GameObject _res, _combo;
-		private static Image[] _pips;
+		private static Image[] _pips, _pipEdges;
 		private static TextMeshProUGUI _comboText;
 		private static int _shownPips;
 		private static float _pipPopUntil;
-		private static float PipSize => Mathf.Max(14f, Height * 1.1f);   // bigger than the bars, to read at a glance
+		private static float PipSize => Mathf.Max(11f, Height * 0.85f);
+		private static float PipLift => Border * 2f + 7f * K;   // the gap between the circles and the XP bar
 		private static TextMeshProUGUI _resName, _resValue;
 		private static TextMeshProUGUI _level, _name, _xp, _gainLabel;
 		private static float _gainShownUntil;
@@ -123,7 +124,7 @@ namespace LegendaryLoot.Classes
 			}
 
 			// Talent cooldown icons, just above the resource bar (or the XP bar when there's no resource bar).
-			float above = combo ? Border * 2f + 2f * K + PipSize + Border + 5f * K
+			float above = combo ? PipLift + PipSize + Border + 5f * K
 				: showRes ? Border * 2f + 2f * K + Mathf.Max(6f, Height * 0.6f) + Border + 5f * K : Border + 5f * K;
 			TalentTimers.Refresh(_root.transform, K, above);
 		}
@@ -141,7 +142,9 @@ namespace LegendaryLoot.Classes
 			{
 				bool on = i < have;
 				if (_pips[i].enabled != on) _pips[i].enabled = on;
-				_pips[i].color = new Color(mid.r * glow, mid.g * glow, mid.b * glow, 1f);
+				_pips[i].color = new Color(Mathf.Min(1f, mid.r * glow * 1.15f), Mathf.Min(1f, mid.g * glow * 1.15f), Mathf.Min(1f, mid.b * glow * 1.15f), 1f);
+				// A filled circle's outline takes a light shade of the class color; an empty one keeps the bars' outline.
+				_pipEdges[i].color = on ? Color.Lerp(mid, Color.white, 0.45f) : Edge;
 				float pop = on && i == have - 1 && Time.time < _pipPopUntil ? 1f + 0.25f * ((_pipPopUntil - Time.time) / 0.25f) : 1f;
 				_pips[i].transform.localScale = new Vector3(pop, pop, 1f);
 			}
@@ -263,7 +266,7 @@ namespace LegendaryLoot.Classes
 
 		private static void BuildCombo(Sprite worn)
 		{
-			float d = PipSize, gap = d * 0.55f, rowY = Border * 2f + 2f * K;
+			float d = PipSize, gap = d * 0.6f, rowY = PipLift;
 			_combo = new GameObject("Combo", typeof(RectTransform));
 			_combo.transform.SetParent(_root.transform, false);
 			var crt = (RectTransform)_combo.transform;
@@ -271,8 +274,9 @@ namespace LegendaryLoot.Classes
 			crt.pivot = new Vector2(0.5f, 0f);
 			crt.sizeDelta = new Vector2(5 * d + 4 * gap, d);
 			crt.anchoredPosition = new Vector2(0f, rowY);
-			Sprite ring = CircleSprite(64, 3.7f), disc = CircleSprite(64, 5.3f);
+			Sprite ring = CircleSprite(64, 3.7f, false), disc = CircleSprite(64, 5.3f, false), shaded = CircleSprite(64, 5.3f, true);
 			_pips = new Image[5];
+			_pipEdges = new Image[5];
 			for (int i = 0; i < 5; i++)
 			{
 				var pip = new GameObject("Pip" + i, typeof(RectTransform));
@@ -283,10 +287,10 @@ namespace LegendaryLoot.Classes
 				prt.sizeDelta = new Vector2(d, d);
 				prt.anchoredPosition = new Vector2(d / 2f + i * (d + gap), 0f);
 				// The same look as the bars: a thin light outline, the dark track, and the class color when filled.
-				Img("Edge", pip.transform, Vector2.zero, Vector2.one, new Vector2(-Border, -Border), new Vector2(Border, Border), ring, Edge);
+				float stroke = Mathf.Max(1.5f, 2.5f * K);
+				_pipEdges[i] = Img("Edge", pip.transform, Vector2.zero, Vector2.one, new Vector2(-stroke, -stroke), new Vector2(stroke, stroke), ring, Edge);
 				Img("Track", pip.transform, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, disc, Track);
-				float inset = Mathf.Max(1f, 2f * K);
-				_pips[i] = Img("Fill", pip.transform, Vector2.zero, Vector2.one, new Vector2(inset, inset), new Vector2(-inset, -inset), disc, FillColor);
+				_pips[i] = Img("Fill", pip.transform, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, shaded, FillColor);
 				_pips[i].enabled = false;
 			}
 			_comboText = Label("Ready", _combo.transform, new Vector2(1f, 0f), new Vector2(1f, 1f), new Vector2(Pad, 0f), new Vector2(Pad + 400f, 0f),
@@ -294,8 +298,11 @@ namespace LegendaryLoot.Classes
 			_combo.SetActive(false);
 		}
 
-		/// <summary>A weathered disc (the bars' texture, cut to a circle with a soft edge).</summary>
-		private static Sprite CircleSprite(int size, float seed)
+		/// <summary>
+		/// A weathered disc (the bars' texture, cut to a circle with a soft edge). Shaded: lit from the top, darker toward
+		/// the bottom, with a soft highlight up top (a subtle gradient once tinted).
+		/// </summary>
+		private static Sprite CircleSprite(int size, float seed, bool shaded)
 		{
 			Sprite worn = WornSprite(size, size, seed);
 			Texture2D src = worn.texture;
@@ -306,6 +313,14 @@ namespace LegendaryLoot.Classes
 			{
 				float dist = Mathf.Sqrt((x + 0.5f - r) * (x + 0.5f - r) + (y + 0.5f - r) * (y + 0.5f - r));
 				Color c = src.GetPixel(x, y);
+				if (shaded)
+				{
+					float v = y / (float)(size - 1);                                    // 0 at the bottom, 1 at the top
+					float light = Mathf.Lerp(0.62f, 1.05f, v);
+					float hx = (x + 0.5f - r) / r, hy = (y + 0.5f - r * 1.45f) / r;     // highlight just above center
+					light += 0.22f * Mathf.Clamp01(1f - Mathf.Sqrt(hx * hx * 1.6f + hy * hy * 3f));
+					c = new Color(Mathf.Clamp01(c.r * light), Mathf.Clamp01(c.g * light), Mathf.Clamp01(c.b * light), 1f);
+				}
 				c.a = Mathf.Clamp01(r - dist);   // 1 inside, fading over the last pixel: a smooth edge
 				tex.SetPixel(x, y, c);
 			}

@@ -26,6 +26,7 @@ namespace LegendaryLoot.Classes
 	/// </summary>
 	public static class RogueEffects
 	{
+		public const string ShadowDanceSound = "shadowdance.ogg";   // audio folder: plays when Shadow Dance starts
 		public const float ShadowDanceBase = 2f, ShadowDancePerPoint = 1f, ShadowDanceDamage = 2f, ShadowDanceStamina = 5f;
 		public const float VanishBelow = 0.4f, VanishSeconds = 6f, VanishCooldown = 90f;
 		public const float DeathMarkEvery = 20f, DeathMarkSeconds = 6f;
@@ -209,7 +210,7 @@ namespace LegendaryLoot.Classes
 			Buffs.Add("shadowdance", 1f, secs, 1);
 			Stealth.Hide(p, secs);
 			p.Message(MessageHud.MessageType.Center, $"Shadow Dance! ({points} combo point{(points == 1 ? "" : "s")})");
-			LegendaryLoot.Powers.Fx.Broadcast("fx_DvergerMage_Mistile_die", p.GetCenterPoint(), 1f);   // everyone nearby sees it
+			LegendaryLoot.SoundLibrary.PlayAt(ShadowDanceSound, p.GetCenterPoint(), 1f, 30f);
 			LegendaryLoot.Visuals.Auras.Play(p, "ShadowDance", secs);   // shadow smoke off the body (auras.yml)
 			ClassAbility.ShowIcon(p, "Shadow Dance", $"Invisible; hits deal double damage and give {ShadowDanceStamina:0} stamina ({secs:0} s).", secs, Icon("R-AM1"));
 		}

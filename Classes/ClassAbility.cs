@@ -43,7 +43,7 @@ namespace LegendaryLoot.Classes
 		public const float HawkeyeSeconds = 10f;
 		public const string ReadySound = "hawkeyeready.ogg";   // audio folder: plays (for you) when Instinct fills
 		public const string TempestReadySound = "tempestready.ogg";
-		public const string ComboFullSound = "combofull.ogg";   // audio folder: plays (for you) at 5 combo points   // audio folder: plays (for you) when Tempest is ready
+		public const string ComboFullSound = "combofull.ogg";   // audio folder: plays (for you) at 5 combo points
 		public const string WarriorReadyFx = "vfx_archerytarget_bullseye_quint";
 		public const string WarriorReadySound = "sfx_bear_claw_attack slash";  // the prefab's name has a space in it
 		private const string ActiveIcon = "hawkeyeactive.png"; // textures folder: the buff icon while Hawkeye runs

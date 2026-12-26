@@ -66,7 +66,8 @@ namespace LegendaryLoot.Classes
 			ResourceDef r = c.Resource;
 			if (r != null && !string.IsNullOrEmpty(r.Name))
 			{
-				sb.Append($"\n<color={Heading}>{r.Name}</color>   <color={Muted}>(the bar above your XP bar, 0 to 100)</color>\n");
+				string range = c.Id == "Rogue" ? $"the circles above your XP bar, up to {ClassAbility.ComboMax}" : "the bar above your XP bar, 0 to 100";
+				sb.Append($"\n<color={Heading}>{r.Name}</color>   <color={Muted}>({range})</color>\n");
 				if (!string.IsNullOrEmpty(r.Fills)) sb.Append($"Fills from: {r.Fills}\n");
 				if (!string.IsNullOrEmpty(r.Empties)) sb.Append($"{r.Empties}\n");
 				sb.Append($"When it's full, press <color={Gold}>{Key()}</color> to use your class ability.\n");

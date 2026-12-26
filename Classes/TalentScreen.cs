@@ -735,7 +735,9 @@ namespace LegendaryLoot.Classes
 			if (res != null && !string.IsNullOrEmpty(res.Name))
 			{
 				string key = ZInput.IsGamepadActive() ? "RT" : (Plugin.ClassAbilityKey != null ? Plugin.ClassAbilityKey.Value.MainKey.ToString() : "Z");
-				BoxTitle(b3, RW, 132f, res.Name, $"class resource, 0 to 100: when it's full, {key} uses your ability");
+				bool combo = c.Id == "Rogue";
+				BoxTitle(b3, RW, 132f, res.Name, combo ? $"class resource, up to {ClassAbility.ComboMax}: with at least one, {key} spends them on your ability"
+					: $"class resource, 0 to 100: when it's full, {key} uses your ability");
 				bool mine = ClassAbility.ResourceName == res.Name;
 				float frac = mine ? Mathf.Clamp01(ClassAbility.Value / ClassAbility.Max) : 0f;
 				RectTransform barBg = NewRect("Bar", b3, new Vector2(300f, 14f), new Vector2(RW / 2f - 175f, 43f));

@@ -121,7 +121,7 @@ tree (left stick to move, A to add a point, X to remove one, Y to confirm, LB fo
 the trainer, pet choice, the Character Sheet and the XP bar. Your class ability is one button (RT on a controller),
 and talents trigger from your normal attacks and blocks.
 
-![The class info pages: Warrior, Hunter and Mage, with the Rogue coming soon](https://raw.githubusercontent.com/BhimaJenkins/LegendaryLootARPG/main/assets/classes.jpg)
+![The class info pages: Warrior, Hunter, Mage and Rogue](https://raw.githubusercontent.com/BhimaJenkins/LegendaryLootARPG/main/assets/classes.jpg)
 
 - **Warrior**: a front-line fighter with big weapons or a shield wall. Weapon Master or Shieldwall. Builds **Wrath**
   in combat (it drains once the fight is over) and spends it at 50 or 100 on **Blitz**, a flurry of strikes, or
@@ -166,7 +166,7 @@ and talents trigger from your normal attacks and blocks.
 - `classes.yml` holds the classes, XP and levels; `talents.yml` the talent trees. Talent icons are PNGs in
   `textures/talents` (white on transparent, named by talent: `H-A.png`, `W-AM2.png`...); replace any with your own.
 
-![The Warrior and Hunter talent trees](https://raw.githubusercontent.com/BhimaJenkins/LegendaryLootARPG/main/assets/classtalents.jpg)
+![The Warrior, Hunter and Rogue talent trees](https://raw.githubusercontent.com/BhimaJenkins/LegendaryLootARPG/main/assets/classtalents.jpg)
 
 ## Inventory
 

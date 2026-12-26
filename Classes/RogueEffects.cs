@@ -179,7 +179,12 @@ namespace LegendaryLoot.Classes
 			{
 				if (__instance != Me || !IsRogue) return;
 				float secs = Stat("Shadowstep");
-				if (secs > 0f) Stealth.Hide(__instance, secs, ShadowstepNear);
+				if (secs > 0f)
+				{
+					Stealth.Hide(__instance, secs, ShadowstepNear);
+					TalentTimers.Use("R-AM2", secs, secs);   // its icon in the bottom row while you're hidden
+					LegendaryLoot.Visuals.Auras.Play(__instance, "Shadowstep", secs);   // see-through (auras.yml)
+				}
 			}
 		}
 

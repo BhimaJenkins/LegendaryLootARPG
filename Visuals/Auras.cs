@@ -48,6 +48,8 @@ namespace LegendaryLoot.Visuals
 			public float FadeOut { get; set; } = 0.4f;
 			/// <summary>Turns the character into a flat, unlit silhouette of this color while the aura lasts (#000000 = pure black). Empty: off.</summary>
 			public string Silhouette { get; set; } = "";
+			/// <summary>Makes the character see-through: its own textures at this opacity (0.7 = 70%) while the aura lasts. 0: off.</summary>
+			public float Ghost { get; set; } = 0f;
 		}
 
 		public class AuraFile
@@ -123,7 +125,8 @@ namespace LegendaryLoot.Visuals
 		public static GameObject Play(Character c, string name, float seconds)
 		{
 			if (c == null) return null;
-			if (!All.TryGetValue(name, out Aura aura) || aura.Layers == null || aura.Layers.Count == 0)
+			if (!All.TryGetValue(name, out Aura aura)
+			    || ((aura.Layers == null || aura.Layers.Count == 0) && string.IsNullOrWhiteSpace(aura.Silhouette) && aura.Ghost <= 0f))
 			{
 				Plugin.Debug($"auras.yml has no '{name}'.");
 				return null;
@@ -141,7 +144,7 @@ namespace LegendaryLoot.Visuals
 			var bones = meshes.Count == 0 ? MainBones(c) : new List<Transform>();
 			int sources = Mathf.Max(1, meshes.Count + bones.Count);
 
-			foreach (Layer layer in aura.Layers)
+			foreach (Layer layer in aura.Layers ?? new List<Layer>())
 			{
 				Source src = FindMaterial(layer.Material);
 				if (src?.Material == null) { Plugin.Debug($"[Aura] {name}: no material '{layer.Material}' (try lla-aura materials <text>)."); continue; }
@@ -149,10 +152,20 @@ namespace LegendaryLoot.Visuals
 				foreach (SkinnedMeshRenderer smr in meshes) runner.Systems.Add(Emitter(root.transform, smr.transform, layer, src, sources, smr));
 				foreach (Transform bone in bones) runner.Systems.Add(Emitter(root.transform, bone, layer, src, sources, null));
 			}
-			if (!string.IsNullOrWhiteSpace(aura.Silhouette)) Silhouette(c, runner, aura.Silhouette);
+			// Only one look-changing aura at a time: a silhouette wins over a ghost.
+			if (!string.IsNullOrWhiteSpace(aura.Silhouette))
+			{
+				foreach (Runner other in c.GetComponentsInChildren<Runner>()) if (other != runner && other.Changes) other.Restore();
+				Silhouette(c, runner, aura.Silhouette);
+			}
+			else if (aura.Ghost > 0f && !c.GetComponentsInChildren<Runner>().Any(o => o != runner && o.Changes && o.Silhouette != null))
+			{
+				foreach (Runner other in c.GetComponentsInChildren<Runner>()) if (other != runner && other.Changes) other.Restore();
+				Ghost(c, runner, aura.Ghost);
+			}
 			runner.StopAt = Time.time + seconds;
 			runner.FadeOut = aura.FadeOut;
-			runner.MaxLife = aura.Layers.Max(l => l.Lifetime) + 0.2f;
+			runner.MaxLife = (aura.Layers != null && aura.Layers.Count > 0 ? aura.Layers.Max(l => l.Lifetime) : 0f) + 0.2f;
 			Plugin.Debug($"[Aura] {name} on {c.m_name}: {runner.Systems.Count} emitters ({meshes.Count} meshes, {bones.Count} bones).");
 			return root;
 		}
@@ -283,6 +296,30 @@ namespace LegendaryLoot.Visuals
 			Plugin.Debug($"[Aura] silhouette {hex} on {runner.Swapped.Count} meshes ({runner.Silhouette.shader.name}).");
 		}
 
+		private static Shader _ghostShader;
+
+		/// <summary>
+		/// The character's own textures at the given opacity, through a see-through shader the game has (lit if it has
+		/// one). Valheim's character shader can only draw solid, so this is a copy of each material.
+		/// </summary>
+		private static void Ghost(Character c, Runner runner, float alpha)
+		{
+			if (_ghostShader == null)
+			{
+				foreach (string n in new[] { "Legacy Shaders/Transparent/Diffuse", "Transparent/Diffuse", "Unlit/Transparent", "Sprites/Default" })
+				{
+					_ghostShader = Shader.Find(n) ?? Resources.FindObjectsOfTypeAll<Shader>().FirstOrDefault(x => x != null && x.name == n);
+					if (_ghostShader != null) break;
+				}
+				if (_ghostShader == null) { Plugin.Log.LogWarning("Aura ghost: the game has no see-through shader to use, so it's off."); return; }
+			}
+			runner.GhostAlpha = Mathf.Clamp01(alpha);
+			runner.GhostShader = _ghostShader;
+			runner.Target = c;
+			runner.Blackout();
+			Plugin.Debug($"[Aura] ghost {alpha:0.##} on {runner.Swapped.Count} meshes ({_ghostShader.name}).");
+		}
+
 		/// <summary>The body's main bones (hips, spine, head, arms, legs), for meshes the game won't let us read.</summary>
 		private static List<Transform> MainBones(Character c)
 		{
@@ -358,12 +395,34 @@ namespace LegendaryLoot.Visuals
 			public readonly List<KeyValuePair<Renderer, Material[]>> Swapped = new List<KeyValuePair<Renderer, Material[]>>();
 			private readonly Dictionary<Renderer, int> _index = new Dictionary<Renderer, int>();
 			public Material Silhouette;
+			public Shader GhostShader;
+			public float GhostAlpha;
 			public Character Target;
+			private readonly Dictionary<Material, Material> _ghosts = new Dictionary<Material, Material>();
+
+			/// <summary>True while this aura is changing the character's look.</summary>
+			public bool Changes => Target != null && (Silhouette != null || GhostShader != null);
+
+			/// <summary>What a mesh shows instead of one of its materials.</summary>
+			private Material Swap(Material original)
+			{
+				if (Silhouette != null) return Silhouette;
+				if (original == null) return null;
+				if (_ghosts.TryGetValue(original, out Material g) && g != null) return g;
+				g = new Material(GhostShader) { name = "LLA_Ghost" };
+				Texture tex = original.HasProperty("_MainTex") ? original.mainTexture : null;
+				if (g.HasProperty("_MainTex")) g.mainTexture = tex != null ? tex : Texture2D.whiteTexture;
+				Color tint = original.HasProperty("_Color") ? original.color : Color.white;
+				tint.a = GhostAlpha;
+				if (g.HasProperty("_Color")) g.color = tint;
+				_ghosts[original] = g;
+				return g;
+			}
 
 			/// <summary>Puts the silhouette on every mesh of the character that doesn't have it (remembering its own materials).</summary>
 			public void Blackout()
 			{
-				if (Silhouette == null || Target == null) return;
+				if (!Changes) return;
 				foreach (Renderer r in Target.GetComponentsInChildren<Renderer>())
 				{
 					if (r == null || r is ParticleSystemRenderer || r is TrailRenderer || r is LineRenderer) continue;
@@ -372,20 +431,22 @@ namespace LegendaryLoot.Visuals
 					if (r.GetComponentInParent<MeleeWeaponTrail>() != null || r.name.IndexOf("trail", StringComparison.OrdinalIgnoreCase) >= 0) continue;
 					Material[] now = r.sharedMaterials;
 					if (now == null || now.Length == 0) continue;
-					if (now.All(m => m == Silhouette)) continue;
+					if (now.All(IsOurs)) continue;
 					// The game makes its own copy of a material to recolor it (skin, hair): a copy of ours is still ours,
 					// never something to put back. Remember only the game's real materials: the first time we see the
 					// mesh, or when the game has swapped in all-new ones (gear changed).
 					bool fresh = !now.Any(IsOurs);
 					if (_index.TryGetValue(r, out int i)) { if (fresh) Swapped[i] = new KeyValuePair<Renderer, Material[]>(r, now); }
 					else if (fresh) { _index[r] = Swapped.Count; Swapped.Add(new KeyValuePair<Renderer, Material[]>(r, now)); }
-					var black = new Material[now.Length];
-					for (int k = 0; k < black.Length; k++) black[k] = Silhouette;
-					r.sharedMaterials = black;
+					Material[] originals = _index.TryGetValue(r, out int j) ? Swapped[j].Value : now;
+					var swapped = new Material[now.Length];
+					for (int k = 0; k < swapped.Length; k++) swapped[k] = Swap(k < originals.Length && !IsOurs(originals[k]) ? originals[k] : now[k]);
+					r.sharedMaterials = swapped;
 				}
 			}
 
-			private static bool IsOurs(Material m) => m != null && m.name.StartsWith("LLA_Silhouette", StringComparison.Ordinal);
+			private static bool IsOurs(Material m) => m != null && (m.name.StartsWith("LLA_Silhouette", StringComparison.Ordinal)
+			                                                        || m.name.StartsWith("LLA_Ghost", StringComparison.Ordinal));
 
 			private void LateUpdate()
 			{
@@ -403,6 +464,9 @@ namespace LegendaryLoot.Visuals
 				_index.Clear();
 				Target = null;
 				if (Silhouette != null) { Destroy(Silhouette); Silhouette = null; }
+				foreach (Material g in _ghosts.Values) if (g != null) Destroy(g);
+				_ghosts.Clear();
+				GhostShader = null;
 			}
 
 			private void OnDestroy() => Restore();

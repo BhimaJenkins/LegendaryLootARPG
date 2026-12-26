@@ -17,6 +17,8 @@
 #   noise:           swirl strength; noiseFrequency: how busy the swirl is.
 # fadeOut: seconds to stop emitting at the end (particles already out finish their life).
 # silhouette: turns the character into a flat, unlit color while the aura lasts (#000000 = pure black); leave out for none.
+# ghost: makes the character see-through at this opacity (0.7 = 70%), its own textures kept; leave out for none.
+# An aura can be just a silhouette or a ghost, with no layers.
 
 auras:
   ShadowDance:
@@ -49,3 +51,7 @@ auras:
         speed: 0.15
         noise: 1.2
         noiseFrequency: 2.5
+
+  Shadowstep:
+    ghost: 0.7   # 70% opacity while Shadowstep hides you
+    fadeOut: 0

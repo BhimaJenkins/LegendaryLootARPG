@@ -57,7 +57,14 @@ namespace LegendaryLoot.Visuals
 		private static readonly string FilePath = Path.Combine(DataStore.Folder, FileName);
 		private static Dictionary<string, Aura> _auras, _defaults;
 		private static DateTime _stamp;
-		private static readonly Dictionary<string, Material> MaterialCache = new Dictionary<string, Material>(StringComparer.OrdinalIgnoreCase);
+		private static readonly Dictionary<string, Source> MaterialCache = new Dictionary<string, Source>(StringComparer.OrdinalIgnoreCase);
+
+		/// <summary>A borrowed look: the material, and the effect it came from (for its sprite-sheet settings).</summary>
+		private sealed class Source
+		{
+			public Material Material;
+			public ParticleSystem From;
+		}
 
 		private static readonly IDeserializer Yaml = new DeserializerBuilder()
 			.WithNamingConvention(CamelCaseNamingConvention.Instance)
@@ -134,10 +141,11 @@ namespace LegendaryLoot.Visuals
 
 			foreach (Layer layer in aura.Layers)
 			{
-				Material mat = FindMaterial(layer.Material);
-				if (mat == null) { Plugin.Debug($"[Aura] {name}: no material '{layer.Material}' (try lla-aura materials <text>)."); continue; }
-				foreach (SkinnedMeshRenderer smr in meshes) runner.Systems.Add(Emitter(root.transform, smr.transform, layer, mat, sources, smr));
-				foreach (Transform bone in bones) runner.Systems.Add(Emitter(root.transform, bone, layer, mat, sources, null));
+				Source src = FindMaterial(layer.Material);
+				if (src?.Material == null) { Plugin.Debug($"[Aura] {name}: no material '{layer.Material}' (try lla-aura materials <text>)."); continue; }
+				Plugin.Debug($"[Aura] {name}: layer '{layer.Material}' uses material {src.Material.name} ({src.Material.shader?.name}).");
+				foreach (SkinnedMeshRenderer smr in meshes) runner.Systems.Add(Emitter(root.transform, smr.transform, layer, src, sources, smr));
+				foreach (Transform bone in bones) runner.Systems.Add(Emitter(root.transform, bone, layer, src, sources, null));
 			}
 			runner.StopAt = Time.time + seconds;
 			runner.FadeOut = aura.FadeOut;
@@ -154,7 +162,7 @@ namespace LegendaryLoot.Visuals
 			if (t != null && t.TryGetComponent(out Runner r)) r.StopAt = Mathf.Min(r.StopAt, Time.time);
 		}
 
-		private static ParticleSystem Emitter(Transform root, Transform at, Layer l, Material mat, int sources, SkinnedMeshRenderer mesh)
+		private static ParticleSystem Emitter(Transform root, Transform at, Layer l, Source src, int sources, SkinnedMeshRenderer mesh)
 		{
 			var go = new GameObject("Emitter");
 			go.transform.SetParent(mesh != null ? root : at, false);
@@ -221,8 +229,24 @@ namespace LegendaryLoot.Visuals
 				noise.quality = ParticleSystemNoiseQuality.Medium;
 			}
 
+			// A sprite-sheet texture (several frames in one image) needs the source effect's sheet settings, or each
+			// particle shows the whole sheet (or a square).
+			if (src.From != null && src.From.textureSheetAnimation.enabled)
+			{
+				ParticleSystem.TextureSheetAnimationModule from = src.From.textureSheetAnimation, to = ps.textureSheetAnimation;
+				to.enabled = true;
+				to.mode = from.mode;
+				to.numTilesX = from.numTilesX;
+				to.numTilesY = from.numTilesY;
+				to.animation = from.animation;
+				to.rowMode = from.rowMode;
+				to.frameOverTime = from.frameOverTime;
+				to.startFrame = from.startFrame;
+				to.cycleCount = from.cycleCount;
+			}
+
 			var pr = go.GetComponent<ParticleSystemRenderer>();
-			pr.sharedMaterial = mat;
+			pr.sharedMaterial = src.Material;
 			pr.renderMode = ParticleSystemRenderMode.Billboard;
 			pr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
 			pr.receiveShadows = false;
@@ -259,22 +283,37 @@ namespace LegendaryLoot.Visuals
 			return list.ToArray();
 		}
 
-		/// <summary>An effect prefab's particle material, or the first particle material whose name contains the text.</summary>
-		private static Material FindMaterial(string key)
+		/// <summary>
+		/// An effect prefab's best particle material (textured, billboard, soft glows first), or the first particle
+		/// material whose name contains the text.
+		/// </summary>
+		private static Source FindMaterial(string key)
 		{
 			if (string.IsNullOrWhiteSpace(key)) key = "smoke";
-			if (MaterialCache.TryGetValue(key, out Material cached) && cached != null) return cached;
-			Material m = null;
+			if (MaterialCache.TryGetValue(key, out Source cached) && cached?.Material != null) return cached;
+			Source found = null;
 			GameObject prefab = ZNetScene.instance != null ? ZNetScene.instance.GetPrefab(key) : null;
 			if (prefab != null)
-				m = prefab.GetComponentsInChildren<ParticleSystemRenderer>(true).Select(r => r.sharedMaterial).FirstOrDefault(x => x != null);
-			if (m == null)
-				m = Resources.FindObjectsOfTypeAll<Material>()
-					.Where(x => x != null && x.shader != null && x.name.IndexOf(key, StringComparison.OrdinalIgnoreCase) >= 0)
+			{
+				string[] soft = { "glow", "flare", "spark", "soft", "orb", "light", "flash", "wisp" };
+				ParticleSystemRenderer best = prefab.GetComponentsInChildren<ParticleSystemRenderer>(true)
+					.Where(r => r.sharedMaterial != null && r.sharedMaterial.mainTexture != null
+					            && (r.renderMode == ParticleSystemRenderMode.Billboard || r.renderMode == ParticleSystemRenderMode.Stretch))
+					.OrderByDescending(r => soft.Any(w => r.sharedMaterial.name.IndexOf(w, StringComparison.OrdinalIgnoreCase) >= 0
+					                                      || r.sharedMaterial.mainTexture.name.IndexOf(w, StringComparison.OrdinalIgnoreCase) >= 0))
+					.FirstOrDefault();
+				if (best != null) found = new Source { Material = best.sharedMaterial, From = best.GetComponent<ParticleSystem>() };
+			}
+			if (found == null)
+			{
+				Material m = Resources.FindObjectsOfTypeAll<Material>()
+					.Where(x => x != null && x.shader != null && x.mainTexture != null && x.name.IndexOf(key, StringComparison.OrdinalIgnoreCase) >= 0)
 					.OrderByDescending(x => x.shader.name.IndexOf("article", StringComparison.OrdinalIgnoreCase) >= 0)
 					.FirstOrDefault();
-			MaterialCache[key] = m;
-			return m;
+				if (m != null) found = new Source { Material = m };
+			}
+			MaterialCache[key] = found;
+			return found;
 		}
 
 		/// <summary>Stops emitting at the end, then removes itself once the last particles have faded.</summary>
@@ -312,7 +351,8 @@ namespace LegendaryLoot.Visuals
 						var mats = Resources.FindObjectsOfTypeAll<Material>()
 							.Where(x => x != null && x.shader != null && x.name.IndexOf(text, StringComparison.OrdinalIgnoreCase) >= 0
 							            && x.shader.name.IndexOf("article", StringComparison.OrdinalIgnoreCase) >= 0)
-							.Select(x => $"{x.name}  ({x.shader.name})").Distinct().OrderBy(x => x).Take(60).ToList();
+							.Select(x => $"{x.name}  (texture {(x.mainTexture != null ? x.mainTexture.name : "none: shows as squares")}, {x.shader.name})")
+							.Distinct().OrderBy(x => x).Take(60).ToList();
 						args.Context.AddString(mats.Count == 0 ? "No particle materials match." : $"{mats.Count} particle materials (use the name, or part of it, as material:):");
 						foreach (string s in mats) args.Context.AddString("  " + s);
 						return;

@@ -15,7 +15,7 @@ namespace LegendaryLoot.Classes
 	///   KnifeCritChance     crit chance with knives (Powers/Crits)   DualKnifeSpeed % dual knives attack faster (Powers/AttackSpeed)
 	///   Ambush %            sneak attacks deal this much more and stagger
 	///   BleedOut %          knife hits bleed for this % of the hit over 3 s
-	///   Shadowstep s        dodging hides you this long (enemies right next to you still see you)
+	///   Shadowstep s        a perfect dodge hides you this long (enemies right next to you still see you)
 	///   Opportunist %       more damage to enemies that aren't targeting you
 	///   DeathMark %         every 20 s your next crit marks the target for 6 s: it takes this much more damage from you
 	///   Vanish %            below 40% health: unseen for 6 s and heal this % of max health over 6 s (90 s cooldown)
@@ -171,21 +171,18 @@ namespace LegendaryLoot.Classes
 			if (drop != null) drop.SetStack(coins);
 		}
 
-		/// <summary>Shadowstep: dodging hides you for a moment (enemies right next to you still see you).</summary>
-		[HarmonyPatch(typeof(Player), nameof(Player.Dodge))]
-		private static class Patch_Dodge
+		/// <summary>
+		/// Shadowstep: a perfect dodge (an attack passing through your dodge, the game's own cue) hides you for a moment
+		/// (enemies right next to you still see you). Called once per dodge.
+		/// </summary>
+		public static void PerfectDodge(Player p)
 		{
-			private static void Postfix(Player __instance)
-			{
-				if (__instance != Me || !IsRogue) return;
-				float secs = Stat("Shadowstep");
-				if (secs > 0f)
-				{
-					Stealth.Hide(__instance, secs, ShadowstepNear);
-					TalentTimers.Use("R-AM2", secs, secs);   // its icon in the bottom row while you're hidden
-					LegendaryLoot.Visuals.Auras.Play(__instance, "Shadowstep", secs);   // white shadow smoke (auras.yml)
-				}
-			}
+			if (p != Me || !IsRogue) return;
+			float secs = Stat("Shadowstep");
+			if (secs <= 0f) return;
+			Stealth.Hide(p, secs, ShadowstepNear);
+			TalentTimers.Use("R-AM2", secs, secs);   // its icon in the bottom row while you're hidden
+			LegendaryLoot.Visuals.Auras.Play(p, "Shadowstep", secs);   // white shadow smoke (auras.yml)
 		}
 
 		/// <summary>Vanish: dropping below 40% health hides you and heals you over 6 s (90 s cooldown).</summary>

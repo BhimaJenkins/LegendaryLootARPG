@@ -206,7 +206,7 @@ trees:
       - { id: R-A2b, name: "Precision", ranks: ["+15% crit damage"], stats: { CritDamage: [15] } }
       - { id: R-A2b1, ranks: ["+0.6% crit chance", "+1.2% crit chance", "+1.8% crit chance", "+2.4% crit chance", "+3% crit chance"], stats: { CritChance: [0.6, 1.2, 1.8, 2.4, 3] } }
       - { id: R-A2b2, ranks: ["+2% crit damage", "+3% crit damage", "+5% crit damage", "+6% crit damage", "+8% crit damage"], stats: { CritDamage: [2, 3, 5, 6, 8] } }
-      - { id: R-AM2, name: "Shadowstep", ranks: ["Dodging hides you for 2 s: enemies not next to you lose track of you"], stats: { Shadowstep: [2] } }
+      - { id: R-AM2, name: "Shadowstep", ranks: ["A perfect dodge hides you for 2 s: enemies not next to you lose track of you"], stats: { Shadowstep: [2] } }
       - { id: R-A3a, name: "Twin Fangs", ranks: ["Dual knives attack 10% faster"], stats: { DualKnifeSpeed: [10] } }
       - { id: R-A3a1, ranks: ["+1 Knives", "+2 Knives", "+3 Knives", "+4 Knives", "+5 Knives"], skills: { Knives: [1, 2, 3, 4, 5] } }
       - { id: R-A3a2, ranks: ["+1 Sneak", "+2 Sneak", "+3 Sneak", "+4 Sneak", "+5 Sneak"], skills: { Sneak: [1, 2, 3, 4, 5] } }

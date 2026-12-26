@@ -183,7 +183,7 @@ namespace LegendaryLoot.Classes
 				Gain(InstinctPerDodge, "Hunter");
 				// The game calls this once per hit dodged through, so one roll through a pack could give 5 points.
 				// One combo point per dodge.
-				if (!_dodgeGave) { _dodgeGave = true; Gain(1f, "Rogue"); }
+				if (!_dodgeGave) { _dodgeGave = true; Gain(1f, "Rogue"); RogueEffects.PerfectDodge(__instance); }
 			}
 		}
 

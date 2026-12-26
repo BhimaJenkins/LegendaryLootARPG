@@ -27,6 +27,8 @@ namespace LegendaryLoot.Classes
 	public static class RogueEffects
 	{
 		public const string ShadowDanceSound = "shadowdance.ogg";   // audio folder: plays when Shadow Dance starts
+		private const string ShadowDanceIcon = "shadowdance.png";   // textures folder: the buff icon while Shadow Dance runs
+		private static Sprite _danceIcon;
 		public const float ShadowDanceBase = 2f, ShadowDancePerPoint = 1f, ShadowDanceDamage = 2f, ShadowDanceStamina = 5f;
 		public const float VanishBelow = 0.4f, VanishSeconds = 6f, VanishCooldown = 90f;
 		public const float DeathMarkEvery = 20f, DeathMarkSeconds = 6f;
@@ -212,7 +214,9 @@ namespace LegendaryLoot.Classes
 			p.Message(MessageHud.MessageType.Center, $"Shadow Dance! ({points} combo point{(points == 1 ? "" : "s")})");
 			LegendaryLoot.SoundLibrary.PlayAt(ShadowDanceSound, p.GetCenterPoint(), 1f, 30f);
 			LegendaryLoot.Visuals.Auras.Play(p, "ShadowDance", secs);   // shadow smoke off the body (auras.yml)
-			ClassAbility.ShowIcon(p, "Shadow Dance", $"Invisible; hits deal double damage and give {ShadowDanceStamina:0} stamina ({secs:0} s).", secs, Icon("R-AM1"));
+			if (_danceIcon == null) _danceIcon = LegendaryLoot.Weathering.LoadOverride(ShadowDanceIcon, 0, quiet: true);
+			ClassAbility.ShowIcon(p, "Shadow Dance", $"Invisible; hits deal double damage and give {ShadowDanceStamina:0} stamina ({secs:0} s).", secs,
+				_danceIcon != null ? _danceIcon : Icon("R-AM1"));   // the talent's icon until shadowdance.png is there
 		}
 
 		private static Sprite Icon(string talent)

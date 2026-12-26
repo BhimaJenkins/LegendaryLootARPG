@@ -37,6 +37,8 @@ namespace LegendaryLoot.Classes
 		public const float BleedSeconds = 3f, BleedTicks = 3f;
 		public const float BehindDot = -0.25f;   // how far round behind the target counts as "from behind"
 		public const float ShadowstepNear = 2.5f;
+		public const float ShadowstepSneak = 3f, ShadowstepGrace = 1.5f;   // sneak attacks out of Shadowstep: x3 (within its time + 1.5 s)
+		private static float _shadowstepUntil = -999f;
 
 		private static Player Me => Player.m_localPlayer;
 		private static float Stat(string key) => PlayerStats.Get(Me, key);
@@ -71,6 +73,10 @@ namespace LegendaryLoot.Classes
 			bool realSneak = Crits.IsSneakAttack(target, hit);
 			bool dance = Buffs.Has("shadowdance");
 			bool sneak = realSneak;
+			// A sneak attack out of Shadowstep (the enemy lost track of you after a perfect dodge) is a flat
+			// ShadowstepSneak times, Ambush and Opportunist not added: a proper stealth opener keeps the full bonus.
+			bool stepSneak = realSneak && Time.time < _shadowstepUntil;
+			if (stepSneak && hit.m_backstabBonus > ShadowstepSneak) hit.m_backstabBonus = ShadowstepSneak;
 			bool behind = IsBehind(self, target);
 			bool boss = target.IsBoss();
 
@@ -84,13 +90,13 @@ namespace LegendaryLoot.Classes
 
 			float pct = 0f;
 			float ambush = Stat("Ambush");
-			if (ambush > 0f && (sneak || (dance && behind)))   // during Shadow Dance, hits from behind count too
+			if (ambush > 0f && !stepSneak && (sneak || (dance && behind)))   // during Shadow Dance, hits from behind count too
 			{
 				pct += ambush;
 				hit.m_staggerMultiplier = Mathf.Max(hit.m_staggerMultiplier, 100f);   // 100+ always staggers
 			}
 			float opportunist = Stat("Opportunist");
-			if (opportunist > 0f && !TargetingMe(target, self)) pct += opportunist;
+			if (opportunist > 0f && !stepSneak && !TargetingMe(target, self)) pct += opportunist;
 			float mark = Stat("DeathMark");
 			if (mark > 0f)
 			{
@@ -217,6 +223,7 @@ namespace LegendaryLoot.Classes
 			float secs = Stat("Shadowstep");
 			if (secs <= 0f) return;
 			Stealth.Hide(p, secs, ShadowstepNear);
+			_shadowstepUntil = Time.time + secs + ShadowstepGrace;
 			TalentTimers.Use("R-AM2", secs, secs);   // its icon in the bottom row while you're hidden
 			LegendaryLoot.Visuals.Auras.Play(p, "Shadowstep", secs);   // white shadow smoke (auras.yml)
 		}

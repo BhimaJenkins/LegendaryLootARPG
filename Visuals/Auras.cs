@@ -297,7 +297,7 @@ namespace LegendaryLoot.Visuals
 			{
 				string[] soft = { "glow", "flare", "spark", "soft", "orb", "light", "flash", "wisp" };
 				ParticleSystemRenderer best = prefab.GetComponentsInChildren<ParticleSystemRenderer>(true)
-					.Where(r => r.sharedMaterial != null && r.sharedMaterial.mainTexture != null
+					.Where(r => HasTexture(r.sharedMaterial)
 					            && (r.renderMode == ParticleSystemRenderMode.Billboard || r.renderMode == ParticleSystemRenderMode.Stretch))
 					.OrderByDescending(r => soft.Any(w => r.sharedMaterial.name.IndexOf(w, StringComparison.OrdinalIgnoreCase) >= 0
 					                                      || r.sharedMaterial.mainTexture.name.IndexOf(w, StringComparison.OrdinalIgnoreCase) >= 0))
@@ -307,7 +307,7 @@ namespace LegendaryLoot.Visuals
 			if (found == null)
 			{
 				Material m = Resources.FindObjectsOfTypeAll<Material>()
-					.Where(x => x != null && x.shader != null && x.mainTexture != null && x.name.IndexOf(key, StringComparison.OrdinalIgnoreCase) >= 0)
+					.Where(x => HasTexture(x) && x.name.IndexOf(key, StringComparison.OrdinalIgnoreCase) >= 0)
 					.OrderByDescending(x => x.shader.name.IndexOf("article", StringComparison.OrdinalIgnoreCase) >= 0)
 					.FirstOrDefault();
 				if (m != null) found = new Source { Material = m };
@@ -315,6 +315,13 @@ namespace LegendaryLoot.Visuals
 			MaterialCache[key] = found;
 			return found;
 		}
+
+		/// <summary>
+		/// True when the material has a main texture. Asks the shader first: reading mainTexture on a shader without one
+		/// (water, the sky, other mods' skin shaders) makes Unity log an error.
+		/// </summary>
+		private static bool HasTexture(Material m) =>
+			m != null && m.shader != null && m.HasProperty("_MainTex") && m.mainTexture != null;
 
 		/// <summary>Stops emitting at the end, then removes itself once the last particles have faded.</summary>
 		private class Runner : MonoBehaviour
@@ -351,7 +358,7 @@ namespace LegendaryLoot.Visuals
 						var mats = Resources.FindObjectsOfTypeAll<Material>()
 							.Where(x => x != null && x.shader != null && x.name.IndexOf(text, StringComparison.OrdinalIgnoreCase) >= 0
 							            && x.shader.name.IndexOf("article", StringComparison.OrdinalIgnoreCase) >= 0)
-							.Select(x => $"{x.name}  (texture {(x.mainTexture != null ? x.mainTexture.name : "none: shows as squares")}, {x.shader.name})")
+							.Select(x => $"{x.name}  (texture {(HasTexture(x) ? x.mainTexture.name : "none: shows as squares")}, {x.shader.name})")
 							.Distinct().OrderBy(x => x).Take(60).ToList();
 						args.Context.AddString(mats.Count == 0 ? "No particle materials match." : $"{mats.Count} particle materials (use the name, or part of it, as material:):");
 						foreach (string s in mats) args.Context.AddString("  " + s);

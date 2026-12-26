@@ -183,7 +183,7 @@ namespace LegendaryLoot.Classes
 				{
 					Stealth.Hide(__instance, secs, ShadowstepNear);
 					TalentTimers.Use("R-AM2", secs, secs);   // its icon in the bottom row while you're hidden
-					LegendaryLoot.Visuals.Auras.Play(__instance, "Shadowstep", secs);   // see-through (auras.yml)
+					LegendaryLoot.Visuals.Auras.Play(__instance, "Shadowstep", secs);   // white shadow smoke (auras.yml)
 				}
 			}
 		}

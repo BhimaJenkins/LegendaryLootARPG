@@ -52,6 +52,31 @@ auras:
         noise: 1.2
         noiseFrequency: 2.5
 
+  # Shadowstep: Shadow Dance's aura with white smoke (no silhouette).
   Shadowstep:
-    ghost: 0.7   # 70% opacity while Shadowstep hides you
-    fadeOut: 0
+    fadeOut: 0.3
+    layers:
+      - material: smoke
+        colors: ["#F2F0F7", "#C9C4D6"]
+        alpha: 0.6
+        rate: 80
+        lifetime: 0.9
+        sizeMin: 0.25
+        sizeMax: 0.5
+        grow: 1.8
+        rise: 0.45
+        speed: 0.05
+        noise: 0.5
+        noiseFrequency: 1.2
+      - material: glowy_trail
+        colors: ["#7B3CFF", "#3A1A8C"]
+        alpha: 0.9
+        rate: 45
+        lifetime: 0.5
+        sizeMin: 0.1
+        sizeMax: 0.3
+        grow: 0.5
+        rise: 0.6
+        speed: 0.15
+        noise: 1.2
+        noiseFrequency: 2.5

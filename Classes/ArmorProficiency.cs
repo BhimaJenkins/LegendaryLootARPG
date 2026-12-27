@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using HarmonyLib;
+using UnityEngine;
 using LegendaryLoot.Data;
 
 namespace LegendaryLoot.Classes
@@ -30,7 +31,7 @@ namespace LegendaryLoot.Classes
 				default: return Weight.None;
 			}
 			// classes.yml's armorWeights first: armor the automatic rule gets wrong (root armor slows you, but it's medium).
-			string prefab = item.m_dropPrefab != null ? item.m_dropPrefab.name : null;
+			string prefab = PrefabName(item);
 			Dictionary<string, string> overrides = DataStore.Classes?.ArmorWeights;
 			if (prefab != null && overrides != null)
 				foreach (KeyValuePair<string, string> kv in overrides)
@@ -39,6 +40,29 @@ namespace LegendaryLoot.Classes
 			if (item.m_shared.m_eitrRegenModifier > 0.001f) return Weight.Mage;   // first: some robes also slow you
 			if (item.m_shared.m_movementModifier < -0.001f) return Weight.Heavy;
 			return Weight.Medium;
+		}
+
+		private static Dictionary<string, string> _bySharedName;
+
+		/// <summary>
+		/// The item's prefab name. The crafting window's preview item has no drop prefab, so it's found in the game's
+		/// item list by the item's own data (or its name).
+		/// </summary>
+		private static string PrefabName(ItemDrop.ItemData item)
+		{
+			if (item.m_dropPrefab != null) return item.m_dropPrefab.name;
+			if (ObjectDB.instance == null) return null;
+			if (_bySharedName == null || _bySharedName.Count == 0)
+			{
+				_bySharedName = new Dictionary<string, string>();
+				foreach (GameObject go in ObjectDB.instance.m_items)
+				{
+					ItemDrop d = go != null ? go.GetComponent<ItemDrop>() : null;
+					if (d?.m_itemData?.m_shared?.m_name != null && !_bySharedName.ContainsKey(d.m_itemData.m_shared.m_name))
+						_bySharedName[d.m_itemData.m_shared.m_name] = go.name;
+				}
+			}
+			return item.m_shared?.m_name != null && _bySharedName.TryGetValue(item.m_shared.m_name, out string n) ? n : null;
 		}
 
 		/// <summary>True when the current class isn't trained in this piece's weight.</summary>

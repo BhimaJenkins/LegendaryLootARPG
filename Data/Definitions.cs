@@ -657,6 +657,8 @@ namespace LegendaryLoot.Data
 		/// <summary>A won world event gives this many 0-star kills' worth of its biome's XP to everyone taking part.</summary>
 		public float EventXpKills = 20f;
 		public List<ClassDef> Classes = new List<ClassDef>();
+		/// <summary>Armor that doesn't fit the automatic rule (prefab name: Heavy, Medium or Mage), e.g. root armor slows you but is medium.</summary>
+		public Dictionary<string, string> ArmorWeights = new Dictionary<string, string>();
 		/// <summary>The Hunter's pets (Hunter's Bond).</summary>
 		public PetFile Pets = new PetFile();
 

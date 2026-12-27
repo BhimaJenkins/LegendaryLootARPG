@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using HarmonyLib;
 using LegendaryLoot.Data;
 
@@ -28,6 +29,13 @@ namespace LegendaryLoot.Classes
 				case ItemDrop.ItemData.ItemType.Legs: break;
 				default: return Weight.None;
 			}
+			// classes.yml's armorWeights first: armor the automatic rule gets wrong (root armor slows you, but it's medium).
+			string prefab = item.m_dropPrefab != null ? item.m_dropPrefab.name : null;
+			Dictionary<string, string> overrides = DataStore.Classes?.ArmorWeights;
+			if (prefab != null && overrides != null)
+				foreach (KeyValuePair<string, string> kv in overrides)
+					if (string.Equals(kv.Key, prefab, StringComparison.OrdinalIgnoreCase)
+					    && Enum.TryParse(kv.Value, true, out Weight w) && w != Weight.None) return w;
 			if (item.m_shared.m_eitrRegenModifier > 0.001f) return Weight.Mage;   // first: some robes also slow you
 			if (item.m_shared.m_movementModifier < -0.001f) return Weight.Heavy;
 			return Weight.Medium;

@@ -3,6 +3,11 @@
 (Numbering restarted at 0.0.1 after 0.9.9. The history before the restart is in OLD_CHANGELOG.md on GitHub:
 https://github.com/BhimaJenkins/LegendaryLootARPG/blob/main/OLD_CHANGELOG.md)
 
+## 0.0.99
+- Root armor counts as medium armor (it slows you a little, which made it count as heavy): Hunters and Rogues wear it
+  without the armor penalty. classes.yml's new armorWeights list sets any armor's weight by name, for armor the
+  automatic rule gets wrong.
+
 ## 0.0.98
 - **The Rogue is playable: the Assassin side.** Crits (at most one point every 5 s), sneak attacks, hits from behind
   and perfect dodges (one per dodge) build up to 5 **combo points**, kept until you spend them. Shown as five

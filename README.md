@@ -161,7 +161,8 @@ and talents trigger from your normal attacks and blocks.
 - **Armor training**: each class is trained in some armor. The Warrior wears heavy and medium armor, the Mage mage
   robes and medium armor, the Hunter and the Rogue medium armor. A helmet, chest or legs piece outside your training counts for
   half its armor (its tooltip says so). Mage armor is anything that gives Eitr regen, heavy armor slows you, medium is
-  the rest; affixes don't change it. `lla-armor` lists what you're wearing. Set in `classes.yml` (`armor`).
+  the rest; affixes don't change it (root armor counts as medium). `lla-armor` lists what you're wearing. Set in
+  `classes.yml` (`armor`); `armorWeights` there sets any armor's weight by name, for modded sets that land wrong.
 - Classes are on by default; turn off `6 - Classes / Enabled` to play without them (your class and XP are kept).
 - `classes.yml` holds the classes, XP and levels; `talents.yml` the talent trees. Talent icons are PNGs in
   `textures/talents` (white on transparent, named by talent: `H-A.png`, `W-AM2.png`...); replace any with your own.

@@ -7,6 +7,9 @@ https://github.com/BhimaJenkins/LegendaryLootARPG/blob/main/OLD_CHANGELOG.md)
 - Root armor counts as medium armor (it slows you a little, which made it count as heavy): Hunters and Rogues wear it
   without the armor penalty. classes.yml's new armorWeights list sets any armor's weight by name, for armor the
   automatic rule gets wrong.
+- Affixes and Unique powers now work on everything you wear: the equipment panel's extra utility items and trinkets,
+  and other mods' own slots (Hunter Legacy's quivers, Magic Supremacy's tomes), not just the game's own slots. Feather
+  Fall and the like used to do nothing there.
 
 ## 0.0.98
 - **The Rogue is playable: the Assassin side.** Crits (at most one point every 5 s), sneak attacks, hits from behind

@@ -77,16 +77,21 @@ namespace LegendaryLoot.Effects
 
 		public static bool Has(Humanoid h, string affixId) => Get(h, affixId) > 0f;
 
+		/// <summary>
+		/// Everything worn: the game's own slots, plus every other worn item in the inventory (the equipment panel's extra
+		/// utility items and trinkets, and other mods' own slots like Hunter Legacy's quivers and Magic Supremacy's tomes),
+		/// each once.
+		/// </summary>
 		public static IEnumerable<ItemDrop.ItemData> EquippedItems(Humanoid h)
 		{
-			if (h.m_rightItem != null) yield return h.m_rightItem;
-			if (h.m_leftItem != null) yield return h.m_leftItem;
-			if (h.m_chestItem != null) yield return h.m_chestItem;
-			if (h.m_legItem != null) yield return h.m_legItem;
-			if (h.m_helmetItem != null) yield return h.m_helmetItem;
-			if (h.m_shoulderItem != null) yield return h.m_shoulderItem;
-			if (h.m_utilityItem != null) yield return h.m_utilityItem;
-			if (h.m_trinketItem != null) yield return h.m_trinketItem;
+			var seen = new HashSet<ItemDrop.ItemData>();
+			foreach (ItemDrop.ItemData it in new[] { h.m_rightItem, h.m_leftItem, h.m_chestItem, h.m_legItem, h.m_helmetItem,
+				         h.m_shoulderItem, h.m_utilityItem, h.m_trinketItem })
+				if (it != null && seen.Add(it)) yield return it;
+			Inventory inv = h.GetInventory();
+			if (inv == null) yield break;
+			foreach (ItemDrop.ItemData it in inv.m_inventory)
+				if (it != null && it.m_equipped && seen.Add(it)) yield return it;
 		}
 
 		private static Entry GetEntry(Humanoid h)

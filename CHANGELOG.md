@@ -3,7 +3,7 @@
 (Numbering restarted at 0.0.1 after 0.9.9. The history before the restart is in OLD_CHANGELOG.md on GitHub:
 https://github.com/BhimaJenkins/LegendaryLootARPG/blob/main/OLD_CHANGELOG.md)
 
-## 0.0.100
+## 0.1.0
 - **No more bundled YamlDotNet.** LLA used to ship its own older copy of YamlDotNet, which loaded before the shared
   one and broke other mods built on it: in Savheim, Expand World Data failed, its custom biomes went missing and
   worlds wouldn't load. LLA now uses the shared ValheimModding-YamlDotNet package (installed with it by mod managers).

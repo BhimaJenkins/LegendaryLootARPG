@@ -3,13 +3,20 @@
 (Numbering restarted at 0.0.1 after 0.9.9. The history before the restart is in OLD_CHANGELOG.md on GitHub:
 https://github.com/BhimaJenkins/LegendaryLootARPG/blob/main/OLD_CHANGELOG.md)
 
-## Unreleased
+## 0.0.100
 - **No more bundled YamlDotNet.** LLA used to ship its own older copy of YamlDotNet, which loaded before the shared
   one and broke other mods built on it: in Savheim, Expand World Data failed, its custom biomes went missing and
   worlds wouldn't load. LLA now uses the shared ValheimModding-YamlDotNet package (installed with it by mod managers).
 - **TradersExtended compatibility** (Savheim and other packs): its store window no longer takes over our class
   trainers, Boogie, Grillo, Haldor, Hildir and the Bog Witch; it steps aside for them and keeps working for every
   other trader.
+- **Out-of-place creatures drop for where they died.** A creature's drops (and class XP) never come from a later biome
+  than the one it died in: Savheim's Askvin in the Meadows drop Meadows gear, not Ashlands gear. Raid and event
+  creatures (vanilla raids, our world events, Hunted) still drop their home biome's tier wherever they fight.
+- **Precise hammer removal:** the hammer highlights and removes the piece you actually point at. Big invisible zones
+  (around Boogie's and Grillo's stalls, the stone oven) no longer catch it. `1 - General / Precise hammer removal`.
+- No more "Repaired trade item" warnings from other mods about our vendors' items.
+- `lla-pool <text>`: shows which biome's drops each matching weapon or armor piece is in, and why.
 
 ## 0.0.99
 - Root armor counts as medium armor (it slows you a little, which made it count as heavy): Hunters and Rogues wear it

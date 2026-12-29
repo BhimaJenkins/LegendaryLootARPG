@@ -82,7 +82,8 @@ excludedItems:
   - Shovel               # Snow Shovel
   - Lantern_DN           # Salvaged Lantern
 
-# A creature's home biome (prefab name). Unlisted creatures use the biome they died in.
+# A creature's home biome (prefab name). It drops no better than the biome it died in (an Askvin in the Meadows drops
+# Meadows gear); raid and event creatures keep their home biome anywhere. Unlisted creatures use the biome they died in.
 creatureBiomes:
   # Meadows
   Boar: Meadows

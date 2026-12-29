@@ -153,7 +153,7 @@ and talents trigger from your normal attacks and blocks.
   and named major talents. You get 60 talent points by level 60. Open the tree with K, with the left stick while
   your inventory grid has focus, with the talent button under your weight, or at your trainer. LB or Tab shows the
   class info page.
-- **XP**: kills give XP by the creature's home biome and stars (bosses give more). Everyone within 30 m of a kill
+- **XP**: kills give XP by the creature's home biome (never above the biome it died in, except raid and event creatures) and stars (bosses give more). Everyone within 30 m of a kill
   gets the full XP. Bounties, delves and won world events give XP too. Each class keeps its own level and XP.
 - The Character Sheet (top of the Compendium) shows your class, specialization and every bonus your talents give.
 - Each class adds skill levels (on top of your real skill, past 100 like +skill gear) and some health, stamina or
@@ -276,13 +276,15 @@ Classes:
 - `lla-xp <amount>`: add class XP.
 - `lla-train`: train your next level once its XP is banked (free, skipping the trainer).
 - `lla-items <text>`: list item prefab names containing the text, e.g. `lla-items flametal`.
+- `lla-pool <text>`: for each matching weapon or armor piece, which biome's drops it's in and why (its recipe's
+  station and materials, a loot.yml entry, or no recipe), e.g. `lla-pool T9_`.
 - `lla-level <level>`: set your class level.
 
 ## Compatibility
 
 - **Keen Combat:** affix lines appear above Keen Combat's skill section, and weapon damage affixes feed the damage numbers Keen Combat shows.
 - **Item and armor stands, chests, tombstones, trading:** the mod's data rides along with the item everywhere vanilla saves it.
-- **Creatures from other mods** (Therzie's Monstrum and similar): they get stars, affixes and unique-enemy versions like vanilla creatures, as long as they spawn through the game's normal spawners. Star caps use the biome they're in, and their gear drops use the biome they die in unless you list them under `creatureBiomes` in `loot.yml`. If a mod's passive creatures or summons shouldn't level up, add their prefab names to `excluded` in `enemies.yml`.
+- **Creatures from other mods** (Therzie's Monstrum and similar): they get stars, affixes and unique-enemy versions like vanilla creatures, as long as they spawn through the game's normal spawners. Star caps use the biome they're in, and their gear drops use the biome they die in. Listing them under `creatureBiomes` in `loot.yml` sets their home biome, which they never drop above wherever they die (raid and event creatures keep it everywhere). If a mod's passive creatures or summons shouldn't level up, add their prefab names to `excluded` in `enemies.yml`.
 - **Don't use with mods that change the same systems.** These replace or fight over item affixes, loot drops or creature levels, and will break this mod, the other mod, or both:
   - EpicLoot (item affixes, tooltips, loot drops)
   - Jewelcrafting (item affixes and sockets)

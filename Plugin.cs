@@ -72,6 +72,7 @@ namespace LegendaryLoot
 		public static ConfigEntry<string> TalentPadButton;
 		public static ConfigEntry<bool> BagOfHolding;
 		public static ConfigEntry<bool> PetsPassThrough;
+		public static ConfigEntry<bool> PreciseRemove;
 		public static ConfigEntry<int> BagCapacity;
 
 		// Visuals
@@ -168,6 +169,9 @@ namespace LegendaryLoot
 			ClassesEnabled = config("6 - Classes", "Enabled", true,
 				"Turns the class system on: classes, XP, levels, talents and the class trainers by the spawn stones. " +
 				"Your class, level and XP are kept when it's off.");
+			PreciseRemove = config("1 - General", "Precise hammer removal", true,
+				"The hammer removes (and highlights) the piece you actually point at: invisible trigger zones, like the big ones " +
+				"around vendor stalls and the stone oven, no longer catch the removal. Your own game only (not synced).", synced: false);
 			PetsPassThrough = config("6 - Classes", "Pets pass through players", true,
 				"Hunter pets and spirit wolves don't block players: you walk through them and they through you. " +
 				"They still stand on the ground, hit walls and fight normally. Your own game only (not synced).", synced: false);

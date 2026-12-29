@@ -206,7 +206,9 @@ All of it is under `7 - Inventory` in the config, with a switch to turn the whol
 
 ## Installing
 
-Install with r2modman or Thunderstore Mod Manager, or copy `LegendaryLootARPG.dll` into `BepInEx/plugins/`.
+Install with Gale, r2modman or Thunderstore Mod Manager: they also install its one dependency,
+[ValheimModding-YamlDotNet](https://thunderstore.io/c/valheim/p/ValheimModding/YamlDotNet/). Installing by hand: copy
+the `BhimaJenkins-LegendaryLootARPG` folder into `BepInEx/plugins/`, and install ValheimModding-YamlDotNet too.
 
 ## Configuration
 
@@ -296,7 +298,7 @@ Many affixes are adapted from **EpicLoot** (RandyKnapp and contributors) and **J
 
 Tooltip fonts: [Spectral SC](https://fonts.google.com/specimen/Spectral+SC) by Production Type and [Faculty Glyphic](https://fonts.google.com/specimen/Faculty+Glyphic), both under the SIL Open Font License (license files are in the fonts folder).
 
-This mod bundles [ServerSync](https://github.com/blaxxun-boop/ServerSync) (MIT) and [YamlDotNet](https://github.com/aaubry/YamlDotNet) (MIT).
+This mod bundles [ServerSync](https://github.com/blaxxun-boop/ServerSync) (MIT). It uses [YamlDotNet](https://github.com/aaubry/YamlDotNet) (MIT) through the shared ValheimModding-YamlDotNet package, which mod managers install with it.
 
 Unique names inspired by Diablo and World of Warcraft belong to Blizzard Entertainment. This is a free fan mod, with no sales and no donations.
 
@@ -304,9 +306,9 @@ Unique names inspired by Diablo and World of Warcraft belong to Blizzard Enterta
 
 ## For developers: building
 
-1. Open `LegendaryLootARPG.csproj` in Visual Studio. NuGet restores the publicizer, YamlDotNet and ILRepack.
+1. Open `LegendaryLootARPG.csproj` in Visual Studio. NuGet restores the publicizer, YamlDotNet (compile only) and ILRepack.
 2. If Valheim isn't in the default Steam folder, set `ValheimDir` at the top of the .csproj.
-3. Build. The DLL goes straight to `Valheim/BepInEx/plugins/BhimaJenkins-LegendaryLootARPG/`, with YamlDotNet and ServerSync merged in.
+3. Build. The DLL goes straight to `Valheim/BepInEx/plugins/BhimaJenkins-LegendaryLootARPG/`, with ServerSync merged in. Install ValheimModding-YamlDotNet in your profile (the game needs it).
 
 ### Updating the data from the Sheet
 

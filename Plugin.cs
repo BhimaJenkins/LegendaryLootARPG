@@ -8,6 +8,9 @@ using ServerSync;
 namespace LegendaryLoot
 {
 	[BepInPlugin(ModGuid, ModName, ModVersion)]
+	// Load after the shared YamlDotNet (ValheimModding-YamlDotNet) so its copy is the one in memory: LLA used to ship
+	// its own older copy, which loaded first and broke other mods built on the shared one (Expand World Data in Savheim).
+	[BepInDependency("com.ValheimModding.YamlDotNetDetector", BepInDependency.DependencyFlags.SoftDependency)]
 	[BepInDependency("Bhimas.KeenCombat", BepInDependency.DependencyFlags.SoftDependency)] // load after it, so the class ability can share its button
 	public class Plugin : BaseUnityPlugin
 	{

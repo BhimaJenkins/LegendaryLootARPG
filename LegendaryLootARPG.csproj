@@ -3,8 +3,8 @@
 	<!--
 		Legendary Loot and ARPG
 		Same setup as Keen Combat: BepInEx 5, Harmony, .NET 4.8, publicized Valheim assemblies.
-		YamlDotNet and ServerSync are merged into the final DLL by ILRepack, so players only install one file
-		and other mods that ship their own copies can't clash with ours.
+		ServerSync is merged into the final DLL by ILRepack. YamlDotNet is NOT bundled: LLA uses the shared
+		ValheimModding-YamlDotNet package (a dependency in manifest.json), like other mods, so there's only one copy.
 
 		Set ValheimDir below if your Steam library is somewhere else.
 	-->
@@ -25,7 +25,7 @@
 
 	<ItemGroup>
 		<PackageReference Include="BepInEx.AssemblyPublicizer.MSBuild" Version="0.4.1" PrivateAssets="all" />
-		<PackageReference Include="YamlDotNet" Version="13.7.1" />
+		<PackageReference Include="YamlDotNet" Version="16.3.0" ExcludeAssets="runtime" />   <!-- compile only: the game uses ValheimModding-YamlDotNet -->
 		<PackageReference Include="ILRepack.Lib.MSBuild.Task" Version="2.0.34.2" PrivateAssets="all" />
 	</ItemGroup>
 

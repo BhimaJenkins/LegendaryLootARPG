@@ -50,7 +50,7 @@ namespace LegendaryLoot.Classes
 		public static float KillXp(Character c)
 		{
 			string prefab = Utils.GetPrefabName(c.gameObject);
-			int step = DropPatches.GetCreatureBiomeStep(prefab, c.transform.position);
+			int step = DropPatches.GetCreatureBiomeStep(prefab, c.transform.position, c);
 			BiomeXpDef d = DataStore.Classes.Xp(step);
 			if (c.IsBoss()) return d.Boss;
 			int stars = Mathf.Max(0, c.GetLevel() - 1);

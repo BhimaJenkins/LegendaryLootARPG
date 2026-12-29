@@ -94,7 +94,7 @@ namespace LegendaryLoot.Loot
 			}
 
 			string prefabName = Utils.GetPrefabName(character.gameObject);
-			int biomeStep = GetCreatureBiomeStep(prefabName, character.transform.position);
+			int biomeStep = GetCreatureBiomeStep(prefabName, character.transform.position, character);
 			// Affixed enemies count as a star higher for loot (enemies.yml affixLootStars).
 			int stars = Mathf.Clamp(character.GetLevel() - 1 + Enemies.EnemyScaling.LootStarBonus(character), 0, 5);
 			var drops = new List<PendingDrop>();
@@ -248,18 +248,36 @@ namespace LegendaryLoot.Loot
 			return zdo != null ? zdo.GetFloat(UniqueFindZdoKey, 0f) : 0f;
 		}
 
-		/// <summary>The creature's home biome (from loot.yml), or the biome it died in if it isn't listed.</summary>
-		public static int GetCreatureBiomeStep(string prefabName, Vector3 position)
+		/// <summary>
+		/// The biome a creature's drops (and class XP) come from. A creature listed in loot.yml counts as its home biome,
+		/// but never above the biome it died in: Savheim (and other packs) send later-biome creatures into early biomes
+		/// as you beat bosses, and an Askvin in the Meadows drops Meadows gear. Raid and event creatures keep their home
+		/// biome (their reward), wherever they fight. A creature not listed uses the biome it died in.
+		/// </summary>
+		public static int GetCreatureBiomeStep(string prefabName, Vector3 position, Character c = null)
 		{
 			LootTables t = DataStore.Loot;
+			Heightmap.Biome biome = WorldGenerator.instance != null ? WorldGenerator.instance.GetBiome(position) : Heightmap.Biome.Meadows;
+			int here = t.BiomeStep(biome.ToString());
+			if (here < 0) here = 0;
 			if (t.CreatureBiomes != null && t.CreatureBiomes.TryGetValue(prefabName, out string listed))
 			{
-				int s = t.BiomeStep(listed);
-				if (s >= 0) return s;
+				int home = t.BiomeStep(listed);
+				if (home >= 0) return IsEventCreature(c) ? home : Mathf.Min(home, here);
 			}
-			Heightmap.Biome biome = WorldGenerator.instance != null ? WorldGenerator.instance.GetBiome(position) : Heightmap.Biome.Meadows;
-			int step = t.BiomeStep(biome.ToString());
-			return step < 0 ? 0 : step;
+			return here;
+		}
+
+		/// <summary>A vanilla raid's creature, one of our world events', or a Hunted hunter.</summary>
+		public static bool IsEventCreature(Character c)
+		{
+			if (c == null) return false;
+			BaseAI ai = c.GetComponent<BaseAI>();
+			if (ai != null && HarmonyLib.Traverse.Create(ai).Field("m_eventCreature").GetValue<bool>()) return true;
+			ZDO zdo = c.m_nview != null ? c.m_nview.GetZDO() : null;
+			if (zdo == null) return false;
+			return zdo.GetBool("EventCreature") || !string.IsNullOrEmpty(zdo.GetString(Events.WorldEvents.KeyEvent))
+			       || zdo.GetInt(Events.Hunted.KeyHunt) != 0;
 		}
 	}
 

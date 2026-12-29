@@ -197,6 +197,7 @@ namespace LegendaryLoot.Classes
 		{
 			var ti = new Trader.TradeItem
 			{
+				m_requiredGlobalKey = "", m_buyKey = "", m_incrementKey = "",   // no nulls: other mods' item managers "repair" (and log) them
 				m_prefab = null,
 				m_stack = 1,
 				m_price = price,

@@ -345,6 +345,7 @@ namespace LegendaryLoot.Vendors
 			string color = row.Quest == null ? Coins.GoldHex : row.Quest.Done ? "#7CFC7C" : "#8FD3FF";
 			var ti = new Trader.TradeItem
 			{
+				m_requiredGlobalKey = "", m_buyKey = "",   // no nulls: other mods' item managers "repair" (and log) them
 				m_prefab = null,
 				m_stack = 1,
 				m_price = 0,

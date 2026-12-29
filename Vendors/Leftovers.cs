@@ -97,6 +97,7 @@ namespace LegendaryLoot.Vendors
 				{
 					new Trader.TradeItem
 					{
+						m_buyKey = "", m_incrementKey = "",   // no nulls: other mods' item managers "repair" (and log) them
 						m_prefab = _prefab.GetComponent<ItemDrop>(), m_stack = 1, m_price = Price, m_requiredGlobalKey = "",
 						m_name = "", m_tooltip = "", m_buyPlayerEffects = new EffectList(),   // the shop list reads these; null breaks it
 					}

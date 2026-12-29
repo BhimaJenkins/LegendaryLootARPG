@@ -4,6 +4,7 @@ using System.Reflection;
 using HarmonyLib;
 using LegendaryLoot.Classes;
 using LegendaryLoot.Vendors;
+using UnityEngine;
 
 namespace LegendaryLoot.Compat
 {
@@ -56,6 +57,15 @@ namespace LegendaryLoot.Compat
 					catch (Exception e) { Plugin.Debug($"[Compat] TradersExtended {t.Name}.{m.Name}: {e.Message}"); }
 				}
 			}
+			// Its store-window rebuild (once, when the window is made): snapshot the layout just before and just after it.
+			foreach (Type t in types)
+			{
+				if (!t.IsNested || t.Name != "StoreGui_Awake_InitializePanel") continue;
+				MethodInfo post = t.GetMethod("Postfix", BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic);
+				if (post == null) continue;
+				harmony.Patch(post, prefix: new HarmonyMethod(typeof(TradersExtendedCompat), nameof(BeforeRebuild)),
+					postfix: new HarmonyMethod(typeof(TradersExtendedCompat), nameof(AfterRebuild)));
+			}
 			Plugin.Log.LogInfo($"TradersExtended found: it steps aside for our traders ({stepped} hooks).");
 		}
 
@@ -74,6 +84,84 @@ namespace LegendaryLoot.Compat
 				default:
 					return null;
 			}
+		}
+
+		// ---------- the store window's layout ----------
+
+		/// <summary>One piece of the store window: where it sits, how big, and whether it shows.</summary>
+		private struct State
+		{
+			public Transform Parent;
+			public int Sibling;
+			public bool Active;
+			public bool Rect;
+			public Vector2 AnchorMin, AnchorMax, Position, Size, Pivot;
+			public Vector3 Scale;
+		}
+
+		private static Dictionary<Transform, State> _before, _after;   // the window before / after TradersExtended's rebuild
+		private static bool? _showingOurs;
+
+		private static Dictionary<Transform, State> Snapshot(Component root)
+		{
+			var d = new Dictionary<Transform, State>();
+			if (root == null) return d;
+			foreach (Transform t in root.GetComponentsInChildren<Transform>(true))
+			{
+				var st = new State { Parent = t.parent, Sibling = t.GetSiblingIndex(), Active = t.gameObject.activeSelf, Scale = t.localScale };
+				if (t is RectTransform r)
+				{
+					st.Rect = true;
+					st.AnchorMin = r.anchorMin; st.AnchorMax = r.anchorMax; st.Position = r.anchoredPosition;
+					st.Size = r.sizeDelta; st.Pivot = r.pivot;
+				}
+				d[t] = st;
+			}
+			return d;
+		}
+
+		private static void Restore(Dictionary<Transform, State> layout)
+		{
+			foreach (KeyValuePair<Transform, State> kv in layout)
+			{
+				Transform t = kv.Key;
+				if (t == null) continue;
+				State st = kv.Value;
+				if (t.parent != st.Parent && st.Parent != null) t.SetParent(st.Parent, false);
+				if (st.Rect && t is RectTransform r)
+				{
+					r.anchorMin = st.AnchorMin; r.anchorMax = st.AnchorMax; r.pivot = st.Pivot;
+					r.sizeDelta = st.Size; r.anchoredPosition = st.Position;
+				}
+				t.localScale = st.Scale;
+				if (t.gameObject.activeSelf != st.Active) t.gameObject.SetActive(st.Active);
+			}
+			foreach (KeyValuePair<Transform, State> kv in layout)
+				if (kv.Key != null && kv.Key.GetSiblingIndex() != kv.Value.Sibling) kv.Key.SetSiblingIndex(kv.Value.Sibling);
+		}
+
+		private static void BeforeRebuild(object[] __args) { foreach (object a in __args ?? new object[0]) if (a is StoreGui g) _before = Snapshot(g); }
+		private static void AfterRebuild(object[] __args) { foreach (object a in __args ?? new object[0]) if (a is StoreGui g) { _after = Snapshot(g); _showingOurs = null; } }
+
+		/// <summary>
+		/// Our trader: the window as the game built it, TradersExtended's extra panels hidden. Any other trader: the window
+		/// as TradersExtended rebuilt it.
+		/// </summary>
+		private static void Layout(bool ours)
+		{
+			if (_before == null || _after == null || _showingOurs == ours) return;
+			_showingOurs = ours;
+			try
+			{
+				if (ours)
+				{
+					Restore(_before);
+					foreach (Transform t in _after.Keys)
+						if (t != null && !_before.ContainsKey(t) && t.gameObject.activeSelf) t.gameObject.SetActive(false);
+				}
+				else Restore(_after);
+			}
+			catch (Exception e) { Plugin.Debug($"[Compat] TradersExtended layout: {e.Message}"); }
 		}
 
 		/// <summary>A void hook: skipped while our trader's window is open.</summary>
@@ -123,7 +211,11 @@ namespace LegendaryLoot.Compat
 		private static class Patch_Show
 		{
 			[HarmonyPriority(Priority.First + 1)]
-			private static void Prefix(Trader trader) => _ours = Ours(trader);
+			private static void Prefix(Trader trader)
+			{
+				_ours = Ours(trader);
+				Layout(_ours);
+			}
 		}
 
 		[HarmonyPatch(typeof(StoreGui), nameof(StoreGui.Hide))]

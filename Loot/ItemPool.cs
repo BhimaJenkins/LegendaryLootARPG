@@ -56,6 +56,53 @@ namespace LegendaryLoot.Loot
 			return null;
 		}
 
+		/// <summary>
+		/// lla-pool: which drop pool (biome) each matching item is in, and why: the material or crafting station that
+		/// set its biome, or loot.yml. Items left out of drops say so.
+		/// </summary>
+		public static IEnumerable<string> Explain(string text)
+		{
+			EnsureBuilt();
+			LootTables loot = DataStore.Loot;
+			ObjectDB db = ObjectDB.instance;
+			if (db == null) yield break;
+			int shown = 0;
+			foreach (GameObject prefab in db.m_items)
+			{
+				if (prefab == null || prefab.name.IndexOf(text, StringComparison.OrdinalIgnoreCase) < 0) continue;
+				ItemDrop drop = prefab.GetComponent<ItemDrop>();
+				if (drop == null || !ItemClassifier.CanBeMagic(drop.m_itemData.m_shared)) continue;
+				if (++shown > 40) { yield return "  ...more: narrow the search."; yield break; }
+				Entry entry = null;
+				for (int i = 0; i < _weapons.Length && entry == null; i++)
+					entry = _weapons[i].Concat(_armor[i]).FirstOrDefault(e => e.Prefab == prefab);
+				string where = entry != null ? $"drops in {loot.BiomeOrder[entry.BiomeStep]}" : "not in drops";
+				yield return $"  {prefab.name} ({Localization.instance.Localize(drop.m_itemData.m_shared.m_name)}): {where}. {Why(prefab, loot)}";
+			}
+			if (shown == 0) yield return "  No weapons or armor match.";
+		}
+
+		private static string Why(GameObject prefab, LootTables loot)
+		{
+			if (loot.ItemBiomes != null && loot.ItemBiomes.TryGetValue(prefab.name, out string forced)) return $"Set in loot.yml (itemBiomes: {forced}).";
+			Recipe r = FindRecipe(prefab.name);
+			if (r == null) return "No crafting recipe.";
+			var parts = new List<string>();
+			if (r.m_craftingStation != null)
+			{
+				string sb = loot.StationBiomes != null && loot.StationBiomes.TryGetValue(r.m_craftingStation.gameObject.name, out string b) ? b : "no biome";
+				parts.Add($"station {r.m_craftingStation.gameObject.name} ({sb})");
+			}
+			if (r.m_resources != null)
+				foreach (Piece.Requirement req in r.m_resources)
+				{
+					if (req?.m_resItem == null) continue;
+					int s = GetItemBiomeStep(req.m_resItem.gameObject);
+					parts.Add($"{req.m_resItem.gameObject.name} ({(s >= 0 ? loot.BiomeOrder[s] : "no biome")})");
+				}
+			return "Recipe: " + string.Join(", ", parts) + ".";
+		}
+
 		/// <summary>Biome step of any item (used by crafting). -1 if unknown.</summary>
 		public static int GetItemBiomeStep(GameObject prefab)
 		{

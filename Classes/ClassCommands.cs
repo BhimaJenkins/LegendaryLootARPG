@@ -47,6 +47,13 @@ namespace LegendaryLoot.Classes
 				t.AddString(found.Count == 0 ? "None." : string.Join("\n", found));
 			});
 
+			new Terminal.ConsoleCommand("lla-pool", "<text> - Legendary Loot: which biome's drops each matching weapon or armor is in, and why", args =>
+			{
+				Terminal t = args.Context;
+				if (ObjectDB.instance == null || args.Args.Length < 2) { t.AddString("Usage: lla-pool <part of a name>, e.g. lla-pool T9_"); return; }
+				foreach (string line in Loot.ItemPool.Explain(args.Args[1])) t.AddString(line);
+			});
+
 			new Terminal.ConsoleCommand("lla-xp", "<amount> - Legendary Loot: add class XP", args =>
 			{
 				Terminal t = args.Context;

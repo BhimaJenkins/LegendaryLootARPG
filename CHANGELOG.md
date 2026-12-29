@@ -3,6 +3,11 @@
 (Numbering restarted at 0.0.1 after 0.9.9. The history before the restart is in OLD_CHANGELOG.md on GitHub:
 https://github.com/BhimaJenkins/LegendaryLootARPG/blob/main/OLD_CHANGELOG.md)
 
+## Unreleased
+- **TradersExtended compatibility** (Savheim and other packs): its store window no longer takes over our class
+  trainers, Boogie, Grillo, Haldor, Hildir and the Bog Witch; it steps aside for them and keeps working for every
+  other trader.
+
 ## 0.0.99
 - Root armor counts as medium armor (it slows you a little, which made it count as heavy): Hunters and Rogues wear it
   without the armor penalty. classes.yml's new armorWeights list sets any armor's weight by name, for armor the

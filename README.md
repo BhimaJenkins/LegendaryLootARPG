@@ -21,9 +21,48 @@ The Bag of Holding for all your crafting materials, bigger stacks and lighter it
 
 ## New items
 
-| <img src="https://raw.githubusercontent.com/BhimaJenkins/LegendaryLootARPG/main/assets/BagofHolding_ReadME.png" alt="Bag of Holding" width="240"> | <img src="https://raw.githubusercontent.com/BhimaJenkins/LegendaryLootARPG/main/assets/BogWitchBrew_readme.png" alt="Bog Witch Brew" width="240"> | <img src="https://raw.githubusercontent.com/BhimaJenkins/LegendaryLootARPG/main/assets/Leftovers_ReadME.png" alt="The Leftovers" width="240"> |
-|:---|:---|:---|
-| **THE BAG OF HOLDING:**<br>*Stop playing the inventory management mini-game and keep playing the actual game!*<br><br>(Sold by Haldor, 250g)<br><br>Do you have too many gear mods that add countless amounts of new resources? Haldor has the solution for you! The Bag of Holding holds an infinite amount of all of your crafting materials as a count so your inventory doesn't fill up after a short journey!<br><br>• Materials you pick up, or take all from a chest, go straight in, from any mod. Ores, metals and anything else that can't go through portals stay out, and so do coins and valuables (so you can still sell them).<br>• Workbenches, forges, building, upgrades, fuel, kilns, windmills, spinning wheels and cooking stations use what's inside, Add all (LS + X) included.<br>• Use it to look inside: click a material (A) to take a stack, right-click (X) to choose how many, ctrl-click for all of it. With a chest open, what you take goes into the chest. Drop materials on it to store them, or use Store all (RS). Pickups can be turned off from there (View).<br>• It's an item: put it in a chest, drop it, hand it to a friend, or lose it in your grave; the materials go with it. What's inside weighs nothing (take it out and it weighs as usual), with no limit on how much it holds. | **THE BOG WITCH BREW:**<br>*In the heat of combat and don't want to rifle through your inventory to find the right mead? Use the Bog Witch Brew and mainline those Meads!*<br><br>(Sold by the Bog Witch, 200g)<br><br>Use it to drink one of every kind of mead you carry at once. Any you can't drink right now (already active, or you're at full health) are skipped. The flask refills itself, so one lasts forever. | **THE LEFTOVERS:**<br>*Because your furry buddies deserve the good stuff!*<br><br>(Sold by Hildir, 200g)<br><br>Use it to feed your Hunter pets 2 raw foods from your bag (raw meat, fish, any food that cooks on a cooking station); they heal 40% of their health over 10 seconds. One-minute cooldown. It isn't used up. |
+<img src="https://raw.githubusercontent.com/BhimaJenkins/LegendaryLootARPG/main/assets/BagofHolding_ReadME.png" alt="Bag of Holding" width="200" align="left">
+
+### THE BAG OF HOLDING
+*Stop playing the inventory management mini-game and keep playing the actual game!*
+
+(Sold by Haldor, 250g)
+
+Do you have too many gear mods that add countless amounts of new resources? Haldor has the solution for you! The Bag of Holding holds an infinite amount of all of your crafting materials as a count so your inventory doesn't fill up after a short journey!
+
+
+- Materials you pick up, or take all from a chest, go straight in, from any mod. Ores, metals and anything else that can't go through portals stay out, and so do coins and valuables (so you can still sell them).
+- Workbenches, forges, building, upgrades, fuel, kilns, windmills, spinning wheels and cooking stations use what's inside, Add all (LS + X) included.
+- Use it to look inside: click a material (A) to take a stack, right-click (X) to choose how many, ctrl-click for all of it. With a chest open, what you take goes into the chest. Drop materials on it to store them, or use Store all (RS). Pickups can be turned off from there (View).
+- It's an item: put it in a chest, drop it, hand it to a friend, or lose it in your grave; the materials go with it. What's inside weighs nothing (take it out and it weighs as usual), with no limit on how much it holds.
+
+<br clear="left">
+
+---
+
+<img src="https://raw.githubusercontent.com/BhimaJenkins/LegendaryLootARPG/main/assets/BogWitchBrew_readme.png" alt="Bog Witch Brew" width="200" align="left">
+
+### THE BOG WITCH BREW
+*In the heat of combat and don't want to rifle through your inventory to find the right mead? Use the Bog Witch Brew and mainline those Meads!*
+
+(Sold by the Bog Witch, 200g)
+
+Use it to drink one of every kind of mead you carry at once. Any you can't drink right now (already active, or you're at full health) are skipped. The flask refills itself, so one lasts forever.
+
+<br clear="left">
+
+---
+
+<img src="https://raw.githubusercontent.com/BhimaJenkins/LegendaryLootARPG/main/assets/Leftovers_ReadME.png" alt="The Leftovers" width="200" align="left">
+
+### THE LEFTOVERS
+*Because your furry buddies deserve the good stuff!*
+
+(Sold by Hildir, 200g)
+
+Use it to feed your Hunter pets 2 raw foods from your bag (raw meat, fish, any food that cooks on a cooking station); they heal 40% of their health over 10 seconds. One-minute cooldown. It isn't used up.
+
+<br clear="left">
 
 ## Loot
 

@@ -73,6 +73,11 @@ namespace LegendaryLoot
 		public static ConfigEntry<bool> BagOfHolding;
 		public static ConfigEntry<bool> PetsPassThrough;
 		public static ConfigEntry<bool> PreciseRemove;
+		public static ConfigEntry<bool> FillAllEnabled;
+		public static ConfigEntry<string> FillAllPadButton;
+		public static ConfigEntry<UnityEngine.KeyCode> FillAllKey;
+		public static ConfigEntry<bool> SellOnlyTreasure;
+		public static ConfigEntry<string> AlwaysSellable;
 		public static ConfigEntry<int> BagCapacity;
 
 		// Visuals
@@ -172,6 +177,18 @@ namespace LegendaryLoot
 			PreciseRemove = config("1 - General", "Precise hammer removal", true,
 				"The hammer removes (and highlights) the piece you actually point at: invisible trigger zones, like the big ones " +
 				"around vendor stalls and the stone oven, no longer catch the removal. Your own game only (not synced).", synced: false);
+			FillAllEnabled = config("1 - General", "Add all to stations", true,
+				"Hold the Add all button while you press Use on a kiln, smelter, furnace, windmill, spinning wheel and the like to " +
+				"fill it as far as your bag allows. The charcoal kiln only takes plain Wood this way. Your own game only (not synced).", synced: false);
+			FillAllPadButton = config("1 - General", "Add all controller button", "JoyLStick",
+				"Hold this controller button with Use to add all (Valheim's button names: JoyLStick, JoyRStick, JoyLBumper...).", synced: false);
+			FillAllKey = config("1 - General", "Add all key", UnityEngine.KeyCode.LeftShift,
+				"Hold this key with Use to add all.", synced: false);
+			SellOnlyTreasure = config("4 - Vendors", "Sell button sells only treasure", true,
+				"The shop's own Sell button (the coin, RS on a controller) skips trophies, gear, food, keys, items that can't go " +
+				"through portals and anything used in a recipe or build piece, even when a mod pack gives them a sale value. Your own game only (not synced).", synced: false);
+			AlwaysSellable = config("4 - Vendors", "Always sellable", "Amber,AmberPearl,Ruby,SilverNecklace",
+				"Item prefab names (comma-separated) the Sell button always sells.", synced: false);
 			PetsPassThrough = config("6 - Classes", "Pets pass through players", true,
 				"Hunter pets and spirit wolves don't block players: you walk through them and they through you. " +
 				"They still stand on the ground, hit walls and fight normally. Your own game only (not synced).", synced: false);

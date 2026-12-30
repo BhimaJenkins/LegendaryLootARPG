@@ -19,6 +19,12 @@ The Bag of Holding for all your crafting materials, bigger stacks and lighter it
 
 ![The Legendary Loot and ARPG game loop: get work from the vendors, venture forth, sell your spare gear, and craft magic gear of your own](https://raw.githubusercontent.com/BhimaJenkins/LegendaryLootARPG/main/assets/gameloop.jpg)
 
+## New items
+
+| <img src="https://raw.githubusercontent.com/BhimaJenkins/LegendaryLootARPG/main/assets/BagofHolding_ReadME.png" alt="Bag of Holding" width="240"> | <img src="https://raw.githubusercontent.com/BhimaJenkins/LegendaryLootARPG/main/assets/BogWitchBrew_readme.png" alt="Bog Witch Brew" width="240"> | <img src="https://raw.githubusercontent.com/BhimaJenkins/LegendaryLootARPG/main/assets/Leftovers_ReadME.png" alt="The Leftovers" width="240"> |
+|:---|:---|:---|
+| **THE BAG OF HOLDING:**<br>*Stop playing the inventory management mini-game and keep playing the actual game!*<br><br>(Sold by Haldor, 250g)<br><br>Do you have too many gear mods that add countless amounts of new resources? Haldor has the solution for you! The Bag of Holding holds an infinite amount of all of your crafting materials as a count so your inventory doesn't fill up after a short journey!<br><br>• Materials you pick up, or take all from a chest, go straight in, from any mod. Ores, metals and anything else that can't go through portals stay out, and so do coins and valuables (so you can still sell them).<br>• Workbenches, forges, building, upgrades, fuel, kilns, windmills, spinning wheels and cooking stations use what's inside, Add all (LS + X) included.<br>• Use it to look inside: click a material (A) to take a stack, right-click (X) to choose how many, ctrl-click for all of it. With a chest open, what you take goes into the chest. Drop materials on it to store them, or use Store all (RS). Pickups can be turned off from there (View).<br>• It's an item: put it in a chest, drop it, hand it to a friend, or lose it in your grave; the materials go with it. What's inside weighs nothing (take it out and it weighs as usual), with no limit on how much it holds. | **THE BOG WITCH BREW:**<br>*In the heat of combat and don't want to rifle through your inventory to find the right mead? Use the Bog Witch Brew and mainline those Meads!*<br><br>(Sold by the Bog Witch, 200g)<br><br>Use it to drink one of every kind of mead you carry at once. Any you can't drink right now (already active, or you're at full health) are skipped. The flask refills itself, so one lasts forever. | **THE LEFTOVERS:**<br>*Because your furry buddies deserve the good stuff!*<br><br>(Sold by Hildir, 200g)<br><br>Use it to feed your Hunter pets 2 raw foods from your bag (raw meat, fish, any food that cooks on a cooking station); they heal 40% of their health over 10 seconds. One-minute cooldown. It isn't used up. |
+
 ## Loot
 
 Enemies drop weapons, armor and trinkets with random affixes in six tiers:
@@ -52,16 +58,6 @@ Enemies drop weapons, armor and trinkets with random affixes in six tiers:
   (a glowing creature near a dungeon's entrance carries what you seek; cleared dungeons fill back up) and the Bog
   Witch's trophy turn-ins. Each vendor has a set board each day.
 - Two buildable vendor stalls: Boogie's Bar (meads and dishes) and Grillo's General Store (arrows, bolts, bombs).
-- **Bog Witch Brew** (the Bog Witch, 200 gold): use it to drink one of every kind of mead you carry at once. Any you
-  can't drink right now (already active, or you're at full health) are skipped. The flask refills itself, so one
-  lasts forever.
-
-![Bog Witch Brew](https://raw.githubusercontent.com/BhimaJenkins/LegendaryLootARPG/main/assets/BogWitchBrew_readme.png)
-
-- **Leftovers** (Hildir, 200 gold): use it to feed your Hunter pets 2 raw foods from your bag (raw meat, fish, any
-  food that cooks on a cooking station); they heal 40% of their health over 10 seconds. One-minute cooldown. It isn't
-  used up.
-
 ![Boogie's Bar sells food and drinks once you know the recipes; Grillo's General Store sells the consumables you've discovered](https://raw.githubusercontent.com/BhimaJenkins/LegendaryLootARPG/main/assets/newnpcs.jpg)
 
 ## Enemy scaling
@@ -184,16 +180,7 @@ All of it is under `7 - Inventory` in the config, with a switch to turn the whol
   - **Ammo:** bows and crossbows shoot from the first ammo slot that fits, then the next.
   - Fully controller friendly: move right from the bag's last column into the panel, and left to come back.
   - Steps aside when ExtraSlots or AzuExtendedPlayerInventory is installed.
-- **The Bag of Holding** (Haldor, 250 gold): one slot that holds your crafting materials as counts, so modpacks full
-  of new resources (Magic Supremacy, Warrior Glory, Hunter Legacy...) don't clog your bag.
-  - Materials you pick up, or take all from a chest, go straight in, from any mod. Ores, metals and anything else that
-    can't go through portals stay out, and so do coins and valuables (so you can still sell them).
-  - Workbenches, forges, building, upgrades, fuel, kilns, windmills, spinning wheels and cooking stations use what's inside.
-  - Use it to look inside: click a material (A) to take a stack, right-click (X) to choose how many, ctrl-click for all of
-    it. With a chest open, what you take goes into the chest. Drop materials on it to store them, or use Store all (RS).
-    Pickups can be turned off from there (View).
-  - It's an item: put it in a chest, drop it, hand it to a friend, or lose it in your grave; the materials go with it.
-    What's inside weighs nothing (take it out and it weighs as usual), with no limit on how much it holds (Bag of Holding capacity).
+- **The Bag of Holding** (Haldor, 250 gold): holds your crafting materials as counts. See [New items](#new-items).
 - **Stack size multiplier:** up to 5x as many of an item in one stack (vanilla by default).
 - **Item weight:** down to a tenth of every item's weight (vanilla by default).
 

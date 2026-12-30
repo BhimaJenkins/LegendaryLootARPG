@@ -3,6 +3,13 @@
 (Numbering restarted at 0.0.1 after 0.9.9. The history before the restart is in OLD_CHANGELOG.md on GitHub:
 https://github.com/BhimaJenkins/LegendaryLootARPG/blob/main/OLD_CHANGELOG.md)
 
+## 0.1.2
+- **Add all shows on every station's hover** (`LS + X` with the button pictures), even in packs whose mods change
+  the station's hover text.
+- **Add all draws from your Bags of Holding**, after your inventory, like pressing X one at a time does. The kiln still
+  only takes plain Wood.
+- README: a New items section for the Bag of Holding, the Bog Witch Brew and the Leftovers.
+
 ## 0.1.1
 - **Add all at stations:** hold LS (Left Shift on a keyboard) and press Use to fill a kiln, smelter, furnace, blast
   furnace, windmill, spinning wheel, eitr refinery, campfire, torch, hearth or other fire as far as your bag allows,

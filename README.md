@@ -21,7 +21,7 @@ The Bag of Holding for all your crafting materials, bigger stacks and lighter it
 
 ## New items
 
-<img src="https://raw.githubusercontent.com/BhimaJenkins/LegendaryLootARPG/main/assets/BagofHolding_ReadME.png" alt="Bag of Holding" width="200" align="left">
+<img src="https://raw.githubusercontent.com/BhimaJenkins/LegendaryLootARPG/main/assets/BagofHolding_ReadME_pad.png" alt="Bag of Holding" width="224" align="left">
 
 ### THE BAG OF HOLDING
 *Stop playing the inventory management mini-game and keep playing the actual game!*
@@ -40,7 +40,7 @@ Do you have too many gear mods that add countless amounts of new resources? Hald
 
 ---
 
-<img src="https://raw.githubusercontent.com/BhimaJenkins/LegendaryLootARPG/main/assets/BogWitchBrew_readme.png" alt="Bog Witch Brew" width="200" align="left">
+<img src="https://raw.githubusercontent.com/BhimaJenkins/LegendaryLootARPG/main/assets/BogWitchBrew_ReadME_pad.png" alt="Bog Witch Brew" width="224" align="left">
 
 ### THE BOG WITCH BREW
 *In the heat of combat and don't want to rifle through your inventory to find the right mead? Use the Bog Witch Brew and mainline those Meads!*
@@ -53,7 +53,7 @@ Use it to drink one of every kind of mead you carry at once. Any you can't drink
 
 ---
 
-<img src="https://raw.githubusercontent.com/BhimaJenkins/LegendaryLootARPG/main/assets/Leftovers_ReadME.png" alt="The Leftovers" width="200" align="left">
+<img src="https://raw.githubusercontent.com/BhimaJenkins/LegendaryLootARPG/main/assets/Leftovers_ReadME_pad.png" alt="The Leftovers" width="224" align="left">
 
 ### THE LEFTOVERS
 *Because your furry buddies deserve the good stuff!*

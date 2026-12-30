@@ -63,6 +63,7 @@
 	<ItemGroup>
 		<EmbeddedResource Include="Data\Defaults\*.yml" LogicalName="LegendaryLoot.Defaults.%(Filename)%(Extension)" />
 		<EmbeddedResource Include="Data\Blueprints\*.blueprint" LogicalName="LegendaryLoot.Blueprints.%(Filename)%(Extension)" />
+		<EmbeddedResource Include="textures\unbrokenshield.png" LogicalName="LegendaryLoot.Textures.unbrokenshield.png" />
 	</ItemGroup>
 
 </Project>

@@ -4,7 +4,7 @@ namespace LegendaryLoot
 {
 	/// <summary>
 	/// Unbroken's guard: small glowing shields that circle a character at chest height while it lasts. The picture is
-	/// textures/unbrokenshield.png (soft-edged, drawn additively so it glows); edit it to restyle the shields.
+	/// built into the mod (soft-edged, drawn additively so it glows); a textures/unbrokenshield.png replaces it.
 	/// </summary>
 	public class OrbitShields : MonoBehaviour
 	{
@@ -43,8 +43,8 @@ namespace LegendaryLoot
 			if (_material != null) return _material;
 			if (_triedTexture) return null;
 			_triedTexture = true;
-			Sprite s = Weathering.LoadOverride(TextureFile, 0, quiet: true);
-			if (s == null) { Plugin.Debug($"Unbroken shields: textures/{TextureFile} not found."); return null; }
+			Sprite s = Weathering.LoadOverrideOrBuiltIn(TextureFile);   // the textures folder's copy, else the built-in one
+			if (s == null) { Plugin.Log.LogWarning($"Unbroken shields: no {TextureFile}."); return null; }
 			Shader shader = Shader.Find("Legacy Shaders/Particles/Additive") ?? Shader.Find("Particles/Additive") ?? Shader.Find("Sprites/Default");
 			if (shader == null) return null;
 			s.texture.wrapMode = TextureWrapMode.Clamp;

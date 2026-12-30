@@ -278,6 +278,21 @@ namespace LegendaryLoot
 			return null;
 		}
 
+		/// <summary>The textures folder's copy of this PNG if there is one, else the copy built into the mod.</summary>
+		internal static Sprite LoadOverrideOrBuiltIn(string file)
+		{
+			Sprite s = LoadOverride(file, 0, quiet: true);
+			if (s != null) return s;
+			using (Stream st = Assembly.GetExecutingAssembly().GetManifestResourceStream("LegendaryLoot.Textures." + file))
+			{
+				if (st == null) return null;
+				var ms = new MemoryStream(); st.CopyTo(ms);
+				var tex = new Texture2D(2, 2, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
+				if (!LoadImage(tex, ms.ToArray())) return null;
+				return Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f), 100f);
+			}
+		}
+
 		/// <summary>ImageConversion.LoadImage, called by reflection (like Keen Combat) so the build needs no extra Unity reference.</summary>
 		private static bool LoadImage(Texture2D tex, byte[] data)
 		{

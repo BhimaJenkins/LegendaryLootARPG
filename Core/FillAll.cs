@@ -19,13 +19,18 @@ namespace LegendaryLoot.Core
 			return Input.GetKey(Plugin.FillAllKey?.Value ?? KeyCode.LeftShift);
 		}
 
+		/// <summary>The hover line, in the game's own button style: "$KEY_LStick" becomes the stick's glyph on a controller.</summary>
 		private static string Hint()
 		{
-			string mod = ZInput.IsGamepadActive() ? PadName(Plugin.FillAllPadButton?.Value ?? "JoyLStick") : (Plugin.FillAllKey?.Value ?? KeyCode.LeftShift).ToString().Replace("Left", "").Replace("Right", "");
+			string mod;
+			if (ZInput.IsGamepadActive())
+			{
+				string b = Plugin.FillAllPadButton?.Value ?? "JoyLStick";
+				mod = "$KEY_" + (b.StartsWith("Joy") ? b.Substring(3) : b);
+			}
+			else mod = (Plugin.FillAllKey?.Value ?? KeyCode.LeftShift).ToString().Replace("Left", "").Replace("Right", "");
 			return Localization.instance.Localize($"\n[<color=yellow><b>{mod} + $KEY_Use</b></color>] Add all");
 		}
-
-		private static string PadName(string b) => b == "JoyLStick" ? "LS" : b == "JoyRStick" ? "RS" : b.StartsWith("Joy") ? b.Substring(3) : b;
 
 		private static bool IsKiln(Smelter s)
 		{

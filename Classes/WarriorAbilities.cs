@@ -151,6 +151,7 @@ namespace LegendaryLoot.Classes
 			_nextTaunt = 0f;
 			Buffs.Add("unbroken", full ? UnbrokenFull : UnbrokenHalf, UnbrokenSeconds, 1);
 			BodyShimmer.Play(p, UnbrokenColor, UnbrokenSeconds); // a light blue shimmer over you while it lasts
+			OrbitShields.Play(p, Color.white, UnbrokenSeconds);   // three glowing shields circle you
 			p.Message(MessageHud.MessageType.Center, full ? "Unbroken!" : "Unbroken");
 			if (_unbrokenIcon == null) _unbrokenIcon = LegendaryLoot.Weathering.LoadOverride(UnbrokenIcon, 0, quiet: true);
 			string what = $"{(full ? UnbrokenFull : UnbrokenHalf):0}% less damage taken, every block is a parry" +
@@ -170,7 +171,7 @@ namespace LegendaryLoot.Classes
 		private static void TickUnbroken(Player p)
 		{
 			if (!_unbroken) return;
-			if (p.IsDead()) { _unbroken = false; BodyShimmer.Stop(p); return; }
+			if (p.IsDead()) { _unbroken = false; BodyShimmer.Stop(p); OrbitShields.Stop(p); return; }
 			if (_unbrokenFull && Time.time >= _nextTaunt)
 			{
 				_nextTaunt = Time.time + 1f;

@@ -417,6 +417,7 @@ namespace LegendaryLoot.Classes
 					_counterUntil = Time.time + CounterSeconds;
 					_nextBullseye = 0f; // the bullseye shows on the weapon at once, then every second
 					Fx.Broadcast(CounterblowFx, __instance.transform.position, 1f); // Counterblow is ready
+					ProcText.Show("Counterblow", __instance.transform);   // the words over your head (proctext.yml)
 				}
 				float standHeal = Buffs.Has("laststand") ? Stat("LastStand") : 0f;
 				if (standHeal > 0f) __instance.Heal(__instance.GetMaxHealth() * standHeal / 100f, true);

@@ -156,17 +156,14 @@ namespace LegendaryLoot.Classes
 			if (_unbrokenIcon == null) _unbrokenIcon = LegendaryLoot.Weathering.LoadOverride(UnbrokenIcon, 0, quiet: true);
 			string what = $"{(full ? UnbrokenFull : UnbrokenHalf):0}% less damage taken, every block is a parry" +
 			              (full ? $", enemies within {UnbrokenTauntRange:0} m turn on you" : "") + $"; ends with a shield slam ({UnbrokenSeconds:0} s).";
-			ClassAbility.ShowIcon(p, "Unbroken", what, UnbrokenSeconds, _unbrokenIcon != null ? _unbrokenIcon : TalentIcon("W-BM1"));
+			ClassAbility.ShowIcon(p, "Unbroken", what, UnbrokenSeconds, _unbrokenIcon != null ? _unbrokenIcon : SideIcon());
 		}
 
 		private const string UnbrokenIcon = "unbroken.png";   // textures folder: the buff icon while Unbroken runs
 		private static Sprite _unbrokenIcon;
 
-		private static Sprite TalentIcon(string talent)
-		{
-			LegendaryLoot.Data.TalentNode node = ClassSystem.Tree?.Get(talent);
-			return node != null ? TalentScreen.IconFor(node) : null;
-		}
+		/// <summary>Until unbroken.png is there: the Shieldwall side's icon (textures/talents/W-B.png).</summary>
+		private static Sprite SideIcon() => LegendaryLoot.Weathering.LoadOverride(System.IO.Path.Combine("talents", "W-B.png"), 0, quiet: true);
 
 		private static void TickUnbroken(Player p)
 		{

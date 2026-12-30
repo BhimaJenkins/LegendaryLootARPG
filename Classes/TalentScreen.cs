@@ -463,6 +463,22 @@ namespace LegendaryLoot.Classes
 		}
 
 		/// <summary>
+		/// A class ability's own icon: textures/talents/W-B-ability.png for the Warrior's side B ability (Unbroken),
+		/// H-A-ability.png for Hawkeye, and so on. Null if there's no such file (the side's icon is used instead).
+		/// </summary>
+		internal static Sprite AbilityIconFor(string prefix, int side)
+		{
+			if (string.IsNullOrEmpty(prefix)) return null;
+			string key = $"{prefix}-{(side == 1 ? 'B' : 'A')}-ability";
+			if (!Icons.TryGetValue(key, out Sprite sp))
+			{
+				sp = Weather(LegendaryLoot.Weathering.LoadOverride(System.IO.Path.Combine("talents", key + ".png"), 0, quiet: true), key);
+				Icons[key] = sp;
+			}
+			return sp;
+		}
+
+		/// <summary>
 		/// A node's icon from the mod's textures/talents folder: H-R.png for the root, H-A.png / H-B.png for a side's
 		/// class bonuses, H-AM1.png for a major. White on transparent; tinted by state. Missing file: no icon.
 		/// </summary>
@@ -779,7 +795,7 @@ namespace LegendaryLoot.Classes
 						foreach (TalentNode n in tree.Nodes)
 							if (n.Kind == TalentKind.ClassBonus && n.Side == a.Side) { sideNode = n; break; }
 					var icon = NewRect("Icon", card, new Vector2(70f, 70f), new Vector2(-cw / 2f + 55f, ch / 2f - 55f)).gameObject.AddComponent<Image>();
-					icon.sprite = sideNode != null ? IconFor(sideNode) : null;
+					icon.sprite = sideNode != null ? (AbilityIconFor(sideNode.Prefix, a.Side) ?? IconFor(sideNode)) : null;
 					icon.preserveAspect = true;
 					icon.color = icon.sprite == null ? Color.clear : lit ? pal.Light : new Color(0.75f, 0.72f, 0.68f);
 					icon.raycastTarget = false;

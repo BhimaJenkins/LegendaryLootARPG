@@ -162,8 +162,8 @@ namespace LegendaryLoot.Classes
 		private const string UnbrokenIcon = "unbroken.png";   // textures folder: the buff icon while Unbroken runs
 		private static Sprite _unbrokenIcon;
 
-		/// <summary>Until unbroken.png is there: the Shieldwall side's icon (textures/talents/W-B.png).</summary>
-		private static Sprite SideIcon() => LegendaryLoot.Weathering.LoadOverride(System.IO.Path.Combine("talents", "W-B.png"), 0, quiet: true);
+		/// <summary>Until unbroken.png is there: Unbroken's own icon (talents/W-B-ability.png), else the Shieldwall side's (W-B.png).</summary>
+		private static Sprite SideIcon() => TalentScreen.AbilityIconFor("W", 1) ?? LegendaryLoot.Weathering.LoadOverride(System.IO.Path.Combine("talents", "W-B.png"), 0, quiet: true);
 
 		private static void TickUnbroken(Player p)
 		{

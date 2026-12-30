@@ -3,16 +3,19 @@
 (Numbering restarted at 0.0.1 after 0.9.9. The history before the restart is in OLD_CHANGELOG.md on GitHub:
 https://github.com/BhimaJenkins/LegendaryLootARPG/blob/main/OLD_CHANGELOG.md)
 
-## 0.1.2
-- **Add all shows on every station's hover** (`LS + X` with the button pictures), even in packs whose mods change
-  the station's hover text.
-- **Add all draws from your Bags of Holding**, after your inventory, like pressing X one at a time does. The kiln still
-  only takes plain Wood.
+## 0.1.3
 - **Unbroken** (Warrior, Shieldwall): three glowing shields circle you while it lasts and spin away in a quick
   fade as the shield slam hits, and its buff shows in the top-right HUD with its own icon.
 - **Counterblow!** pops over your head when a parry readies Counterblow (tune it in `proctext.yml`).
 - The class info page's ability cards show each ability's own icon (`textures/talents/<class>-<A or B>-ability.png`,
   for example `W-B-ability.png` for Unbroken), falling back to the side's icon.
+- README: the New items section's images no longer touch their text.
+
+## 0.1.2
+- **Add all shows on every station's hover** (`LS + X` with the button pictures), even in packs whose mods change
+  the station's hover text.
+- **Add all draws from your Bags of Holding**, after your inventory, like pressing X one at a time does. The kiln still
+  only takes plain Wood.
 - README: a New items section for the Bag of Holding, the Bog Witch Brew and the Leftovers.
 
 ## 0.1.1

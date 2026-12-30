@@ -10,7 +10,7 @@ namespace LegendaryLoot
 	{
 		private const string TextureFile = "unbrokenshield.png";
 		private const int Count = 3;
-		private const float Radius = 0.85f, Height = 1.15f, Size = 0.42f, DegreesPerSecond = 110f, Bob = 0.08f, Fade = 0.35f;
+		private const float Radius = 0.85f, Height = 1.15f, Size = 0.42f, DegreesPerSecond = 110f, Bob = 0.08f, FadeIn = 0.35f, FadeOut = 0.6f;
 
 		private static Material _material;
 		private static bool _triedTexture;
@@ -29,7 +29,7 @@ namespace LegendaryLoot
 				o.Build(m, tint);
 				o._start = Time.time;
 			}
-			o._until = Time.time + seconds;
+			o._until = Time.time + seconds + FadeOut;   // they fade out just after it ends, as the shield slam hits
 		}
 
 		public static void Stop(Character c)
@@ -87,10 +87,15 @@ namespace LegendaryLoot
 		{
 			float now = Time.time;
 			if (now >= _until) { Destroy(this); return; }
-			float alpha = Mathf.Clamp01((now - _start) / Fade) * Mathf.Clamp01((_until - now) / Fade);
+			float fadeIn = Mathf.Clamp01((now - _start) / FadeIn), fadeOut = Mathf.Clamp01((_until - now) / FadeOut);
+			float alpha = fadeIn * fadeOut;
+			float scale = Size * (0.6f + 0.4f * fadeIn) * (0.5f + 0.5f * fadeOut);   // grow in, shrink away
 			if (_block == null) _block = new MaterialPropertyBlock();
-			_block.SetColor("_TintColor", new Color(_tint.r * 0.5f, _tint.g * 0.5f, _tint.b * 0.5f, 0.5f * alpha));
-			_angle = (_angle + DegreesPerSecond * Time.deltaTime) % 360f;
+			// Both: the additive particle shader fades by _TintColor, the sprite shader (its fallback) by _Color.
+			_block.SetColor("_TintColor", new Color(_tint.r * 0.5f * alpha, _tint.g * 0.5f * alpha, _tint.b * 0.5f * alpha, 0.5f * alpha));
+			_block.SetColor("_Color", new Color(_tint.r, _tint.g, _tint.b, alpha));
+			float spin = DegreesPerSecond * (1f + 1.5f * (1f - fadeOut));   // they speed up as they go
+			_angle = (_angle + spin * Time.deltaTime) % 360f;
 			Camera cam = Utils.GetMainCamera();
 			for (int i = 0; i < Count; i++)
 			{
@@ -100,6 +105,7 @@ namespace LegendaryLoot
 				float y = Height + Mathf.Sin(now * 2.2f + i * 2.1f) * Bob;
 				t.position = transform.position + new Vector3(Mathf.Cos(a) * Radius, y, Mathf.Sin(a) * Radius);
 				if (cam != null) t.rotation = Quaternion.LookRotation(t.position - cam.transform.position, Vector3.up);
+				t.localScale = Vector3.one * scale;
 				t.GetComponent<MeshRenderer>().SetPropertyBlock(_block);
 			}
 		}

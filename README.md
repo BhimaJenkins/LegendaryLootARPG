@@ -202,6 +202,14 @@ All of it is under `7 - Inventory` in the config, with a switch to turn the whol
 - Recipe search above the crafting list. With a controller, press the right stick to type: Steam's keyboard in Big
   Picture / SteamOS, the mod's own on-screen keyboard elsewhere.
 
+- **Add all:** hold LS (Left Shift on a keyboard) while you press Use on a kiln, smelter, furnace, windmill, spinning
+  wheel, eitr refinery, campfire, torch or other fire to fill it as far as your bag allows. The charcoal kiln only
+  takes plain Wood this way; other woods still go in one at a time.
+- **Precise hammer removal:** the hammer highlights and removes the piece you point at, not a big invisible zone
+  around a stall or the stone oven.
+- The shop's own Sell button (the coin) sells only treasure, even in packs that give trophies, keys and boss items
+  a sale value.
+
 ![Typing "bronz" into the recipe search with the mod's on-screen keyboard](https://raw.githubusercontent.com/BhimaJenkins/LegendaryLootARPG/main/assets/craftsearchbar.gif)
 
 ## Installing

@@ -116,5 +116,37 @@ namespace LegendaryLoot.Core
 				if (!string.IsNullOrEmpty(__result) && (Plugin.FillAllEnabled == null || Plugin.FillAllEnabled.Value)) __result += Hint();
 			}
 		}
+			[HarmonyPatch(typeof(Fireplace), nameof(Fireplace.Interact))]
+		private static class AddFireFuel
+		{
+			private static bool Prefix(Fireplace __instance, Humanoid user, bool hold, bool alt, ref bool __result)
+			{
+				if (hold || user != Player.m_localPlayer || !Held() || !__instance.m_canRefill || __instance.m_infiniteFuel) return true;
+				if (alt && __instance.m_canTurnOff) return true;   // Shift+E still turns a fire on and off
+				if (__instance.m_fuelItem == null || __instance.m_nview == null || !__instance.m_nview.IsValid()) return true;
+				if (!__instance.m_nview.HasOwner()) __instance.m_nview.ClaimOwnership();
+				float fuelNow = __instance.m_nview.GetZDO().GetFloat(ZDOVars.s_fuel, 0f);
+				string fuel = __instance.m_fuelItem.m_itemData.m_shared.m_name;
+				Inventory inv = user.GetInventory();
+				int n = Mathf.Min(Mathf.FloorToInt(__instance.m_maxFuel) - Mathf.CeilToInt(fuelNow), inv.CountItems(fuel));
+				if (n <= 0) return true;   // full or none: the game says why
+				inv.RemoveItem(fuel, n);
+				for (int k = 0; k < n; k++) __instance.m_nview.InvokeRPC("RPC_AddFuel");
+				user.Message(MessageHud.MessageType.Center, Localization.instance.Localize("$msg_fireadding", fuel) + $" x{n}");
+				__instance.m_lastUseTime = Time.time;
+				__result = true;
+				return false;
+			}
+		}
+
+		[HarmonyPatch(typeof(Fireplace), nameof(Fireplace.GetHoverText))]
+		private static class HoverFire
+		{
+			private static void Postfix(Fireplace __instance, ref string __result)
+			{
+				if (string.IsNullOrEmpty(__result) || !__instance.m_canRefill || __instance.m_infiniteFuel) return;
+				if (Plugin.FillAllEnabled == null || Plugin.FillAllEnabled.Value) __result += Hint();
+			}
+		}
 	}
 }

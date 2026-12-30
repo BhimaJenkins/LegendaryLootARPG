@@ -3,6 +3,16 @@
 (Numbering restarted at 0.0.1 after 0.9.9. The history before the restart is in OLD_CHANGELOG.md on GitHub:
 https://github.com/BhimaJenkins/LegendaryLootARPG/blob/main/OLD_CHANGELOG.md)
 
+## 0.1.1
+- **Add all at stations:** hold LS (Left Shift on a keyboard) and press Use to fill a kiln, smelter, furnace, blast
+  furnace, windmill, spinning wheel, eitr refinery, campfire, torch, hearth or other fire as far as your bag allows,
+  ore and fuel alike. The hover text shows it. The charcoal kiln only takes plain Wood this way (core, fine and other
+  woods still go in one at a time). `1 - General / Add all to stations`, with the controller button and key.
+- **The shop's Sell button sells only treasure.** Some mod packs give trophies, keys and boss items a sale value, and
+  the coin button (RS) sold those too. It now skips trophies, gear, food, keys, items that can't go through portals
+  and anything used in a recipe or build piece. Amber, Amber Pearl, Ruby and Silver Necklace always sell; add more
+  under `4 - Vendors / Always sellable`, or turn it off with `Sell button sells only treasure`.
+
 ## 0.1.0
 - **No more bundled YamlDotNet.** LLA used to ship its own older copy of YamlDotNet, which loaded before the shared
   one and broke other mods built on it: in Savheim, Expand World Data failed, its custom biomes went missing and

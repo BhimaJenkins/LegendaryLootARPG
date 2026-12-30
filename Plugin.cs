@@ -16,7 +16,7 @@ namespace LegendaryLoot
 	{
 		public const string ModGuid = "BhimaJenkins.LegendaryLootARPG";
 		public const string ModName = "Legendary Loot and ARPG";
-		public const string ModVersion = "0.1.0";
+		public const string ModVersion = "0.1.1";
 
 		public static Plugin Instance;
 		public static ManualLogSource Log;
@@ -179,7 +179,7 @@ namespace LegendaryLoot
 				"around vendor stalls and the stone oven, no longer catch the removal. Your own game only (not synced).", synced: false);
 			FillAllEnabled = config("1 - General", "Add all to stations", true,
 				"Hold the Add all button while you press Use on a kiln, smelter, furnace, windmill, spinning wheel and the like to " +
-				"fill it as far as your bag allows. The charcoal kiln only takes plain Wood this way. Your own game only (not synced).", synced: false);
+				"fill it as far as your bag allows (also campfires, torches, hearths and other fires). The charcoal kiln only takes plain Wood this way. Your own game only (not synced).", synced: false);
 			FillAllPadButton = config("1 - General", "Add all controller button", "JoyLStick",
 				"Hold this controller button with Use to add all (Valheim's button names: JoyLStick, JoyRStick, JoyLBumper...).", synced: false);
 			FillAllKey = config("1 - General", "Add all key", UnityEngine.KeyCode.LeftShift,

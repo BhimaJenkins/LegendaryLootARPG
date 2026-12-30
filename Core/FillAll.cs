@@ -71,6 +71,20 @@ namespace LegendaryLoot.Core
 					space -= n;
 					added += n;
 				}
+				// Then the Bags of Holding (they hold materials without putting them in the inventory).
+				if (space > 0 && __instance.m_conversion != null)
+					foreach (Smelter.ItemConversion c in __instance.m_conversion)
+					{
+						if (space <= 0) break;
+						string from = c?.m_from != null ? c.m_from.name : null;
+						if (from == null || (kiln && from != KilnWood) || !__instance.IsItemAllowed(from)) continue;
+						int n = LegendaryLoot.Bags.BagOfHolding.TakeWhere(inv, name => name == from, space);
+						if (n <= 0) continue;
+						for (int k = 0; k < n; k++) __instance.m_nview.InvokeRPC("RPC_AddOre", from, false);
+						space -= n;
+						added += n;
+						last = c.m_from.m_itemData.m_shared.m_name;
+					}
 				if (added == 0)
 				{
 					if (!kiln || space <= 0) return true;   // full, or nothing to add: let the game say why
@@ -104,24 +118,24 @@ namespace LegendaryLoot.Core
 			}
 		}
 
-		[HarmonyPatch(typeof(Smelter), nameof(Smelter.OnHoverAddOre))]
-		private static class HoverOre
+		/// <summary>
+		/// The hint goes on the station's switch hover, not the smelter's own hover methods: some mod packs swap those
+		/// callbacks out, and the line went missing.
+		/// </summary>
+		[HarmonyPatch(typeof(Switch), nameof(Switch.GetHoverText))]
+		private static class HoverSwitch
 		{
-			private static void Postfix(ref string __result)
+			private static void Postfix(Switch __instance, ref string __result)
 			{
-				if (!string.IsNullOrEmpty(__result) && (Plugin.FillAllEnabled == null || Plugin.FillAllEnabled.Value)) __result += Hint();
+				if (string.IsNullOrEmpty(__result) || (Plugin.FillAllEnabled != null && !Plugin.FillAllEnabled.Value)) return;
+				Smelter s = __instance.GetComponentInParent<Smelter>();
+				if (s == null || (s.m_addOreSwitch != __instance && s.m_addWoodSwitch != __instance)) return;
+				if (__result.Contains("Add all")) return;
+				__result += Hint();
 			}
 		}
 
-		[HarmonyPatch(typeof(Smelter), nameof(Smelter.OnHoverAddFuel))]
-		private static class HoverFuel
-		{
-			private static void Postfix(ref string __result)
-			{
-				if (!string.IsNullOrEmpty(__result) && (Plugin.FillAllEnabled == null || Plugin.FillAllEnabled.Value)) __result += Hint();
-			}
-		}
-			[HarmonyPatch(typeof(Fireplace), nameof(Fireplace.Interact))]
+		[HarmonyPatch(typeof(Fireplace), nameof(Fireplace.Interact))]
 		private static class AddFireFuel
 		{
 			private static bool Prefix(Fireplace __instance, Humanoid user, bool hold, bool alt, ref bool __result)

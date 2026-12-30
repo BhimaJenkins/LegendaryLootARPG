@@ -152,6 +152,19 @@ namespace LegendaryLoot.Classes
 			Buffs.Add("unbroken", full ? UnbrokenFull : UnbrokenHalf, UnbrokenSeconds, 1);
 			BodyShimmer.Play(p, UnbrokenColor, UnbrokenSeconds); // a light blue shimmer over you while it lasts
 			p.Message(MessageHud.MessageType.Center, full ? "Unbroken!" : "Unbroken");
+			if (_unbrokenIcon == null) _unbrokenIcon = LegendaryLoot.Weathering.LoadOverride(UnbrokenIcon, 0, quiet: true);
+			string what = $"{(full ? UnbrokenFull : UnbrokenHalf):0}% less damage taken, every block is a parry" +
+			              (full ? $", enemies within {UnbrokenTauntRange:0} m turn on you" : "") + $"; ends with a shield slam ({UnbrokenSeconds:0} s).";
+			ClassAbility.ShowIcon(p, "Unbroken", what, UnbrokenSeconds, _unbrokenIcon != null ? _unbrokenIcon : TalentIcon("W-BM1"));
+		}
+
+		private const string UnbrokenIcon = "unbroken.png";   // textures folder: the buff icon while Unbroken runs
+		private static Sprite _unbrokenIcon;
+
+		private static Sprite TalentIcon(string talent)
+		{
+			LegendaryLoot.Data.TalentNode node = ClassSystem.Tree?.Get(talent);
+			return node != null ? TalentScreen.IconFor(node) : null;
 		}
 
 		private static void TickUnbroken(Player p)

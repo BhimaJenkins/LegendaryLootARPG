@@ -90,12 +90,16 @@ namespace LegendaryLoot.Powers
 		}
 
 		/// <summary>
-		/// While attacking, vanilla leaves the animator's speed alone (except for an attack's own speed events and
-		/// the hit-pause "freeze frame"). Scale whatever speed the attack is using, once each time it changes.
+		/// Attack speed scales the swing at two moments only: when an attack starts, and when the attack's own animation
+		/// sets a new speed (its Speed events). It never reacts to other speed changes: other mods (WackysDatabase's
+		/// per-item attack speed, in Savheim) scale the speed whenever it changes too, and two mods that both react
+		/// to every change multiply each other every frame (a battleaxe ran ~3x as fast).
 		/// </summary>
 		[HarmonyPatch(typeof(CharacterAnimEvent), nameof(CharacterAnimEvent.CustomFixedUpdate))]
 		private static class Patch_AnimSpeed
 		{
+			private static bool _wasAttacking;
+
 			private static void Postfix(CharacterAnimEvent __instance)
 			{
 				Player p = Player.m_localPlayer;
@@ -105,32 +109,48 @@ namespace LegendaryLoot.Powers
 					float sp = __instance.m_animator.speed;
 					if (Mathf.Abs(sp - _traceLast) > 0.0001f)
 					{
-						Plugin.Log.LogInfo($"[lla-speed] {Time.time:0.00}s animator speed {_traceLast:0.###} -> {sp:0.###} (attacking {p.InAttack()}, pause {__instance.m_pauseTimer > 0f}, LLA last set {_lastSet:0.###})");
+						Plugin.Log.LogInfo($"[lla-speed] {Time.time:0.00}s animator speed {_traceLast:0.###} -> {sp:0.###} (attacking {p.InAttack()}, pause {__instance.m_pauseTimer > 0f})");
 						_traceLast = sp;
 					}
 				}
-				if (!p.InAttack())
+				bool attacking = p.InAttack();
+				if (!attacking)
 				{
-					// The attack ended: undo our speed-up. Between combo swings the game doesn't always reset the speed
-					// (it waits until you can move again), and the next swing would scale our already-scaled speed:
-					// +11% became +23%, +37%... a few swings into a battleaxe combo.
-					if (_lastSet > 0f && Mathf.Abs(__instance.m_animator.speed - _lastSet) < 0.0001f) __instance.m_animator.speed = _base;
+					// The attack ended: undo our speed-up if it's still there (between combo swings the game waits until
+					// you can move before it resets the speed, and the next swing would scale it again).
+					if (_wasAttacking && _lastSet > 0f && Mathf.Abs(__instance.m_animator.speed - _lastSet) < 0.0001f) __instance.m_animator.speed = _base;
 					_lastSet = -1f;
+					_wasAttacking = false;
 					return;
 				}
-				// The hit pause (freeze frame) slows the swing to a crawl, then puts back the speed it had, which we
-				// already scaled. Keep _lastSet through it, or every hit would add the bonus again (a battleaxe that
-				// hits five enemies in a row ran ~1.7x as fast).
-				if (__instance.m_pauseTimer > 0f) return;
-				float bonus = AttackBonus(p);
-				if (Mathf.Abs(bonus) < 0.01f) return;
-				float current = __instance.m_animator.speed;
-				if (Mathf.Abs(current - _lastSet) < 0.0001f) return; // already scaled
-				_base = current;
-				_lastSet = current * (1f + bonus / 100f);
-				__instance.m_animator.speed = _lastSet;
-				if (Trace) { Plugin.Log.LogInfo($"[lla-speed] {Time.time:0.00}s LLA: {current:0.###} x {1f + bonus / 100f:0.###} = {_lastSet:0.###}"); _traceLast = _lastSet; }
+				if (_wasAttacking || __instance.m_pauseTimer > 0f) return;
+				_wasAttacking = true;   // the attack just started: scale it once
+				Scale(__instance.m_animator.speed, s => __instance.m_animator.speed = s, p, "attack start");
 			}
+		}
+
+		/// <summary>The attack animation's own speed changes (vanilla Speed events) get the bonus as they are set.</summary>
+		[HarmonyPatch(typeof(CharacterAnimEvent), nameof(CharacterAnimEvent.Speed))]
+		private static class Patch_SpeedEvent
+		{
+			private static void Prefix(CharacterAnimEvent __instance, ref float speedScale)
+			{
+				Player p = Player.m_localPlayer;
+				if (p == null || __instance.m_character != p || !p.InAttack()) return;
+				float scaled = speedScale;
+				Scale(speedScale, s => scaled = s, p, "speed event");
+				speedScale = scaled;
+			}
+		}
+
+		private static void Scale(float current, System.Action<float> set, Player p, string why)
+		{
+			float bonus = AttackBonus(p);
+			if (Mathf.Abs(bonus) < 0.01f) { _base = current; _lastSet = current; return; }
+			_base = current;
+			_lastSet = current * (1f + bonus / 100f);
+			set(_lastSet);
+			if (Trace) { Plugin.Log.LogInfo($"[lla-speed] {Time.time:0.00}s LLA ({why}): {current:0.###} x {1f + bonus / 100f:0.###} = {_lastSet:0.###}"); _traceLast = _lastSet; }
 		}
 
 		/// <summary>Bow draw: the draw fills faster.</summary>

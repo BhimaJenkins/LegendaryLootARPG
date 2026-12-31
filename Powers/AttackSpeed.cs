@@ -63,7 +63,31 @@ namespace LegendaryLoot.Powers
 			return Mathf.Clamp(PlayerStats.Get(p, "QuickDraw") + Buffs.Get("drawSpeed") + AttackBonus(p) + mastery, -50f, MaxBonus);
 		}
 
-		private static float _lastSet = -1f;
+		private static float _lastSet = -1f, _base = 1f;
+
+		/// <summary>lla-speed: log each swing-speed change (who changed it and what LLA did).</summary>
+		public static bool Trace;
+		private static float _traceLast = -1f;
+
+		/// <summary>Where the attack speed bonus comes from, for lla-speed.</summary>
+		public static System.Collections.Generic.IEnumerable<string> Breakdown(Player p)
+		{
+			Skills.SkillType skill = WeaponSkill(p);
+			ItemDrop.ItemData w = p.GetCurrentWeapon();
+			yield return $"Weapon: {(w != null ? Localization.instance.Localize(w.m_shared.m_name) + " (" + (w.m_dropPrefab != null ? w.m_dropPrefab.name : "?") + ", " + w.m_shared.m_itemType + ")" : "none")}, skill {skill} {p.GetSkills().GetSkillLevel(skill):0.#}";
+			yield return $"Attack Speed affixes (all worn items): {PlayerStats.Get(p, "ModifyAttackSpeed"):0.#}%";
+			foreach (ItemDrop.ItemData i in PlayerStats.EquippedItems(p))
+			{
+				float v = 0f;
+				LegendaryLoot.Core.MagicItem magic = i.GetMagic();
+				if (magic != null) foreach (var a in magic.Affixes) if (a.Id == "ModifyAttackSpeed") v += a.Value;
+				if (v != 0f) yield return $"   {Localization.instance.Localize(i.m_shared.m_name)}: {v:0.#}%";
+			}
+			yield return $"Buffs: attackSpeed {Buffs.Get("attackSpeed"):0.#}%, frenzy {Buffs.Get("frenzy"):0.#}%, spearSpeed {Buffs.Get("spearSpeed"):0.#}%, castSpeed {Buffs.Get("castSpeed"):0.#}%";
+			yield return $"Class: two-handed {(LegendaryLoot.Classes.WarriorEffects.IsTwoHanded(w) ? PlayerStats.Get(p, "TwoHandedSpeed") : 0f):0.#}%, cast {PlayerStats.Get(p, "CastSpeed"):0.#}%, dual knives {PlayerStats.Get(p, "DualKnifeSpeed"):0.#}%";
+			yield return $"Mastery (skill over 100): {(IsRanged(skill) ? 0f : MasteryBonus(p, skill)):0.#}%";
+			yield return $"Total: {AttackBonus(p):0.#}% faster";
+		}
 
 		/// <summary>
 		/// While attacking, vanilla leaves the animator's speed alone (except for an attack's own speed events and
@@ -76,7 +100,24 @@ namespace LegendaryLoot.Powers
 			{
 				Player p = Player.m_localPlayer;
 				if (p == null || __instance.m_character != p || __instance.m_animator == null) return;
-				if (!p.InAttack()) { _lastSet = -1f; return; }
+				if (Trace)
+				{
+					float sp = __instance.m_animator.speed;
+					if (Mathf.Abs(sp - _traceLast) > 0.0001f)
+					{
+						Plugin.Log.LogInfo($"[lla-speed] {Time.time:0.00}s animator speed {_traceLast:0.###} -> {sp:0.###} (attacking {p.InAttack()}, pause {__instance.m_pauseTimer > 0f}, LLA last set {_lastSet:0.###})");
+						_traceLast = sp;
+					}
+				}
+				if (!p.InAttack())
+				{
+					// The attack ended: undo our speed-up. Between combo swings the game doesn't always reset the speed
+					// (it waits until you can move again), and the next swing would scale our already-scaled speed:
+					// +11% became +23%, +37%... a few swings into a battleaxe combo.
+					if (_lastSet > 0f && Mathf.Abs(__instance.m_animator.speed - _lastSet) < 0.0001f) __instance.m_animator.speed = _base;
+					_lastSet = -1f;
+					return;
+				}
 				// The hit pause (freeze frame) slows the swing to a crawl, then puts back the speed it had, which we
 				// already scaled. Keep _lastSet through it, or every hit would add the bonus again (a battleaxe that
 				// hits five enemies in a row ran ~1.7x as fast).
@@ -85,8 +126,10 @@ namespace LegendaryLoot.Powers
 				if (Mathf.Abs(bonus) < 0.01f) return;
 				float current = __instance.m_animator.speed;
 				if (Mathf.Abs(current - _lastSet) < 0.0001f) return; // already scaled
+				_base = current;
 				_lastSet = current * (1f + bonus / 100f);
 				__instance.m_animator.speed = _lastSet;
+				if (Trace) { Plugin.Log.LogInfo($"[lla-speed] {Time.time:0.00}s LLA: {current:0.###} x {1f + bonus / 100f:0.###} = {_lastSet:0.###}"); _traceLast = _lastSet; }
 			}
 		}
 

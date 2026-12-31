@@ -54,6 +54,18 @@ namespace LegendaryLoot.Classes
 				foreach (string line in Loot.ItemPool.Explain(args.Args[1])) t.AddString(line);
 			});
 
+			new Terminal.ConsoleCommand("lla-speed", "- Legendary Loot: log your attack speed while you swing (run again to stop)", args =>
+			{
+				Terminal t = args.Context;
+				Powers.AttackSpeed.Trace = !Powers.AttackSpeed.Trace;
+				if (Powers.AttackSpeed.Trace && Player.m_localPlayer != null)
+				{
+					foreach (string line in Powers.AttackSpeed.Breakdown(Player.m_localPlayer)) t.AddString(line);
+					t.AddString("Logging every swing-speed change to LogOutput.log. Swing, then run lla-speed again to stop.");
+				}
+				else t.AddString("lla-speed logging off.");
+			});
+
 			new Terminal.ConsoleCommand("lla-xp", "<amount> - Legendary Loot: add class XP", args =>
 			{
 				Terminal t = args.Context;

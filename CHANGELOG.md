@@ -3,6 +3,15 @@
 (Numbering restarted at 0.0.1 after 0.9.9. The history before the restart is in OLD_CHANGELOG.md on GitHub:
 https://github.com/BhimaJenkins/LegendaryLootARPG/blob/main/OLD_CHANGELOG.md)
 
+## 0.1.4
+- **Attack speed fixed with other attack speed mods.** Some weapons (a battleaxe in Savheim, whose WackysDatabase
+  gives it its own attack speed) swung two to three times too fast with an Attack Speed affix: both mods sped the
+  swing up whenever its speed changed, so each set the other off. LLA now adds its bonus only when a swing starts and
+  when the animation itself changes speed, so both bonuses apply once. Attack speed also no longer builds up across
+  combo swings or hits.
+- `lla-speed`: shows where your attack speed comes from and logs every swing-speed change while you attack (run it
+  again to stop).
+
 ## 0.1.3
 - **Unbroken** (Warrior, Shieldwall): three glowing shields circle you while it lasts and spin away in a quick
   fade as the shield slam hits, and its buff shows in the top-right HUD with its own icon.

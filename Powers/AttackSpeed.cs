@@ -76,7 +76,11 @@ namespace LegendaryLoot.Powers
 			{
 				Player p = Player.m_localPlayer;
 				if (p == null || __instance.m_character != p || __instance.m_animator == null) return;
-				if (!p.InAttack() || __instance.m_pauseTimer > 0f) { _lastSet = -1f; return; }
+				if (!p.InAttack()) { _lastSet = -1f; return; }
+				// The hit pause (freeze frame) slows the swing to a crawl, then puts back the speed it had, which we
+				// already scaled. Keep _lastSet through it, or every hit would add the bonus again (a battleaxe that
+				// hits five enemies in a row ran ~1.7x as fast).
+				if (__instance.m_pauseTimer > 0f) return;
 				float bonus = AttackBonus(p);
 				if (Mathf.Abs(bonus) < 0.01f) return;
 				float current = __instance.m_animator.speed;

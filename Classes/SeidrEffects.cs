@@ -675,6 +675,7 @@ namespace LegendaryLoot.Classes
 		// ---------- Lord of Darkness ----------
 
 		private static float _lordUntil, _lordReadyAt;
+		private static Sprite _lordIcon;
 		public static bool LordActive => Time.time < _lordUntil;
 
 		private static void StartLord(Player p)
@@ -687,8 +688,11 @@ namespace LegendaryLoot.Classes
 			RaiseTemporary(p, twins, LordSeconds, $"{p.GetPlayerName()}'s Thrall");
 			p.Message(MessageHud.MessageType.Center, "Lord of Darkness!");
 			Fx.BroadcastOn("vfx_ghost_death", p, null, 3f, 1.5f, chest: true);
+			// The buff icon: textures/lordofdarkness.png, else the talent's icon (talents/M-BM4.png).
+			if (_lordIcon == null) _lordIcon = Weathering.LoadOverride("lordofdarkness.png", 0, quiet: true);
 			LegendaryLoot.Data.TalentNode node = ClassSystem.Tree?.Get("M-BM4");
-			ClassAbility.ShowIcon(p, "Lord of Darkness", $"Twice the summons; they move and attack {LordSpeed:0}% faster.", LordSeconds, node != null ? TalentScreen.IconFor(node) : null);
+			ClassAbility.ShowIcon(p, "Lord of Darkness", $"Twice the summons; they move and attack {LordSpeed:0}% faster.", LordSeconds,
+				_lordIcon != null ? _lordIcon : node != null ? TalentScreen.IconFor(node) : null);
 		}
 
 		private static void TickLord(Player p)

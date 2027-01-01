@@ -51,6 +51,7 @@ namespace LegendaryLoot
 
 			// Class ---------------------------------------------------------------------------------
 			ClassSection(sb, p);
+			SummonsSection(sb);
 
 			// Offense ------------------------------------------------------------------------------
 			Section(sb, "Offense");
@@ -262,6 +263,23 @@ namespace LegendaryLoot
 			Section(sb, "Talents");
 			foreach (var kv in named) Line(sb, kv.Key, kv.Value);
 			if (minors.Count > 0) sb.AppendLine($"<color={Muted}>Minor bonuses:</color> " + string.Join(", ", minors));
+		}
+
+		/// <summary>Your pets and summons: health now / max, and damage per hit where the mod sets it.</summary>
+		private static void SummonsSection(StringBuilder sb)
+		{
+			var lines = new List<string>();
+			foreach (var kv in HunterPet.MineWithDamage())
+			{
+				Character c = kv.Key;
+				string dmg = kv.Value > 0f ? $", {kv.Value:0} per hit" : "";
+				lines.Add($"{c.GetHoverName()}: <color=orange>{Mathf.Ceil(c.GetHealth()):0} / {Mathf.Ceil(c.GetMaxHealth()):0} health{dmg}</color>");
+			}
+			foreach (Character c in SeidrEffects.Mine())
+				lines.Add($"{c.GetHoverName()}: <color=orange>{SeidrEffects.Describe(c)}</color>");
+			if (lines.Count == 0) return;
+			Section(sb, "Pets and summons");
+			foreach (string l in lines) sb.AppendLine(l);
 		}
 
 		private static void Section(StringBuilder sb, string title)

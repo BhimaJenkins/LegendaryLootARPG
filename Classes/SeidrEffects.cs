@@ -568,9 +568,9 @@ namespace LegendaryLoot.Classes
 		/// <summary>A summon's health, and for our skeletons their damage per hit.</summary>
 		public static string Describe(Character c)
 		{
-			string line = $"Health {Mathf.Ceil(c.GetHealth()):0} / {Mathf.Ceil(c.GetMaxHealth()):0}";
+			string line = $"{Mathf.Ceil(c.GetHealth()):0} / {Mathf.Ceil(c.GetMaxHealth()):0} health";
 			if (Ours(c) != null) line += $", {SkeletonDamage() * (1f + (Buffs.Has("armydead") ? ArmyDamage : 0f) / 100f):0} per hit";
-			else if (Staff.Contains(c)) line += $" (staff summon; +{Stat("SummonDamage") + (Buffs.Has("armydead") ? ArmyDamage : 0f):0}% damage)";
+			else if (Staff.Contains(c)) line += $", +{Stat("SummonDamage") + (Buffs.Has("armydead") ? ArmyDamage : 0f):0}% damage (staff summon)";
 			return line;
 		}
 

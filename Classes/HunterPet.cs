@@ -269,6 +269,15 @@ namespace LegendaryLoot.Classes
 		/// <summary>True if your first pet is hungry.</summary>
 		public static bool Hungry => IsHungry(Slots[0]);
 
+		/// <summary>Your pets and spirit wolves that are alive, with their damage per hit (for the Character Sheet).</summary>
+		public static IEnumerable<KeyValuePair<Character, float>> MineWithDamage()
+		{
+			foreach (Slot s in Slots)
+				if (Alive(s.Pet) != null && s.Def != null) yield return new KeyValuePair<Character, float>(s.Pet, DamageFor(s.Def));
+			foreach (Spirit w in Spirits)
+				if (Alive(w.C) != null) yield return new KeyValuePair<Character, float>(w.C, -1f);
+		}
+
 		private static void MakeHappy(Slot s)
 		{
 			Player p = Player.m_localPlayer;

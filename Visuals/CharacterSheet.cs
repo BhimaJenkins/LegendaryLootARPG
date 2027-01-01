@@ -279,6 +279,8 @@ namespace LegendaryLoot
 				lines.Add($"{c.GetHoverName()}: <color=orange>{SeidrEffects.Describe(c)}</color>");
 			if (lines.Count == 0) return;
 			Section(sb, "Pets and summons");
+			string talents = SeidrEffects.TalentLine();
+			if (talents != null) sb.AppendLine($"<color={Muted}>Your summons: {talents}</color>");
 			foreach (string l in lines) sb.AppendLine(l);
 		}
 

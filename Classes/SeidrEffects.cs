@@ -584,6 +584,14 @@ namespace LegendaryLoot.Classes
 			}
 		}
 
+		/// <summary>One line on what your talents add to every summon, or null if nothing.</summary>
+		public static string TalentLine()
+		{
+			float hp = Stat("SummonHealth") + (Stat("BloodPact") > 0f ? BloodPactHealth : 0f), dmg = Stat("SummonDamage");
+			if (hp <= 0f && dmg <= 0f && !Buffs.Has("armydead")) return null;
+			return $"talents +{hp:0}% health, +{dmg:0}% damage" + (Buffs.Has("armydead") ? $", Army of the Dead +{ArmyDamage:0}% damage" : "");
+		}
+
 		/// <summary>lla-summons: every summon you have, with its health (and the talent totals behind it).</summary>
 		public static IEnumerable<string> Report()
 		{

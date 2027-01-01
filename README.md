@@ -315,6 +315,7 @@ Classes:
 - `lla-xp <amount>`: add class XP.
 - `lla-train`: train your next level once its XP is banked (free, skipping the trainer).
 - `lla-items <text>`: list item prefab names containing the text, e.g. `lla-items flametal`.
+- `lla-summons`: your summons (Blood Pact, Army of the Dead, staff summons) with their health and damage, and the summon talent totals.
 - `lla-speed`: shows where your attack speed comes from and logs each swing-speed change while you attack (run again to stop).
 - `lla-pool <text>`: for each matching weapon or armor piece, which biome's drops it's in and why (its recipe's
   station and materials, a loot.yml entry, or no recipe), e.g. `lla-pool T9_`.

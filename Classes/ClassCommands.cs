@@ -54,6 +54,11 @@ namespace LegendaryLoot.Classes
 				foreach (string line in Loot.ItemPool.Explain(args.Args[1])) t.AddString(line);
 			});
 
+			new Terminal.ConsoleCommand("lla-summons", "- Legendary Loot: your summons, their health and damage", args =>
+			{
+				foreach (string line in SeidrEffects.Report()) args.Context.AddString(line);
+			});
+
 			new Terminal.ConsoleCommand("lla-speed", "- Legendary Loot: log your attack speed while you swing (run again to stop)", args =>
 			{
 				Terminal t = args.Context;

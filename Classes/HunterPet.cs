@@ -902,8 +902,9 @@ namespace LegendaryLoot.Classes
 		{
 			Slot s = SlotOf(pet);
 			if (s == null) return "";
-			if (IsHungry(s)) return "\n<color=#E0A040>Hungry: use any food on it</color>";
-			return $"\n<color=#A0D080>Happy ({Math.Ceiling(HappyLeft(s) / 60d):0} min)</color>";
+			string health = $"\n<color=#C8C8C8>Health {Mathf.Ceil(pet.GetHealth()):0} / {Mathf.Ceil(pet.GetMaxHealth()):0}</color>";
+			if (IsHungry(s)) return health + "\n<color=#E0A040>Hungry: use any food on it</color>";
+			return health + $"\n<color=#A0D080>Happy ({Math.Ceiling(HappyLeft(s) / 60d):0} min)</color>";
 		}
 
 		[HarmonyPatch(typeof(Tameable), nameof(Tameable.UseItem))]

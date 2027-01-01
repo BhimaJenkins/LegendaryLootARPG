@@ -563,6 +563,37 @@ namespace LegendaryLoot.Classes
 			}
 		}
 
+		// ---------- seeing the numbers: hover and lla-summons ----------
+
+		/// <summary>A summon's health, and for our skeletons their damage per hit.</summary>
+		public static string Describe(Character c)
+		{
+			string line = $"Health {Mathf.Ceil(c.GetHealth()):0} / {Mathf.Ceil(c.GetMaxHealth()):0}";
+			if (Ours(c) != null) line += $", {SkeletonDamage() * (1f + (Buffs.Has("armydead") ? ArmyDamage : 0f) / 100f):0} per hit";
+			else if (Staff.Contains(c)) line += $" (staff summon; +{Stat("SummonDamage") + (Buffs.Has("armydead") ? ArmyDamage : 0f):0}% damage)";
+			return line;
+		}
+
+		[HarmonyPatch(typeof(Tameable), nameof(Tameable.GetHoverText))]
+		private static class Patch_Hover
+		{
+			private static void Postfix(Tameable __instance, ref string __result)
+			{
+				Character c = __instance.GetComponent<Character>();
+				if (IsMine(c)) __result += $"\n<color=#C8C8C8>{Describe(c)}</color>";
+			}
+		}
+
+		/// <summary>lla-summons: every summon you have, with its health (and the talent totals behind it).</summary>
+		public static IEnumerable<string> Report()
+		{
+			yield return $"Summon talents: +{Stat("SummonHealth") + (Stat("BloodPact") > 0f ? BloodPactHealth : 0f):0}% health, +{Stat("SummonDamage"):0}% damage" +
+			             $"; Blood Pact skeleton: {SkeletonHealth():0} health, {SkeletonDamage():0} per hit (bosses beaten tier {HunterPet.Tier()}).";
+			int n = 0;
+			foreach (Character c in Mine()) { n++; yield return $"  {c.GetHoverName()}: {Describe(c)}"; }
+			if (n == 0) yield return "  No summons right now.";
+		}
+
 		// ---------- Army of the Dead ----------
 
 		public static void ArmyOfTheDead(Player p)

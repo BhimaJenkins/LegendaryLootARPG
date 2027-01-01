@@ -26,7 +26,9 @@ namespace LegendaryLoot.Classes
 	/// </summary>
 	public static class SeidrEffects
 	{
-		private const string SkeletonPrefab = "Skeleton_Friendly", SkeletonFallback = "Skeleton";
+		// The wild melee skeleton, tamed and made friendly by HunterPet.Summon. Not the Dead Raiser's Skeleton_Friendly:
+		// the staff counts every Skeleton_Friendly near you toward its limit and would take our Blood Pact skeleton away.
+		private const string SkeletonPrefab = "Skeleton_NoArcher", SkeletonFallback = "Skeleton";
 		private const int PactSlot = -2, TempSlot = -3;   // HunterPet's slot key on the creature (pets are 0/1, wolves -1)
 		public const float PactRespawnSeconds = 10f, PactHealth = 0.9f, PactDamage = 1f, BloodPactHealth = 20f;
 		public const float ArmyDamage = 30f, ArmySeconds = 15f, HexRange = 5f, EchoRadius = 5f, SlowSeconds = 3f;
@@ -123,6 +125,22 @@ namespace LegendaryLoot.Classes
 			light.intensity = 1.2f + 0.1f * tier;
 		}
 
+		// The name you give a Blood Pact skeleton (Rename) is kept with your character, so it comes back with it.
+		private const string PactNameKey = "LLA.pact.name.";
+		private static string PactDefaultName(Player p, int index) => $"{p.GetPlayerName()}'s Skeleton{(index > 0 ? " II" : "")}";
+
+		private static string PactName(Player p, int index) =>
+			p.m_customData.TryGetValue(PactNameKey + index, out string n) && !string.IsNullOrWhiteSpace(n) ? n : PactDefaultName(p, index);
+
+		private static void RememberPactName(Player p, Summoned s, int index)
+		{
+			string now = s.C.m_nview.GetZDO().GetString(ZDOVars.s_tamedName);
+			if (string.IsNullOrWhiteSpace(now)) return;
+			string key = PactNameKey + index;
+			if (now == PactDefaultName(p, index)) { p.m_customData.Remove(key); return; }
+			if (!p.m_customData.TryGetValue(key, out string had) || had != now) p.m_customData[key] = now;
+		}
+
 		private static Character Raise(Player p, string name, int slot)
 		{
 			string prefab = ZNetScene.instance.GetPrefab(SkeletonPrefab) != null ? SkeletonPrefab : SkeletonFallback;
@@ -180,7 +198,7 @@ namespace LegendaryLoot.Classes
 			if (s.C == null)
 			{
 				if (Time.time < s.RespawnAt || !ZNetScene.instance.IsAreaReady(p.transform.position)) return;
-				s.C = Raise(p, $"{p.GetPlayerName()}'s Skeleton{(index > 0 ? " II" : "")}", PactSlot);
+				s.C = Raise(p, PactName(p, index), PactSlot);
 				if (s.C == null) return;
 				s.AvgHit = HunterPet.AverageHit(s.C);
 				s.Tier = -1;
@@ -192,6 +210,7 @@ namespace LegendaryLoot.Classes
 			if (nv == null || !nv.IsValid()) { s.C = null; return; }
 			if (!nv.IsOwner()) nv.ClaimOwnership();
 			Dress(s, HunterPet.Tier());
+			RememberPactName(p, s, index);
 			float max = SkeletonHealth();
 			if (!Mathf.Approximately(s.C.GetMaxHealth(), max))
 			{

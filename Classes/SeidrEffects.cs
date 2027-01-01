@@ -302,12 +302,13 @@ namespace LegendaryLoot.Classes
 		{
 			Staff.RemoveWhere(c => Alive(c) == null);
 			if (StaffSeen.Count > 500) StaffSeen.Clear();
-			foreach (Character c in Character.GetAllCharacters())
+			foreach (Character c in Followers(p))
 			{
-				if (c == null || c.IsPlayer() || c.IsDead() || !c.IsTamed() || Staff.Contains(c) || Ours(c) != null) continue;
-				if (HunterPet.IsAnyPet(c) || c.m_nview == null || !c.m_nview.IsValid() || !c.m_nview.IsOwner()) continue;
-				if (!(c.GetComponent<MonsterAI>() is MonsterAI ai) || ai.GetFollowTarget() != p.gameObject) continue;
-				if (c.GetComponent<CharacterTimedDestruction>() == null) continue;   // a staff summon crumbles after a while; tamed animals don't
+				if (Staff.Contains(c) || !c.m_nview.IsOwner()) continue;
+				// A staff summon: the game gives it a summon limit (and it crumbles after a while). Tamed animals and other
+				// mods' companions follow you too, but the summon talents are for blood magic only.
+				bool staff = c.GetComponent<CharacterTimedDestruction>() != null || c.m_nview.GetZDO().GetInt(ZDOVars.s_maxInstances) > 0;
+				if (!staff) continue;
 				Staff.Add(c);
 				if (!StaffSeen.Add(c.GetZDOID())) continue;
 				float hp = Stat("SummonHealth") + (Stat("BloodPact") > 0f ? BloodPactHealth : 0f);
@@ -326,6 +327,35 @@ namespace LegendaryLoot.Classes
 				}
 				Plugin.Debug($"[Seidr] your {c.m_name} counts as a summon ({c.GetMaxHealth():0} health).");
 			}
+		}
+
+		/// <summary>
+		/// Everything following you that isn't a Hunter pet or one of our skeletons: staff summons, Keen Combat's Primal
+		/// Rally ally, tamed animals told to follow, other mods' companions. Friendly to you, alive, nearby.
+		/// </summary>
+		public static IEnumerable<Character> Followers(Player p)
+		{
+			if (p == null) yield break;
+			string name = p.GetPlayerName();
+			foreach (Character c in Character.GetAllCharacters())
+			{
+				if (c == null || c.IsPlayer() || c.IsDead() || c.m_nview == null || !c.m_nview.IsValid()) continue;
+				if (Ours(c) != null || HunterPet.IsAnyPet(c) || HunterPet.IsMine(c) || BaseAI.IsEnemy(p, c)) continue;
+				MonsterAI ai = c.GetComponent<MonsterAI>();
+				bool follows = ai != null && ai.GetFollowTarget() == p.gameObject;
+				if (!follows && c.m_nview.GetZDO().GetString(ZDOVars.s_follow) != name) continue;
+				if (Vector3.Distance(c.transform.position, p.transform.position) > 100f) continue;
+				yield return c;
+			}
+		}
+
+		/// <summary>Where a follower comes from, for the Character Sheet.</summary>
+		public static string FollowerKind(Character c)
+		{
+			if (Staff.Contains(c)) return "staff summon";
+			ZDO z = c.m_nview != null ? c.m_nview.GetZDO() : null;
+			if (z != null && z.GetBool("KeenCombat_PrimalRally")) return "Primal Rally";
+			return c.IsTamed() ? "tamed" : "ally";
 		}
 
 		// ---------- damage: your summons' hits, Hex, Leech, Necrotic Touch, Ether ----------

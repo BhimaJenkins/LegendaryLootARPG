@@ -275,8 +275,16 @@ namespace LegendaryLoot
 				string dmg = kv.Value > 0f ? $", {kv.Value:0} per hit" : "";
 				lines.Add($"{c.GetHoverName()}: <color=orange>{Mathf.Ceil(c.GetHealth()):0} / {Mathf.Ceil(c.GetMaxHealth()):0} health{dmg}</color>");
 			}
+			var listed = new HashSet<Character>();
 			foreach (Character c in SeidrEffects.Mine())
+			{
+				listed.Add(c);
 				lines.Add($"{c.GetHoverName()}: <color=orange>{SeidrEffects.Describe(c)}</color>");
+			}
+			// Everything else following you (Keen Combat's Primal Rally, tamed animals, other mods' summons): health only.
+			foreach (Character c in SeidrEffects.Followers(Player.m_localPlayer))
+				if (listed.Add(c))
+					lines.Add($"{c.GetHoverName()}: <color=orange>{Mathf.Ceil(c.GetHealth()):0} / {Mathf.Ceil(c.GetMaxHealth()):0} health</color> <color={Muted}>({SeidrEffects.FollowerKind(c)})</color>");
 			if (lines.Count == 0) return;
 			Section(sb, "Pets and summons");
 			string talents = SeidrEffects.TalentLine();

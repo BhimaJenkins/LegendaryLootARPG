@@ -15,7 +15,7 @@ namespace LegendaryLoot.Classes
 	///   ThrallMaster     +1 summon: a second Blood Pact skeleton, and one more from each blood magic staff
 	///   SummonDamage %   your summons hit harder          SummonHealth %   your summons have more health (+20% with Blood Pact)
 	///   BloodCost %      blood magic costs less health    DarkTithe n      your kills heal n health and restore n Eitr
-	///   NecroticTouch %  summon hits slow enemies (3 s)   DeathsEcho %     a fallen summon bursts for this % of its hit (5 m)
+	///   NecroticTouch %  summon hits slow enemies (3 s)   DeathsEcho %     a fallen summon bursts for this % of its hit (5 m; 200)
 	///   BoneShield %     blood magic shields on you absorb more
 	///   LingeringDead %  staff summons last longer        SoulHarvest n    every n kills (you or summons): next blood cast free
 	///   Leech %          your magic hits heal you this %  Hex %            enemies within 5 m of a summon take more damage
@@ -34,6 +34,7 @@ namespace LegendaryLoot.Classes
 		public const float ArmyDamage = 30f, ArmySeconds = 15f, HexRange = 5f, EchoRadius = 5f, SlowSeconds = 3f;
 		public const float LordSeconds = 300f, LordCooldown = 600f, LordSpeed = 20f, EtherPerSummonHit = 4f;
 		public const int ArmySkeletons = 2;
+		public const string EchoFx = "vfx_draugrpile_destroyed", EchoSound = "sfx_barnacle_destroyed";   // Death's Echo, where the summon fell
 
 		private static float Stat(string key) => PlayerStats.Get(Player.m_localPlayer, key);
 		private static bool IsMage => ClassSystem.Enabled && ClassSystem.Current != null && ClassSystem.Current.Id == "Mage";
@@ -435,7 +436,7 @@ namespace LegendaryLoot.Classes
 					if (echo > 0f)
 					{
 						float dmg = (Ours(__instance) != null || pact != null ? SkeletonDamage() : HunterPet.TierDamage()) * echo / 100f;
-						Areas.Nova(me, __instance.GetCenterPoint(), EchoRadius, Areas.Typed("blunt", dmg), 0f, "vfx_blob_attack", Skills.SkillType.BloodMagic);
+						Areas.Nova(me, __instance.GetCenterPoint(), EchoRadius, Areas.Typed("blunt", dmg), 0f, EchoFx, Skills.SkillType.BloodMagic, EchoSound);
 					}
 					return;
 				}

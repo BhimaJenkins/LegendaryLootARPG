@@ -174,7 +174,7 @@ trees:
       - { id: M-B2b, name: "Necrotic Touch", ranks: ["Your summons' hits slow enemies 15% for 3 s"], stats: { NecroticTouch: [15] } }
       - { id: M-B2b1, ranks: ["+3% summon damage", "+5% summon damage", "+8% summon damage", "+10% summon damage", "+13% summon damage"], stats: { SummonDamage: [3, 5, 8, 10, 13] } }
       - { id: M-B2b2, ranks: ["+3% summon health", "+5% summon health", "+8% summon health", "+10% summon health", "+13% summon health"], stats: { SummonHealth: [3, 5, 8, 10, 13] } }
-      - { id: M-BM2, name: "Death's Echo", ranks: ["When one of your summons falls it bursts for 100% of its damage per hit around it (5 m)"], stats: { DeathsEcho: [100] } }
+      - { id: M-BM2, name: "Death's Echo", ranks: ["When one of your summons falls it bursts for 200% of its damage per hit around it (5 m)"], stats: { DeathsEcho: [200] } }
       - { id: M-B3a, name: "Bone Shield", ranks: ["Blood magic shields on you absorb 30% more"], stats: { BoneShield: [30] } }
       - { id: M-B3a1, ranks: ["+1 Blood Magic", "+2 Blood Magic", "+3 Blood Magic", "+4 Blood Magic", "+5 Blood Magic"], skills: { BloodMagic: [1, 2, 3, 4, 5] } }
       - { id: M-B3a2, ranks: ["+3 health", "+5 health", "+8 health", "+10 health", "+13 health"], stats: { IncreaseHealth: [3, 5, 8, 10, 13] } }

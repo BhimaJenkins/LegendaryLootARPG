@@ -20,7 +20,7 @@ namespace LegendaryLoot.Classes
 	///   LingeringDead %  staff summons last longer        SoulHarvest n    every n kills (you or summons): next blood cast free
 	///   Leech %          your magic hits heal you this %  Hex %            enemies within 5 m of a summon take more damage
 	///   LordOfDarkness   next staff summon: every summon gets a twin for 5 min, summons 20% faster (10 min cooldown)
-	/// Army of the Dead (the Seidr ability): your summons heal to full, +30% damage for 15 s, and 2 skeletons rise.
+	/// Army of the Dead (the Seidr ability): your summons heal to full, +30% damage for 25 s, and 2 skeletons rise.
 	/// Ether (Seidr): 1 per 2 health spent on blood magic, and 4 per hit your summons land.
 	/// Everything here runs on the Mage's own game: it owns its summons, so their hits and deaths happen there.
 	/// </summary>
@@ -31,7 +31,7 @@ namespace LegendaryLoot.Classes
 		private const string SkeletonPrefab = "Skeleton_NoArcher", SkeletonFallback = "Skeleton";
 		private const int PactSlot = -2, TempSlot = -3;   // HunterPet's slot key on the creature (pets are 0/1, wolves -1)
 		public const float PactRespawnSeconds = 10f, PactHealth = 0.9f, PactDamage = 1f, BloodPactHealth = 20f;
-		public const float ArmyDamage = 30f, ArmySeconds = 15f, HexRange = 5f, EchoRadius = 5f, SlowSeconds = 3f;
+		public const float ArmyDamage = 30f, ArmySeconds = 25f, HexRange = 5f, EchoRadius = 5f, SlowSeconds = 3f;
 		public const float LordSeconds = 300f, LordCooldown = 600f, LordSpeed = 20f, EtherPerSummonHit = 4f;
 		public const int ArmySkeletons = 2;
 		public const string EchoFx = "vfx_draugrpile_destroyed", EchoSound = "sfx_barnacle_destroyed";   // Death's Echo, where the summon fell

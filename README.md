@@ -170,7 +170,7 @@ and talents trigger from your normal attacks and blocks.
 - **Mage**: a spellcaster with elemental staffs (Elementalist) or blood magic and summons (Seidr). Spending Eitr,
   or health on blood magic, builds **Ether** (it drains once the fight is over), spent on **Tempest**: for 8 s your
   spells cost no Eitr and cast 30% faster, or **Army of the Dead**: your summons heal to full and hit 30% harder for
-  15 s, and two skeletons rise to fight beside you. Seidr's **Blood Pact** gives you a skeleton that always fights
+  25 s, and two skeletons rise to fight beside you. Seidr's **Blood Pact** gives you a skeleton that always fights
   beside you, growing stronger (and glowing in each boss's colour) with every boss you beat; its talents raise every
   summon you own, the game's Dead Raiser skeletons included: more health and damage, **Thrall Master** (one more
   summon), **Death's Echo** (a fallen summon bursts), **Hex**, **Soul Harvest** and **Lord of Darkness**, which

@@ -504,15 +504,30 @@ namespace LegendaryLoot.Classes
 			}
 		}
 
-		/// <summary>A blood magic staff's summon: Thrall Master's extra one, and Lord of Darkness when it's ready.</summary>
+		/// <summary>A blood magic staff's summon: Lord of Darkness when it's ready.</summary>
 		[HarmonyPatch(typeof(SpawnAbility), nameof(SpawnAbility.Setup))]
 		private static class Patch_StaffSummon
 		{
 			private static void Postfix(SpawnAbility __instance, Character owner, ItemDrop.ItemData item)
 			{
 				if (owner != Player.m_localPlayer || !IsBlood(item)) return;
-				if (Stat("ThrallMaster") > 0f && __instance.m_maxSpawned > 0) __instance.m_maxSpawned += 1;
 				if (Stat("LordOfDarkness") > 0f && Time.time >= _lordReadyAt && _lordUntil <= Time.time) StartLord(Player.m_localPlayer);
+			}
+		}
+
+		/// <summary>
+		/// Thrall Master: one more from each staff. The game's real limit is on each summon as it rises (the Dead Raiser:
+		/// its upgrade level), checked when the new one is told to follow you; the oldest past it crumble. Raise it by one.
+		/// </summary>
+		[HarmonyPatch(typeof(Tameable), nameof(Tameable.UnsummonMaxInstances))]
+		private static class Patch_StaffLimit
+		{
+			private static void Prefix(Tameable __instance, ref int maxInstances)
+			{
+				Player me = Player.m_localPlayer;
+				if (me == null || maxInstances <= 0 || Stat("ThrallMaster") <= 0f) return;
+				MonsterAI ai = __instance.GetComponent<MonsterAI>();
+				if (ai != null && ai.GetFollowTarget() == me.gameObject) maxInstances += 1;
 			}
 		}
 

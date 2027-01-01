@@ -500,6 +500,17 @@ namespace LegendaryLoot.Classes
 			}
 		}
 
+		/// <summary>The attack's own Eitr cost too (the game may inline the static one into it, skipping that patch).</summary>
+		[HarmonyPatch(typeof(Attack), nameof(Attack.GetAttackEitr), new Type[0])]
+		private static class Patch_EitrCostAttack
+		{
+			private static void Postfix(Attack __instance, ref float __result)
+			{
+				if (__result <= 0f || __instance.m_character != Player.m_localPlayer || !IsBlood(__instance.m_weapon)) return;
+				if (_freeCasts > 0 || __instance == _freeAttack) __result = 0f;
+			}
+		}
+
 		/// <summary>
 		/// A blood magic cast that went off uses up Soul Harvest's free cast. The cast stays free until it ends: the game
 		/// takes the health (and sometimes the Eitr) when the spell fires, a moment after it starts.

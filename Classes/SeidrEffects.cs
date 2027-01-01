@@ -387,6 +387,7 @@ namespace LegendaryLoot.Classes
 					else pct += Stat("SummonDamage");                     // staff summons: their own hit, plus the talents
 					if (Buffs.Has("armydead")) pct += ArmyDamage;
 					hit.m_damage.Modify(scale * (1f + pct / 100f));
+					LastHit[attacker.GetInstanceID()] = hit.GetTotalDamage();   // for Death's Echo
 					float slow = Stat("NecroticTouch");
 					if (slow > 0f && !__instance.IsBoss()) Debuffs.Send(__instance, DebuffKind.Slow, slow, SlowSeconds);
 					if (ClassAbility.AbilityName == "Army of the Dead") ClassAbility.Gain(EtherPerSummonHit, "Mage");
@@ -401,6 +402,18 @@ namespace LegendaryLoot.Classes
 					if (heal >= 0.5f) me.Heal(heal, true);
 				}
 			}
+		}
+
+		private static readonly Dictionary<int, float> LastHit = new Dictionary<int, float>();
+
+		/// <summary>A summon's damage per hit: its last hit if it has landed one, else what it would hit for.</summary>
+		private static float HitOf(Character c)
+		{
+			if (LastHit.TryGetValue(c.GetInstanceID(), out float last) && last > 0f) return last;
+			if (Ours(c) != null) return SkeletonDamage();
+			float avg = HunterPet.AverageHit(c);
+			if (avg <= 0f) return HunterPet.TierDamage();
+			return avg * (1f + Mathf.Max(0, c.GetLevel() - 1) * 0.5f) * (1f + Stat("SummonDamage") / 100f);   // each level above 1: +50% damage, as the game does
 		}
 
 		private static float HexBonus(Character target)
@@ -436,8 +449,10 @@ namespace LegendaryLoot.Classes
 					float echo = Stat("DeathsEcho");
 					if (echo > 0f)
 					{
-						float dmg = (Ours(__instance) != null || pact != null ? SkeletonDamage() : HunterPet.TierDamage()) * echo / 100f;
+						float per = HitOf(__instance), dmg = per * echo / 100f;
+						Plugin.Log.LogInfo($"[Death's Echo] {__instance.GetHoverName()} fell: {dmg:0} damage around it ({echo:0}% of its {per:0} per hit).");
 						Areas.Nova(me, __instance.GetCenterPoint(), EchoRadius, Areas.Typed("blunt", dmg), 0f, EchoFx, Skills.SkillType.BloodMagic, EchoSound);
+						LastHit.Remove(__instance.GetInstanceID());
 					}
 					return;
 				}
@@ -469,7 +484,7 @@ namespace LegendaryLoot.Classes
 			private static void Postfix(Attack __instance, ref float __result)
 			{
 				if (__result <= 0f || __instance.m_character != Player.m_localPlayer || !IsBlood(__instance.m_weapon)) return;
-				if (_freeCasts > 0) { __result = 0f; return; }
+				if (_freeCasts > 0 || __instance == _freeAttack) { __result = 0f; return; }
 				float less = Stat("BloodCost");
 				if (less > 0f) __result *= 1f - Mathf.Clamp(less, 0f, 90f) / 100f;
 			}
@@ -480,17 +495,34 @@ namespace LegendaryLoot.Classes
 		{
 			private static void Postfix(Character character, ItemDrop.ItemData weapon, ref float __result)
 			{
-				if (_freeCasts > 0 && character == Player.m_localPlayer && IsBlood(weapon)) __result = 0f;
+				if (character != Player.m_localPlayer || !IsBlood(weapon)) return;
+				if (_freeCasts > 0 || (_freeAttack != null && _freeAttack.m_weapon == weapon)) __result = 0f;
 			}
 		}
 
-		/// <summary>A blood magic cast that went off uses up Soul Harvest's free cast.</summary>
+		/// <summary>
+		/// A blood magic cast that went off uses up Soul Harvest's free cast. The cast stays free until it ends: the game
+		/// takes the health (and sometimes the Eitr) when the spell fires, a moment after it starts.
+		/// </summary>
+		private static Attack _freeAttack;
+
 		[HarmonyPatch(typeof(Attack), nameof(Attack.Start))]
 		private static class Patch_CastStart
 		{
 			private static void Postfix(Attack __instance, bool __result)
 			{
-				if (__result && _freeCasts > 0 && __instance.m_character == Player.m_localPlayer && IsBlood(__instance.m_weapon)) _freeCasts = 0;
+				if (!__result || _freeCasts <= 0 || __instance.m_character != Player.m_localPlayer || !IsBlood(__instance.m_weapon)) return;
+				_freeCasts = 0;
+				_freeAttack = __instance;
+			}
+		}
+
+		[HarmonyPatch(typeof(Attack), nameof(Attack.Stop))]
+		private static class Patch_CastStop
+		{
+			private static void Postfix(Attack __instance)
+			{
+				if (__instance == _freeAttack) _freeAttack = null;
 			}
 		}
 

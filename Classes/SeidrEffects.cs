@@ -789,8 +789,18 @@ namespace LegendaryLoot.Classes
 			RaiseTemporary(p, ArmySkeletons, ArmySeconds, "Risen Dead");
 			p.Message(MessageHud.MessageType.Center, "Army of the Dead!");
 			Fx.BroadcastOn("vfx_ghost_death", p, null, 3f, 1.5f, chest: true);
-			ClassAbility.ShowIcon(p, "Army of the Dead", $"Your summons deal +{ArmyDamage:0}% damage, and the dead fight beside you.", ArmySeconds,
-				TalentScreen.AbilityIconFor("M", 1));
+			ClassAbility.ShowIcon(p, "Army of the Dead", $"Your summons deal +{ArmyDamage:0}% damage, and the dead fight beside you.", ArmySeconds, ArmyIcon());
+		}
+
+		// The buff icon: textures/armyofthedead.png, else the ability's own icon (talents/M-B-ability.png), else the Seidr side's.
+		private const string ArmyIconFile = "armyofthedead.png";
+		private static Sprite _armyIcon;
+
+		private static Sprite ArmyIcon()
+		{
+			if (_armyIcon == null) _armyIcon = Weathering.LoadOverride(ArmyIconFile, 0, quiet: true);
+			if (_armyIcon != null) return _armyIcon;
+			return TalentScreen.AbilityIconFor("M", 1) ?? Weathering.LoadOverride(System.IO.Path.Combine("talents", "M-B.png"), 0, quiet: true);
 		}
 
 		/// <summary>Everything raised here goes away (class change, logout).</summary>

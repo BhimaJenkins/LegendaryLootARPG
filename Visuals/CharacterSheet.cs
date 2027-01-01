@@ -227,6 +227,9 @@ namespace LegendaryLoot
 				if (p == null || __instance.m_texts == null || __instance.m_texts.Count == 0 || __instance.m_selectionIndex != 0) return;
 				TextsDialog.TextInfo info = __instance.m_texts[0];
 				if (info == null || info.m_topic != Title || __instance.m_textArea == null) return;
+				// Only while the sheet is what's shown: the game doesn't always move the selection when you pick another
+				// page, and rewriting the text then pulled you back to the sheet every half second.
+				if (__instance.m_textAreaTopic == null || __instance.m_textAreaTopic.text != Localization.instance.Localize(Title)) return;
 				string text = Build(p);
 				if (text == info.m_text) return;
 				// Don't redraw under a scrolling stick or wheel, and keep the reader's place when the text changes.

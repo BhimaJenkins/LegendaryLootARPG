@@ -190,7 +190,8 @@ namespace LegendaryLoot
 			AlwaysSellable = config("4 - Vendors", "Always sellable", "Amber,AmberPearl,Ruby,SilverNecklace",
 				"Item prefab names (comma-separated) the Sell button always sells.", synced: false);
 			PetsPassThrough = config("6 - Classes", "Pets pass through players", true,
-				"Hunter pets and spirit wolves don't block players: you walk through them and they through you. " +
+				"Pets and summons don't block players: Hunter pets, spirit wolves, Seidr skeletons, and any summon or tamed " +
+				"creature that follows a player (the Dead Raiser, Keen Combat's Primal Rally, other mods' staffs). You walk through them and they through you. " +
 				"They still stand on the ground, hit walls and fight normally. Your own game only (not synced).", synced: false);
 			XpMultiplier = config("6 - Classes", "XP multiplier", 1f,
 				new ConfigDescription("Multiplies all class XP. 1 = normal.", new AcceptableValueRange<float>(0.1f, 5f)));

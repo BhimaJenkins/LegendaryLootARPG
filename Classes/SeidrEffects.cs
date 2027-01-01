@@ -173,6 +173,7 @@ namespace LegendaryLoot.Classes
 					TickTemps(__instance);
 					if (Time.time >= _nextScan) { _nextScan = Time.time + 1f; ScanStaff(__instance); }
 					TickLord(__instance);
+					TickSoulIcon(__instance);
 				}
 				catch (Exception e) { Plugin.Debug($"[Seidr] {e.Message}"); }
 			}
@@ -449,7 +450,7 @@ namespace LegendaryLoot.Classes
 					me.AddEitr(tithe);
 				}
 				float every = Stat("SoulHarvest");
-				if (every > 0f && ++_kills >= every)
+				if (every > 0f && _freeCasts == 0 && ++_kills >= every)   // the count waits while a free cast is ready
 				{
 					_kills = 0;
 					_freeCasts = 1;
@@ -541,6 +542,90 @@ namespace LegendaryLoot.Classes
 				if (__instance.m_character != Player.m_localPlayer) return;
 				float more = Stat("BoneShield");
 				if (more > 0f) __instance.m_totalAbsorbDamage *= 1f + more / 100f;
+			}
+		}
+
+		// ---------- Soul Harvest's HUD icon: grey with the kill count, in colour when the free cast is ready ----------
+
+		private const string SoulIconName = "LLA_SoulHarvest", SoulIconFile = "soulharvest.png";   // textures folder
+		private static Sprite _soulColor, _soulGrey;
+		private static bool _soulLoaded;
+
+		/// <summary>The icon shows the kills so far (none once the free cast is ready).</summary>
+		public class SoulIcon : StatusEffect
+		{
+			public override string GetIconText() => _freeCasts > 0 ? "" : _kills.ToString();
+		}
+
+		private static void LoadSoulIcons()
+		{
+			if (_soulLoaded) return;
+			_soulLoaded = true;
+			_soulColor = Weathering.LoadOverride(SoulIconFile, 0, quiet: true);
+			if (_soulColor == null)
+			{
+				LegendaryLoot.Data.TalentNode node = ClassSystem.Tree?.Get("M-BM3");   // until soulharvest.png is there
+				_soulColor = node != null ? TalentScreen.IconFor(node) : null;
+			}
+			_soulGrey = Greyscale(_soulColor);
+		}
+
+		/// <summary>A grey copy of the icon (one picture to draw; the game makes the grey one).</summary>
+		private static Sprite Greyscale(Sprite s)
+		{
+			if (s == null) return null;
+			try
+			{
+				Texture2D src = s.texture;
+				Rect r = s.textureRect;
+				Color[] px = src.GetPixels((int)r.x, (int)r.y, (int)r.width, (int)r.height);
+				for (int i = 0; i < px.Length; i++)
+				{
+					float g = (px[i].r * 0.3f + px[i].g * 0.59f + px[i].b * 0.11f) * 0.6f;   // grey, and a little darker
+					px[i] = new Color(g, g, g, px[i].a);
+				}
+				var tex = new Texture2D((int)r.width, (int)r.height, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
+				tex.SetPixels(px);
+				tex.Apply();
+				return Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f), s.pixelsPerUnit);
+			}
+			catch { return null; }   // a texture the game won't let us read: the HUD tints it grey instead
+		}
+
+		private static void TickSoulIcon(Player p)
+		{
+			SEMan se = p.GetSEMan();
+			int hash = SoulIconName.GetStableHashCode();
+			bool want = IsMage && Stat("SoulHarvest") > 0f;
+			bool has = se.HaveStatusEffect(hash);
+			if (!want) { if (has) se.RemoveStatusEffect(hash, true); return; }
+			if (has) return;
+			LoadSoulIcons();
+			var icon = ScriptableObject.CreateInstance<SoulIcon>();
+			icon.name = SoulIconName;
+			icon.m_name = "Soul Harvest";
+			icon.m_tooltip = $"Every {Stat("SoulHarvest"):0} kills by you or your summons makes your next blood magic cast free (no health or Eitr).";
+			icon.m_icon = _soulColor;
+			icon.m_ttl = 0f;
+			se.AddStatusEffect(icon, true, 0, 0f, 0);
+		}
+
+		[HarmonyPatch(typeof(Hud), nameof(Hud.UpdateStatusEffects))]
+		private static class Patch_SoulIconLook
+		{
+			private static void Postfix(Hud __instance, List<StatusEffect> statusEffects)
+			{
+				if (statusEffects == null || __instance.m_statusEffects == null) return;
+				for (int i = 0; i < statusEffects.Count && i < __instance.m_statusEffects.Count; i++)
+				{
+					if (!(statusEffects[i] is SoulIcon)) continue;
+					UnityEngine.UI.Image img = __instance.m_statusEffects[i].Find("Icon")?.GetComponent<UnityEngine.UI.Image>();
+					if (img == null) return;
+					bool ready = _freeCasts > 0;
+					if (_soulGrey != null) { img.sprite = ready ? _soulColor : _soulGrey; img.color = Color.white; }
+					else img.color = ready ? Color.white : new Color(0.35f, 0.35f, 0.35f, 1f);
+					return;
+				}
 			}
 		}
 

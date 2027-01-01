@@ -237,6 +237,10 @@ namespace LegendaryLoot.Classes
 			}
 		}
 
+		/// <summary>The tier's base pet health and damage per hit (bosses beaten; pets.yml tiers).</summary>
+		internal static float TierHealth() { List<PetTier> t = Data.Tiers; return t.Count > 0 ? t[Mathf.Clamp(Tier(), 0, t.Count - 1)].Health : 100f; }
+		internal static float TierDamage() { List<PetTier> t = Data.Tiers; return t.Count > 0 ? t[Mathf.Clamp(Tier(), 0, t.Count - 1)].Damage : 10f; }
+
 		public static float MaxHealthFor(PetDef d, bool hungry)
 		{
 			List<PetTier> tiers = Data.Tiers;
@@ -488,7 +492,7 @@ namespace LegendaryLoot.Classes
 		/// Moves a pet in one go: its body, its position and its network position together. Setting only the position
 		/// lets the body (and the synced position) pull it back for a moment, so it flickers between the two spots.
 		/// </summary>
-		private static void MovePet(Character c, Vector3 pos)
+		internal static void MovePet(Character c, Vector3 pos)
 		{
 			if (c == null) return;
 			Rigidbody body = c.GetComponent<Rigidbody>();
@@ -502,7 +506,7 @@ namespace LegendaryLoot.Classes
 			if (c.m_nview != null && c.m_nview.IsValid() && c.m_nview.IsOwner()) c.m_nview.GetZDO().SetPosition(pos);
 		}
 
-		private static Vector3 NearPlayer(Player p)
+		internal static Vector3 NearPlayer(Player p)
 		{
 			Vector2 r = UnityEngine.Random.insideUnitCircle.normalized * 2.5f;
 			Vector3 pos = p.transform.position + new Vector3(r.x, 0.5f, r.y);
@@ -517,7 +521,7 @@ namespace LegendaryLoot.Classes
 		}
 
 		/// <summary>Spawns a creature as one of ours: not saved, tamed, following you, no breeding or loot.</summary>
-		private static Character Summon(Player p, string prefabName, int slot, string name, float size)
+		internal static Character Summon(Player p, string prefabName, int slot, string name, float size)
 		{
 			GameObject prefab = ZNetScene.instance.GetPrefab(prefabName);
 			if (prefab == null) { Plugin.Debug($"[Pet] no prefab {prefabName}"); return null; }
@@ -599,7 +603,7 @@ namespace LegendaryLoot.Classes
 			Spirits.Clear();
 		}
 
-		private static void Destroy(Character c)
+		internal static void Destroy(Character c)
 		{
 			if (c == null || c.m_nview == null || !c.m_nview.IsValid()) return;
 			if (!c.m_nview.IsOwner()) c.m_nview.ClaimOwnership();
@@ -712,7 +716,7 @@ namespace LegendaryLoot.Classes
 		// ---------- damage: the pets' hits are scaled to their target; armor setting on hits they take ----------
 
 		/// <summary>The average total damage of the creature's attacks (its weapons), for scaling.</summary>
-		private static float AverageHit(Character c)
+		internal static float AverageHit(Character c)
 		{
 			var h = c as Humanoid;
 			if (h == null) return -1f;

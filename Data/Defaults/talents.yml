@@ -161,34 +161,34 @@ trees:
       - { id: M-A4b1, ranks: ["+3% Critical Strike Damage", "+6% Critical Strike Damage", "+9% Critical Strike Damage", "+12% Critical Strike Damage", "+15% Critical Strike Damage"], stats: { CritDamage: [3, 6, 9, 12, 15] } }
       - { id: M-A4b2, ranks: ["+2% Eitr regeneration", "+3% Eitr regeneration", "+5% Eitr regeneration", "+6% Eitr regeneration", "+8% Eitr regeneration"], stats: { ModifyEitrRegen: [2, 3, 5, 6, 8] } }
       - { id: M-AM4, name: "Static Shield", ranks: ["Your Eitr Shield grows to 125% of your maximum Eitr, starts refilling 15 s after you were last hit and refills in 10 s. Enemies that hit you while it holds are struck by lightning for 20% of your spell damage"], stats: { StaticShield: [20] } }
-      - { id: M-B1a, name: "Blood Pact", ranks: ["A summoned creature of darkness always fights beside you; choose it at your Mage trainer from the ones you've unlocked. If it dies, it returns after 10 s. Your summons have +20% health."] }
-      - { id: M-B1a1, ranks: ["+1 Blood Magic", "+2 Blood Magic", "+3 Blood Magic", "+4 Blood Magic", "+5 Blood Magic"] }
-      - { id: M-B1a2, ranks: ["+3 health", "+5 health", "+8 health", "+10 health", "+13 health"] }
-      - { id: M-B1b, name: "Sanguine", ranks: ["Blood magic costs 10% less health"] }
-      - { id: M-B1b1, ranks: ["+3% summon damage", "+5% summon damage", "+8% summon damage", "+10% summon damage", "+13% summon damage"] }
-      - { id: M-B1b2, ranks: ["+3% summon health", "+5% summon health", "+8% summon health", "+10% summon health", "+13% summon health"] }
-      - { id: M-BM1, name: "Thrall Master", ranks: ["+1 to how many summons you can have"] }
-      - { id: M-B2a, name: "Dark Tithe", ranks: ["Kills heal you 5 health and restore 5 Eitr"] }
-      - { id: M-B2a1, ranks: ["+1 Blood Magic", "+2 Blood Magic", "+3 Blood Magic", "+4 Blood Magic", "+5 Blood Magic"] }
-      - { id: M-B2a2, ranks: ["+3 health", "+5 health", "+8 health", "+10 health", "+13 health"] }
-      - { id: M-B2b, name: "Necrotic Touch", ranks: ["Your summons' hits slow enemies 15%"] }
-      - { id: M-B2b1, ranks: ["+3% summon damage", "+5% summon damage", "+8% summon damage", "+10% summon damage", "+13% summon damage"] }
-      - { id: M-B2b2, ranks: ["+3% summon health", "+5% summon health", "+8% summon health", "+10% summon health", "+13% summon health"] }
-      - { id: M-BM2, name: "Death's Echo", ranks: ["When a summon dies it bursts for 100% of its damage around it"] }
-      - { id: M-B3a, name: "Bone Shield", ranks: ["Blood magic shields absorb 30% more"] }
-      - { id: M-B3a1, ranks: ["+1 Blood Magic", "+2 Blood Magic", "+3 Blood Magic", "+4 Blood Magic", "+5 Blood Magic"] }
-      - { id: M-B3a2, ranks: ["+3 health", "+5 health", "+8 health", "+10 health", "+13 health"] }
-      - { id: M-B3b, name: "Lingering Dead", ranks: ["Summons last 30% longer"] }
-      - { id: M-B3b1, ranks: ["+3% summon damage", "+5% summon damage", "+8% summon damage", "+10% summon damage", "+13% summon damage"] }
-      - { id: M-B3b2, ranks: ["+3% summon health", "+5% summon health", "+8% summon health", "+10% summon health", "+13% summon health"] }
-      - { id: M-BM3, name: "Soul Harvest", ranks: ["Every 10 kills by you or your summons gives a free summon cast"] }
-      - { id: M-B4a, name: "Leech", ranks: ["Spells heal you 3% of their damage"] }
-      - { id: M-B4a1, ranks: ["+1 Blood Magic", "+2 Blood Magic", "+3 Blood Magic", "+4 Blood Magic", "+5 Blood Magic"] }
-      - { id: M-B4a2, ranks: ["+3 health", "+5 health", "+8 health", "+10 health", "+13 health"] }
-      - { id: M-B4b, name: "Hex", ranks: ["Enemies near your summons take +10% damage"] }
-      - { id: M-B4b1, ranks: ["+3% summon damage", "+5% summon damage", "+8% summon damage", "+10% summon damage", "+13% summon damage"] }
-      - { id: M-B4b2, ranks: ["+3% summon health", "+5% summon health", "+8% summon health", "+10% summon health", "+13% summon health"] }
-      - { id: M-BM4, name: "Lord of Darkness", ranks: ["Double the amount of currently summoned pets and increase summon movement and attack speed by 20%. Lasts for 5 minutes. Cooldown 10 minutes."] }
+      - { id: M-B1a, name: "Blood Pact", ranks: ["A skeleton always fights beside you. It grows stronger, and changes, with each boss you beat; if it falls it rises again after 10 s. All your summons have +20% health."], stats: { BloodPact: [1] } }
+      - { id: M-B1a1, ranks: ["+1 Blood Magic", "+2 Blood Magic", "+3 Blood Magic", "+4 Blood Magic", "+5 Blood Magic"], skills: { BloodMagic: [1, 2, 3, 4, 5] } }
+      - { id: M-B1a2, ranks: ["+3 health", "+5 health", "+8 health", "+10 health", "+13 health"], stats: { IncreaseHealth: [3, 5, 8, 10, 13] } }
+      - { id: M-B1b, name: "Sanguine", ranks: ["Blood magic costs 10% less health"], stats: { BloodCost: [10] } }
+      - { id: M-B1b1, ranks: ["+3% summon damage", "+5% summon damage", "+8% summon damage", "+10% summon damage", "+13% summon damage"], stats: { SummonDamage: [3, 5, 8, 10, 13] } }
+      - { id: M-B1b2, ranks: ["+3% summon health", "+5% summon health", "+8% summon health", "+10% summon health", "+13% summon health"], stats: { SummonHealth: [3, 5, 8, 10, 13] } }
+      - { id: M-BM1, name: "Thrall Master", ranks: ["+1 to how many summons you can have: a second Blood Pact skeleton, and one more from each blood magic staff"], stats: { ThrallMaster: [1] } }
+      - { id: M-B2a, name: "Dark Tithe", ranks: ["Your kills heal you 5 health and restore 5 Eitr"], stats: { DarkTithe: [5] } }
+      - { id: M-B2a1, ranks: ["+1 Blood Magic", "+2 Blood Magic", "+3 Blood Magic", "+4 Blood Magic", "+5 Blood Magic"], skills: { BloodMagic: [1, 2, 3, 4, 5] } }
+      - { id: M-B2a2, ranks: ["+3 health", "+5 health", "+8 health", "+10 health", "+13 health"], stats: { IncreaseHealth: [3, 5, 8, 10, 13] } }
+      - { id: M-B2b, name: "Necrotic Touch", ranks: ["Your summons' hits slow enemies 15% for 3 s"], stats: { NecroticTouch: [15] } }
+      - { id: M-B2b1, ranks: ["+3% summon damage", "+5% summon damage", "+8% summon damage", "+10% summon damage", "+13% summon damage"], stats: { SummonDamage: [3, 5, 8, 10, 13] } }
+      - { id: M-B2b2, ranks: ["+3% summon health", "+5% summon health", "+8% summon health", "+10% summon health", "+13% summon health"], stats: { SummonHealth: [3, 5, 8, 10, 13] } }
+      - { id: M-BM2, name: "Death's Echo", ranks: ["When one of your summons falls it bursts for 100% of its damage per hit around it (5 m)"], stats: { DeathsEcho: [100] } }
+      - { id: M-B3a, name: "Bone Shield", ranks: ["Blood magic shields on you absorb 30% more"], stats: { BoneShield: [30] } }
+      - { id: M-B3a1, ranks: ["+1 Blood Magic", "+2 Blood Magic", "+3 Blood Magic", "+4 Blood Magic", "+5 Blood Magic"], skills: { BloodMagic: [1, 2, 3, 4, 5] } }
+      - { id: M-B3a2, ranks: ["+3 health", "+5 health", "+8 health", "+10 health", "+13 health"], stats: { IncreaseHealth: [3, 5, 8, 10, 13] } }
+      - { id: M-B3b, name: "Lingering Dead", ranks: ["Summons from blood magic staffs last 30% longer"], stats: { LingeringDead: [30] } }
+      - { id: M-B3b1, ranks: ["+3% summon damage", "+5% summon damage", "+8% summon damage", "+10% summon damage", "+13% summon damage"], stats: { SummonDamage: [3, 5, 8, 10, 13] } }
+      - { id: M-B3b2, ranks: ["+3% summon health", "+5% summon health", "+8% summon health", "+10% summon health", "+13% summon health"], stats: { SummonHealth: [3, 5, 8, 10, 13] } }
+      - { id: M-BM3, name: "Soul Harvest", ranks: ["Every 10 kills by you or your summons makes your next blood magic cast free (no health or Eitr)"], stats: { SoulHarvest: [10] } }
+      - { id: M-B4a, name: "Leech", ranks: ["Your magic hits heal you 3% of their damage"], stats: { Leech: [3] } }
+      - { id: M-B4a1, ranks: ["+1 Blood Magic", "+2 Blood Magic", "+3 Blood Magic", "+4 Blood Magic", "+5 Blood Magic"], skills: { BloodMagic: [1, 2, 3, 4, 5] } }
+      - { id: M-B4a2, ranks: ["+3 health", "+5 health", "+8 health", "+10 health", "+13 health"], stats: { IncreaseHealth: [3, 5, 8, 10, 13] } }
+      - { id: M-B4b, name: "Hex", ranks: ["Enemies within 5 m of one of your summons take +10% damage from you and your summons"], stats: { Hex: [10] } }
+      - { id: M-B4b1, ranks: ["+3% summon damage", "+5% summon damage", "+8% summon damage", "+10% summon damage", "+13% summon damage"], stats: { SummonDamage: [3, 5, 8, 10, 13] } }
+      - { id: M-B4b2, ranks: ["+3% summon health", "+5% summon health", "+8% summon health", "+10% summon health", "+13% summon health"], stats: { SummonHealth: [3, 5, 8, 10, 13] } }
+      - { id: M-BM4, name: "Lord of Darkness", ranks: ["The next time you raise a summon with a blood magic staff, your summons double for 5 minutes (every summon gets a twin) and move and attack 20% faster. 10 minute cooldown."], stats: { LordOfDarkness: [1] } }
   Rogue:
     sides: ["Assassin", "Swashbuckler"]
     nodes:

@@ -97,7 +97,7 @@ namespace LegendaryLoot.Classes
 			get
 			{
 				string a = AbilityName;
-				return a == "Hawkeye" || a == "Call of the Wild" || a == "Blitz" || a == "Unbroken" || a == "Tempest" || a == "Shadow Dance";
+				return a == "Hawkeye" || a == "Call of the Wild" || a == "Blitz" || a == "Unbroken" || a == "Tempest" || a == "Shadow Dance" || a == "Army of the Dead";
 			}
 		}
 
@@ -108,7 +108,7 @@ namespace LegendaryLoot.Classes
 		public static bool Full => Value >= Max;
 
 		/// <summary>True while an ability is running (no Instinct then, so it can't chain back to back).</summary>
-		public static bool Running => Buffs.Has("hawkeye") || Buffs.Has("callwild") || Buffs.Has("blitz") || Buffs.Has("unbroken") || Buffs.Has("tempest") || Buffs.Has("shadowdance");
+		public static bool Running => Buffs.Has("hawkeye") || Buffs.Has("callwild") || Buffs.Has("blitz") || Buffs.Has("unbroken") || Buffs.Has("tempest") || Buffs.Has("shadowdance") || Buffs.Has("armydead");
 
 		public static bool Ready => AbilityActive && Value >= Threshold;
 
@@ -336,6 +336,9 @@ namespace LegendaryLoot.Classes
 					break;
 				case "Shadow Dance":
 					RogueEffects.ShadowDance(p, Mathf.RoundToInt(spent));
+					break;
+				case "Army of the Dead":
+					SeidrEffects.ArmyOfTheDead(p);
 					break;
 				case "Call of the Wild":
 					Buffs.Add("callwild", 1f, HunterPet.CallSeconds, 1);

@@ -3,6 +3,27 @@
 (Numbering restarted at 0.0.1 after 0.9.9. The history before the restart is in OLD_CHANGELOG.md on GitHub:
 https://github.com/BhimaJenkins/LegendaryLootARPG/blob/main/OLD_CHANGELOG.md)
 
+## 0.1.5
+- **The Mage's Seidr side is here**: blood magic and summons, played like a small army.
+  - **Blood Pact**: a skeleton always fights beside you (two with Thrall Master). It grows, and glows in each boss's
+    colour, with every boss you beat; it rises again 10 s after it falls, keeps the name you give it, and guards you
+    like the Hunter's pets.
+  - **Army of the Dead** (the Seidr ability): your summons heal to full and deal +30% damage for 25 s, and two
+    skeletons rise to fight beside you.
+  - **Ether** also fills from health spent on blood magic (1 per 2) and from your summons' hits (4 each).
+  - Talents for every summon you own, the game's Dead Raiser skeletons included: summon health and damage, Sanguine
+    (cheaper blood magic), Thrall Master (one more summon from each staff), Dark Tithe, Necrotic Touch, Death's Echo
+    (a fallen summon bursts for 200% of its hit), Bone Shield, Lingering Dead, Soul Harvest (every 10 kills, a free
+    blood magic cast, shown by a HUD icon that counts your kills), Leech, Hex and Lord of Darkness (your summons
+    double for 5 minutes).
+  - Icons and sounds for Army of the Dead, Soul Harvest and Lord of Darkness; a Seidr hears its own cue when Ether fills.
+- **Pets and summons** on the Character Sheet: your summon talent totals, then every pet, summon and follower with its
+  health (and damage per hit where LLA sets it), including Keen Combat's Primal Rally and tamed animals. Their hover
+  shows their health too, and `lla-summons` lists them in the console.
+- **Every summon passes through players**: the Dead Raiser's skeletons, other mods' staff summons, Keen Combat's
+  Primal Rally and skeleton staff, and tamed animals that follow you no longer block you (as Hunter pets already did).
+- The Character Sheet no longer pulls you back to it from other Compendium pages.
+
 ## 0.1.4
 - **Attack speed fixed with other attack speed mods.** Some weapons (a battleaxe in Savheim, whose WackysDatabase
   gives it its own attack speed) swung two to three times too fast with an Attack Speed affix: both mods sped the

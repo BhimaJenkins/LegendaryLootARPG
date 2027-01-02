@@ -217,10 +217,28 @@ namespace LegendaryLoot.Bags
 		{
 			if (it == null || it.m_shared == null || it.m_dropPrefab == null || Is(it)) return false;
 			ItemDrop.ItemData.SharedData s = it.m_shared;
-			if (s.m_itemType != ItemDrop.ItemData.ItemType.Material || !s.m_teleportable || s.m_maxStackSize <= 1) return false;
+			bool forced = Forced(it.m_dropPrefab.name);   // building stones a mod made into weapons (Balrond's throwable stones)
+			if ((!forced && s.m_itemType != ItemDrop.ItemData.ItemType.Material) || !s.m_teleportable || s.m_maxStackSize <= 1) return false;
 			if (s.m_value > 0 || it.m_quality > 1 || (it.m_customData != null && it.m_customData.Count > 0)) return false;
 			string name = it.m_dropPrefab.name;
 			return name != "Coins" && PrefabOf(name) != null;
+		}
+
+		private static string _forcedRaw;
+		private static readonly HashSet<string> ForcedNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+		/// <summary>On the "Bag of Holding always takes" list, with "Bag of Holding takes stones" on.</summary>
+		private static bool Forced(string prefab)
+		{
+			if (Plugin.BagForceStones == null || !Plugin.BagForceStones.Value) return false;
+			string raw = Plugin.BagForceList?.Value ?? "";
+			if (raw != _forcedRaw)
+			{
+				_forcedRaw = raw;
+				ForcedNames.Clear();
+				foreach (string n in raw.Split(',')) if (n.Trim().Length > 0) ForcedNames.Add(n.Trim());
+			}
+			return ForcedNames.Contains(prefab);
 		}
 
 		private static bool Mine(Inventory inv) =>

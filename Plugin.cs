@@ -79,6 +79,8 @@ namespace LegendaryLoot
 		public static ConfigEntry<bool> SellOnlyTreasure;
 		public static ConfigEntry<string> AlwaysSellable;
 		public static ConfigEntry<int> BagCapacity;
+		public static ConfigEntry<bool> BagForceStones;
+		public static ConfigEntry<string> BagForceList;
 
 		// Visuals
 		public static ConfigEntry<bool> ShowLightShafts;
@@ -255,6 +257,11 @@ namespace LegendaryLoot
 				"Off = Haldor stops selling it and pickups go to your inventory (bags you already have still work).");
 			BagCapacity = config("7 - Inventory", "Bag of Holding capacity", 0,
 				new ConfigDescription("How many materials one bag holds in total. 0 = no limit.", new AcceptableValueRange<int>(0, 100000)));
+			BagForceStones = config("7 - Inventory", "Bag of Holding takes stones", true,
+				"The Bag of Holding always takes the heavy, plentiful building stones listed below, even when a mod makes them " +
+				"something else (Balrond's Absolute Overhaul makes them throwable weapons).");
+			BagForceList = config("7 - Inventory", "Bag of Holding always takes", "Stone,Flint,BlackMarble,Grausten",
+				"Item prefab names (comma-separated) the Bag of Holding takes whatever their item type, when the setting above is on.");
 			InventoryEnabled.SettingChanged += (_, __) => Bags.InventoryTweaks.ApplyItems();
 			StackMultiplier.SettingChanged += (_, __) => Bags.InventoryTweaks.ApplyItems();
 			ItemWeight.SettingChanged += (_, __) => Bags.InventoryTweaks.ApplyItems();
